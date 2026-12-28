@@ -165,7 +165,7 @@
 // Separates development builds of one version whose saves or simulation differ. Raise it by one
 // for a change to the save layout or to what the simulation computes, and reset it to 0 in the
 // commit that changes the project version number, so that stamps of different versions differ.
-static constexpr unsigned int GameVersionSerial = 78;
+static constexpr unsigned int GameVersionSerial = 79;
 static_assert(GameVersionSerial <= 0xFF, "the serial takes the byte the packed version leaves free");
 
 unsigned int ExpectedGameVersion = (GameVersionSerial << 24) | LoadOptionsClass::GAMEVER_OPENTS;
@@ -757,7 +757,8 @@ static bool Get_All(SaveStreamClass & stream, bool save_net)
 	}
 	Enable_Addon(Scen->RequiredAddOn);
 
-	if (Prep_For_Side_Or_First(Scen->PlayerSide) == SIDE_NONE) {
+	SideType interface_side = Scen->InterfaceSide != SIDE_NONE ? Scen->InterfaceSide : Scen->PlayerSide;
+	if (Prep_For_Side_Or_First(interface_side) == SIDE_NONE) {
 		return(false);
 	}
 

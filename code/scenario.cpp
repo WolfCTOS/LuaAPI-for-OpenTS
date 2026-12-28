@@ -333,6 +333,7 @@ void ScenarioClass::Reset(void)
 
 	RequiredAddOn = ADDON_BASE_GAME;
 	SpeechSide = SIDE_NONE;
+	InterfaceSide = SIDE_NONE;
 }
 
 
@@ -1878,12 +1879,18 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	}
 
 	SideType playerside = Side_For_Player();
+	SideType interfaceside = playerside;
+	if (Session.Type == GAME_NORMAL) {
+		interfaceside = ini.Get_Side("Basic", "InterfaceSide", interfaceside);
+	}
 	DebugString("Calling Prep_For_Side()\n");
-	if (Prep_For_Side_Or_First(playerside) == SIDE_NONE) {
+	interfaceside = Prep_For_Side_Or_First(interfaceside);
+	if (interfaceside == SIDE_NONE) {
 		ScenarioInit--;
 		return(ScenarioState::NotRead);
 	}
 	Scen->PlayerSide = playerside;
+	Scen->InterfaceSide = interfaceside;
 
 	// A launch file's loading picture is kept with the scenario for a restart or a resume.
 	if (Session.LoadScreen[0] != '\0') {
@@ -3508,6 +3515,7 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InitTime);
 	stream.Serialize(RequiredAddOn);
 	stream.Serialize(SpeechSide);
+	stream.Serialize(InterfaceSide);
 	stream.Serialize(Stage);
 	stream.Serialize(IsInputLocked);
 	stream.Serialize(IsMPAIBaseNodes);
@@ -3978,6 +3986,7 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 
 	ini.Put_Int(BASIC, "RequiredAddOn", RequiredAddOn, ADDON_BASE_GAME);
 	ini.Put_Side(BASIC, "SpeechSide", Scen->SpeechSide);
+	ini.Put_Side(BASIC, "InterfaceSide", Scen->InterfaceSide);
 	ini.Put_String(BASIC, "NextScenario", NextScenarioName);
 	ini.Put_String(BASIC, "AltNextScenario", AltNextScenarioName);
 	ini.Put_String(BASIC, "Name", Description);

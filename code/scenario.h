@@ -589,6 +589,12 @@ class ScenarioClass {
 		SideType SpeechSide;
 
 		/*
+		 * This is the side whose interface archives and styles the mission is presented with.
+		 * If SIDE_NONE, then the player's own side supplies the interface instead.
+		 */
+		SideType InterfaceSide;
+
+		/*
 		 * This is how far the player has progressed through the campaign's branching map
 		 * selection, expressed as an index into the stages the player's house declares.
 		 * The map selection screen offers the choices that lead on from this stage and
