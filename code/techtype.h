@@ -200,6 +200,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		std::optional<int> MaxPips;
 
 		/*
+		 * When positive, ammunition pips wrap through frames in groups of this size instead of
+		 * drawing one pip per round.
+		 */
+		int PipWrap;
+
+		/*
 		 * These are the building types this object docks with for service, listed in order of
 		 * preference. An aircraft rearms at one, and a harvester unloads its tiberium at one.
 		 */

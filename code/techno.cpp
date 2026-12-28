@@ -7834,11 +7834,25 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 		**
 		*/
 		else if (TClass->PipScale == PIPSCALE_AMMO) {
-			int _pips = pips;
-			for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
-				if (_pips > 0) {
-					_pips--;
-					Draw_Shape(*LogicalSurface, *NormalDrawer, pips2, 6, xy + offset * index - Point2D(0, 3), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+			if (TClass->PipWrap > 0) {
+				int ammo = (Ammo > 0) ? Ammo : 0;
+				int wrap = TClass->PipWrap;
+				for (int index = 0; index < wrap; index++) {
+					int shape = 7 + (ammo / wrap) + ((index < (ammo % wrap)) ? 1 : 0);
+					if (pips2 != NULL && shape >= pips2->Get_Count()) {
+						shape = pips2->Get_Count() - 1;
+					}
+					if (pips2 != NULL && shape >= 0) {
+						Draw_Shape(*LogicalSurface, *NormalDrawer, pips2, shape, xy + offset * index - Point2D(0, 3), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+					}
+				}
+			} else {
+				int _pips = pips;
+				for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
+					if (_pips > 0) {
+						_pips--;
+						Draw_Shape(*LogicalSurface, *NormalDrawer, pips2, 6, xy + offset * index - Point2D(0, 3), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+					}
 				}
 			}
 
