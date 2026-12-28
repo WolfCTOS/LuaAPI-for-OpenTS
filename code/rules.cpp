@@ -791,7 +791,7 @@ void RulesClass::Initialize(CCINIClass const & ini)
 	CCFileClass langfile(DeploymentConfig.LanguageRulesFile.c_str());
 	if (langfile.Is_Available() == true) {
 		CCINIClass langini;
-		if (langini.Load(langfile, true) > 1) {
+		if (langini.Load(langfile, false) > 1) {
 			return;
 		}
 		DebugString("Processing LangRule.ini\n");

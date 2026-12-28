@@ -792,7 +792,7 @@ static bool Init_Rules(void)
 	if (lang_file.Is_Available() == true) {
 		CCINIClass lang_ini;
 
-		if (lang_ini.Load(lang_file, true) > 1) {
+		if (lang_ini.Load(lang_file, false) > 1) {
 			return(false);
 		}
 
