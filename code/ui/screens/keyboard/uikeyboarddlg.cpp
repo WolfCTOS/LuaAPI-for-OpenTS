@@ -20,6 +20,8 @@
 #include "keyboard.h"
 #include "language/language.h"
 #include "msgbox.h"
+#include "options.h"
+#include "goptions.h"
 #include "ownrdraw.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "ui/uienginehost.h"
@@ -84,6 +86,14 @@ class UIKeyboardEngineServiceClass : public UIKeyboardServiceClass
 				CommandClass const * command = HotkeyCommands.Fetch_By_Position(position);
 				ini.Put_Int("Hotkey", command->Get_Unique_Name(), HotkeyCommands.Fetch_ID_By_Position(position));
 			}
+
+			/*
+			**	Preserve the modifier-key bindings that live in the same [Hotkey] section.
+			*/
+			ini.Put_Int("Hotkey", "ForceMove", Options.KeyForceMove1);
+			ini.Put_Int("Hotkey", "ForceAttack", Options.KeyForceAttack1);
+			ini.Put_Int("Hotkey", "Select", Options.KeySelect1);
+			ini.Put_Int("Hotkey", "QueueMove", Options.KeyQueueMove1);
 
 			CCFileClass file("KEYBOARD.INI");
 			ini.Save(file, false);

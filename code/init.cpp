@@ -5518,10 +5518,48 @@ static void Init_Commands(void)
 /// <remarks>The command list must already be built before calling this routine.</remarks>
 bool Init_Hotkeys(void)
 {
+	/*
+	**	Restore the modifier keys to their defaults. Any configured binding below will override them.
+	*/
+	Options.KeyForceMove1 = KN_LALT;
+	Options.KeyForceMove2 = KN_LALT;
+	Options.KeyForceAttack1 = KN_LCTRL;
+	Options.KeyForceAttack2 = KN_LCTRL;
+	Options.KeySelect1 = KN_LSHIFT;
+	Options.KeySelect2 = KN_LSHIFT;
+	Options.KeyQueueMove1 = KN_Q;
+	Options.KeyQueueMove2 = KN_Q;
+
 	CCINIClass ini;
 	CCFileClass file("KEYBOARD.INI");
 
 	if (ini.Load(file, false)) {
+
+		int key;
+
+		key = ini.Get_Int("Hotkey", "ForceMove", 0);
+		if (key > 0) {
+			Options.KeyForceMove1 = (KeyNumType)key;
+			Options.KeyForceMove2 = (KeyNumType)key;
+		}
+
+		key = ini.Get_Int("Hotkey", "ForceAttack", 0);
+		if (key > 0) {
+			Options.KeyForceAttack1 = (KeyNumType)key;
+			Options.KeyForceAttack2 = (KeyNumType)key;
+		}
+
+		key = ini.Get_Int("Hotkey", "Select", 0);
+		if (key > 0) {
+			Options.KeySelect1 = (KeyNumType)key;
+			Options.KeySelect2 = (KeyNumType)key;
+		}
+
+		key = ini.Get_Int("Hotkey", "QueueMove", 0);
+		if (key > 0) {
+			Options.KeyQueueMove1 = (KeyNumType)key;
+			Options.KeyQueueMove2 = (KeyNumType)key;
+		}
 
 		HotkeyCommands.Clear();
 
