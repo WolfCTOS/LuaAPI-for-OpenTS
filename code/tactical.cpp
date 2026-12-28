@@ -3545,7 +3545,6 @@ void Tactical::Draw_Waypoints(bool inshroud)
 	int dashsave3 = dashtable[3];
 
 	ShapeSet const * mouseshapes = (ShapeSet const *)MixFileClass::Retrieve("MOUSE.SHP");
-	int coloridx = TheaterClass::As_Reference(Scen->Theater).IsArctic ? BLACK : LTGREY;
 
 	for (PathType path = PATH_FIRST; path < PATH_COUNT; path++) {
 		PlayerPtr->Ensure_Path(path);
@@ -3582,7 +3581,7 @@ void Tactical::Draw_Waypoints(bool inshroud)
 				static char buffer[4];
 				sprintf(buffer, "%d", index);
 				Point2D label(pixel.X - 1, pixel.Y - (TacticalRect.Y + 1) - 25);
-				Simple_Text_Print(buffer, *LogicalSurface, TacticalRect, label, ColorSchemes[coloridx], 0, (TextPrintType)(TPF_CENTER | TPF_EFNT), 1);
+				Simple_Text_Print(buffer, *LogicalSurface, TacticalRect, label, ColorSchemes[WHITE], TBLACK, (TextPrintType)(TPF_CENTER | TPF_EFNT | TPF_FULLSHADOW), 1);
 			}
 
 			/*
