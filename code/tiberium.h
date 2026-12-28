@@ -209,6 +209,17 @@ class TiberiumClass : public AbstractTypeClass
 		 * The damage this Tiberium does to infantry.
 		 */
 		int DamageToInfantry;
+
+		/*
+		 * This is the pip shape used to represent this tiberium in storage readouts.
+		 */
+		int PipIndex;
+
+		/*
+		 * This is the sort order used when drawing mixed tiberium storage. Lower values are
+		 * drawn first.
+		 */
+		int PipDrawOrder;
 };
 
 extern DynamicVectorClass<TiberiumClass *> Tiberiums;

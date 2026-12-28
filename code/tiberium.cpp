@@ -67,12 +67,26 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	GrowthQueue(NULL),
 	GrowthState(NULL),
 	GrowthTimer(),
-	DamageToInfantry(-1)
+	DamageToInfantry(-1),
+	PipIndex(5),
+	PipDrawOrder(0)
 {
 	HeapID = (TiberiumType)Tiberiums.Count();
 	Tiberiums.Add(this);
 	Debris.Clear();
 	AbstractTypePtrTracker.Add(this);
+
+	/*
+	 * By default the first tiberium gets green pips and the rest get blue, and the blue
+	 * tiberiums are drawn before the green one to preserve the original storage-pip look.
+	 */
+	if (HeapID == 0) {
+		PipIndex = 1;
+		PipDrawOrder = 1;
+	} else {
+		PipIndex = 5;
+		PipDrawOrder = 0;
+	}
 }
 
 
@@ -111,6 +125,8 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		Color = ini.Get_Scheme_Index(IniName, "Color", Color);
 		Debris = TGet_TypeList<AnimTypeClass>(ini, IniName, "Debris", Debris);
 		DamageToInfantry = ini.Get_Int(IniName, "DamageToInfantry", DamageToInfantry);
+		PipIndex = ini.Get_Int(IniName, "PipIndex", PipIndex);
+		PipDrawOrder = ini.Get_Int(IniName, "PipDrawOrder", PipDrawOrder);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:
@@ -216,6 +232,8 @@ void TiberiumClass::Compute_CRC(CRCEngine & crc) const
 	}
 	crc((int)GrowthTimer);
 	crc(DamageToInfantry);
+	crc(PipIndex);
+	crc(PipDrawOrder);
 }
 
 
@@ -273,6 +291,8 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	// GrowthState
 	stream.Serialize(GrowthTimer);
 	stream.Serialize(DamageToInfantry);
+	stream.Serialize(PipIndex);
+	stream.Serialize(PipDrawOrder);
 }
 
 

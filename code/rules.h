@@ -2131,6 +2131,12 @@ class RulesClass
 		int WeedCapacity;
 
 		/*
+		 * This is the pip shape used to represent weed storage in harvester and waste-facility
+		 * readouts.
+		 */
+		int WeedPipIndex;
+
+		/*
 		 * These brighten a unit, an infantryman or an aircraft beyond the light of the
 		 * cell it stands in, so that objects read clearly against the terrain.
 		 */

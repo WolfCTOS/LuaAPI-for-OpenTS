@@ -7807,27 +7807,89 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 		int pips = Pip_Count();
 
 		/*
-		**	Check if it's a harvester, to show the right type of pips for the
-		**	various minerals it could have harvested.
+		**	Check if it contains Tiberium to show the right type of pips for the
+		**	various minerals it could have stored.
 		*/
-		if (RTTI == RTTI_UNIT && TClass->PipScale == PIPSCALE_TIBERIUM) {
+		if ((RTTI == RTTI_UNIT || RTTI == RTTI_BUILDING) && TClass->PipScale == PIPSCALE_TIBERIUM) {
+			int pips_to_draw[64];
+			int pip_count_to_draw = 0;
+			int max_pips = Class_Of()->Max_Pips();
 
-			int iron = Storage.Get_Amount(0);
-			int nickel = Storage.Get_Total_Amount() - iron;
-			int greenpips   = TClass->Max_Pips() * (double(iron) / TClass->Capacity) + 0.5;
-			int bluepips  = TClass->Max_Pips() * (double(nickel) / TClass->Capacity) + 0.5;
+			bool is_weeder = false;
+			if (RTTI == RTTI_UNIT) {
+				is_weeder = static_cast<UnitTypeClass const *>(TClass)->IsToVeinHarvest;
+			} else {
+				is_weeder = static_cast<BuildingTypeClass const *>(TClass)->IsWeeder;
+			}
 
-			for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
+			/*
+			**	Weeders and waste facilities draw their total contents with the weed pip.
+			*/
+			if (is_weeder) {
+				int weed_pips = pips;
+				if (weed_pips > max_pips) weed_pips = max_pips;
+				if (weed_pips < 0) weed_pips = 0;
+				for (int index = 0; index < weed_pips; index++) {
+					pips_to_draw[pip_count_to_draw++] = Rule->WeedPipIndex;
+				}
+			} else {
+				StorageClass const * storage = &Storage;
+				int capacity = TClass->Capacity;
+				if (RTTI == RTTI_BUILDING && static_cast<BuildingTypeClass const *>(TClass)->Capacity <= 0) {
+					storage = (House != NULL) ? &House->Tiberium : &Storage;
+					capacity = (House != NULL) ? House->Capacity : 0;
+				}
+
+				if (capacity > 0 && max_pips > 0) {
+					struct TiberiumOrder {
+						int Order;
+						int Index;
+					};
+					TiberiumOrder order[TIBERIUM_COUNT];
+					int order_count = 0;
+					for (int i = 0; i < Tiberiums.Count(); i++) {
+						if (Tiberiums[i] != NULL) {
+							order[order_count].Order = Tiberiums[i]->PipDrawOrder;
+							order[order_count].Index = i;
+							order_count++;
+						}
+					}
+
+					/* Stable sort by PipDrawOrder so ties preserve tiberium index order. */
+					for (int i = 1; i < order_count; i++) {
+						TiberiumOrder key = order[i];
+						int j = i - 1;
+						while (j >= 0 && order[j].Order > key.Order) {
+							order[j + 1] = order[j];
+							j--;
+						}
+						order[j + 1] = key;
+					}
+
+					for (int i = 0; i < order_count && pip_count_to_draw < max_pips; i++) {
+						int tib_index = order[i].Index;
+						double amount = storage->Get_Amount(tib_index);
+						int tib_pips = (int)(max_pips * (amount / capacity) + 0.5);
+						int pip_shape = Tiberiums[tib_index]->PipIndex;
+						for (int j = 0; j < tib_pips && pip_count_to_draw < max_pips; j++) {
+							pips_to_draw[pip_count_to_draw++] = pip_shape;
+						}
+					}
+				}
+			}
+
+			if (max_pips > (int)(sizeof(pips_to_draw) / sizeof(pips_to_draw[0]))) {
+				max_pips = (int)(sizeof(pips_to_draw) / sizeof(pips_to_draw[0]));
+			}
+
+			for (int index = 0; index < max_pips; index++) {
 				int shape = PIP_EMPTY;
-				if (bluepips > 0) {
-					shape = PIP_BLUE;
-					bluepips--;
-				} else if (greenpips > 0) {
-					shape = PIP_GREEN;
-					greenpips--;
+				if (index < pip_count_to_draw) {
+					shape = pips_to_draw[index];
 				}
 				Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, shape, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}
+
 		}
 
 		/*
@@ -7843,21 +7905,6 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 			}
 
 		}
-		/*
-		**
-		*/
-		else if (RTTI == RTTI_BUILDING && TClass->PipScale == PIPSCALE_TIBERIUM) {
-			int _pips = pips;
-			for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
-				int shape = PIP_EMPTY;
-				if (_pips > 0) {
-					shape = PIP_GREEN;
-					_pips--;
-				}
-				Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, shape, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
-			}
-		}
-
 		/*
 		**
 		*/

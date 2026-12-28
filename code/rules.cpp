@@ -334,6 +334,7 @@ RulesClass::RulesClass(void) :
 	LightningDeferment(31),
 	CollapseChance(100),
 	WeedCapacity(0),
+	WeedPipIndex(1),
 	ExtraUnitLight(0),
 	ExtraInfantryLight(0),
 	ExtraAircraftLight(0),
@@ -930,6 +931,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		BarrelDebris = TGet_TypeList<VoxelAnimTypeClass>(ini, AUDIOVISUAL, "BarrelDebris", BarrelDebris);
 		BarrelParticle = TGet_Class(ini, AUDIOVISUAL, "BarrelParticle", BarrelParticle);
 		Wake = TGet_Class(ini, AUDIOVISUAL, "Wake", Wake);
+		WeedPipIndex = ini.Get_Int(AUDIOVISUAL, "WeedPipIndex", WeedPipIndex);
 		FlamingInfantry = TGet_Class(ini, AUDIOVISUAL, "FlamingInfantry", FlamingInfantry);
 		VeinAttack = TGet_Class(ini, AUDIOVISUAL, "VeinAttack", VeinAttack);
 		DropPod = TGet_TypeList<AnimTypeClass>(ini, AUDIOVISUAL, "DropPod", DropPod);
@@ -2716,6 +2718,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LightningDeferment);
 	stream.Serialize(CollapseChance);
 	stream.Serialize(WeedCapacity);
+	stream.Serialize(WeedPipIndex);
 	stream.Serialize(ExtraUnitLight);
 	stream.Serialize(ExtraInfantryLight);
 	stream.Serialize(ExtraAircraftLight);
@@ -3150,6 +3153,7 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(AITriggerFailureWeightDelta);
 	crc(AITriggerTrackRecordCoefficient);
 	crc(WeedCapacity);
+	crc(WeedPipIndex);
 	crc(FlashFrameTime);
 	crc(RadarCombatFlashTime);
 	crc(RadarEventSpeed);
