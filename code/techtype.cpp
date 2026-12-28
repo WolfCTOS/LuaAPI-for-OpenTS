@@ -150,6 +150,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	DeployTime(0),
 	FireAngle(8),
 	PipScale(PIPSCALE_NONE),
+	SpecialPipIndex(-1),
 	Dock(),
 	DeploysInto(NULL),
 	UndeploysInto(NULL),
@@ -653,6 +654,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(Name(), "MaxPips")) {
 			MaxPips = std::max(ini.Get_Int(Name(), "MaxPips", 0), 0);
 		}
+		SpecialPipIndex = ini.Get_Int(Name(), "SpecialPipIndex", SpecialPipIndex);
 		Prerequisite = ini.Get_BuildingType_List(ini, IniName, "Prerequisite", Prerequisite);
 		SightRange = ini.Get_Int(Name(), "Sight", SightRange);
 		Level = ini.Get_Int(Name(), "TechLevel", Level);
@@ -1035,6 +1037,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FireAngle);
 	stream.Serialize(PipScale);
 	stream.Serialize(MaxPips);
+	stream.Serialize(SpecialPipIndex);
 	stream.Serialize(Dock);
 	stream.Serialize(DeploysInto);
 	stream.Serialize(UndeploysInto);

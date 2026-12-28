@@ -7708,9 +7708,20 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 	ShapeSet const * pips1 = (ShapeSet const *)Class_Of()->PipShapes;
 
 	// A weapon that averages negative damage is what marks the object out as a healer.
+	int special_pip = -1;
 	if (RTTI == RTTI_INFANTRY && Combat_Damage() < 0) {
+		special_pip = PIP_MEDIC;
+	}
+	if (TClass->SpecialPipIndex >= 0) {
+		if (pips1 != NULL && TClass->SpecialPipIndex < pips1->Get_Count()) {
+			special_pip = TClass->SpecialPipIndex;
+		} else {
+			// Invalid override: keep default behavior (medic cross for healers, none otherwise).
+		}
+	}
+	if (special_pip >= 0 && pips1 != NULL && special_pip < pips1->Get_Count()) {
 		Point2D xy = bottomleft + Point2D(-5, 0);
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pips1, PIP_MEDIC, xy+Point2D(0,-8), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+		Draw_Shape(*LogicalSurface, *NormalDrawer, pips1, special_pip, xy+Point2D(0,-8), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 	}
 
 	PipEnum veterancy_shape = PIP_NONE;

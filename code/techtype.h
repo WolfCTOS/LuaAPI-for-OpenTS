@@ -200,6 +200,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		std::optional<int> MaxPips;
 
 		/*
+		 * Frame index from PipShapes used for the special insignia slot. -1 means no override
+		 * (healers keep the medic cross).
+		 */
+		int SpecialPipIndex;
+
+		/*
 		 * These are the building types this object docks with for service, listed in order of
 		 * preference. An aircraft rearms at one, and a harvester unloads its tiberium at one.
 		 */
