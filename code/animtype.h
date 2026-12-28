@@ -164,6 +164,11 @@ class AnimTypeClass : public ObjectTypeClass
 		VocType ExpireSound;
 
 		/*
+		 * This is the sound effect to play when the animation is removed.
+		 */
+		VocType StopSound;
+
+		/*
 		 * This points to the animation created at the point of contact each time a bouncing
 		 * animation strikes the ground -- a puff of dust or a spark, typically.
 		 */

@@ -1433,6 +1433,9 @@ void AnimClass::Vein_Attack_AI(void)
 /// </summary>
 void AnimClass::Delete_Me(void)
 {
+	if (GameActive && !IsInert && Class != NULL && Class->StopSound != VOC_NONE) {
+		Sound_Effect(Class->StopSound, Center_Coord());
+	}
 	Attach_To(NULL);
 	BASECLASS::Delete_Me();
 }
