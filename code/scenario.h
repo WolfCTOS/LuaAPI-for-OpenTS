@@ -436,6 +436,12 @@ class ScenarioClass {
 		bool IsSkipScore;
 
 		/*
+		**	Colors used for the campaign score casualty bars.
+		*/
+		RGBClass ScorePlayerColor;
+		RGBClass ScoreEnemyColor;
+
+		/*
 		**	If this is to be a one time only mission such that when it is completed, the game
 		**	will return to the main menu, then this flag will be set to true.
 		*/

@@ -702,19 +702,22 @@ void ScoreClass::Do_Graph(int gkilled, int nkilled, int xpos)
 
 	Rect trect;
 
+	RGBClass player_color = Scen->ScorePlayerColor;
+	RGBClass enemy_color = Scen->ScoreEnemyColor;
+
 	trect.Set(xpos, ypos - gdikilled, 4, gdikilled);
-	SurfacePtr->Fill_Rect_Trans(trect, RGBClass(253, 181, 28), 25);
+	SurfacePtr->Fill_Rect_Trans(trect, player_color, 25);
 	trect.Set(xpos + 4, ypos - gdikilled, 7, gdikilled);
-	SurfacePtr->Fill_Rect_Trans(trect, RGBClass(253, 181, 28), 50);
+	SurfacePtr->Fill_Rect_Trans(trect, player_color, 50);
 	trect.Set(xpos + 11, ypos - gdikilled, 4, gdikilled);
-	SurfacePtr->Fill_Rect_Trans(trect, RGBClass(253, 181, 28), 25);
+	SurfacePtr->Fill_Rect_Trans(trect, player_color, 25);
 
 	trect.Set(xpos + 132, ypos - nodkilled, 4, nodkilled);
-	SurfacePtr->Fill_Rect_Trans(trect, RGBClass(250, 28, 28), 25);
+	SurfacePtr->Fill_Rect_Trans(trect, enemy_color, 25);
 	trect.Set(xpos + 132 + 4, ypos - nodkilled, 7, nodkilled);
-	SurfacePtr->Fill_Rect_Trans(trect, RGBClass(250, 28, 28), 50);
+	SurfacePtr->Fill_Rect_Trans(trect, enemy_color, 50);
 	trect.Set(xpos + 132 + 11, ypos - nodkilled, 4, nodkilled);
-	SurfacePtr->Fill_Rect_Trans(trect, RGBClass(250, 28, 28), 25);
+	SurfacePtr->Fill_Rect_Trans(trect, enemy_color, 25);
 
 
 	int gdicount = 1;

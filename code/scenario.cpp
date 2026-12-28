@@ -297,6 +297,8 @@ void ScenarioClass::Reset(void)
 	IsEndOfGame = false;
 	IsInheritTimer = false;
 	IsSkipScore = false;
+	ScorePlayerColor = RGBClass(253, 181, 28);
+	ScoreEnemyColor = RGBClass(250, 28, 28);
 	IsOneTimeOnly = false;
 	IsNoMapSel = false;
 	IsTruckCrate = false;
@@ -3475,6 +3477,8 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsEndOfGame);
 	stream.Serialize(IsInheritTimer);
 	stream.Serialize(IsSkipScore);
+	stream.Serialize(ScorePlayerColor);
+	stream.Serialize(ScoreEnemyColor);
 	stream.Serialize(IsOneTimeOnly);
 	stream.Serialize(IsNoMapSel);
 	stream.Serialize(IsTruckCrate);
@@ -3870,6 +3874,8 @@ bool ScenarioClass::Read_INI(CCINIClass const & ini)
 	CarryOverPercent = std::min(CarryOverPercent, 1.0);
 	CarryOverCap = ini.Get_Int(BASIC, "CarryOverCap", CarryOverCap);
 	IsSkipScore = ini.Get_Bool(BASIC, "SkipScore", IsSkipScore);
+	ScorePlayerColor = ini.Get_RGBClass(BASIC, "ScorePlayerColor", RGBClass(253, 181, 28));
+	ScoreEnemyColor = ini.Get_RGBClass(BASIC, "ScoreEnemyColor", RGBClass(250, 28, 28));
 	IsOneTimeOnly = ini.Get_Bool(BASIC, "OneTimeOnly", IsOneTimeOnly);
 	IsNoMapSel = ini.Get_Bool(BASIC, "SkipMapSelect", IsNoMapSel);
 	IsTruckCrate = ini.Get_Bool(BASIC, "TruckCrate", IsTruckCrate);
