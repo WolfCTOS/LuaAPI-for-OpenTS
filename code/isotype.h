@@ -378,6 +378,12 @@ class IsometricTileTypeClass : public ObjectTypeClass
 		bool IsAllowTiberium;
 
 		/*
+		 * May veins spread onto ground covered by this tile set? Ground that forbids it
+		 * stays free of veins however the veinhole tries to grow.
+		 */
+		bool IsAllowVeins;
+
+		/*
 		 * This is the number of cells on the map that use this tile type, counted once the map
 		 * has been read. The artwork of a tile type that nothing uses is thrown away rather
 		 * than loaded, so that only half a theater need sit in memory.

@@ -5372,6 +5372,18 @@ int CellClass::Get_Vein_Frame(void) const
 
 
 /// <summary>
+/// Checks whether this cell's tile set allows veins to be placed on it. An invalid or
+/// missing tile falls back to the established clear tile before the check.
+/// </summary>
+/// <returns>bool; Does the resolved tile set allow veins?</returns>
+bool CellClass::Is_Tile_Allowing_Veins(void) const
+{
+	IsometricTileTypeClass const * itype = (ITType != ISOTILE_NONE) ? IsometricTileTypes[ITType] : IsometricTileTypes[TILE_CLEAR];
+	return(itype != NULL && itype->IsAllowVeins);
+}
+
+
+/// <summary>
 /// May veins spread onto this cell?
 /// This routine is used by the veinhole growth logic to decide where the vein field is
 /// allowed to creep next. Water, rock, ice and beach turn it away, as does any overlay
@@ -5381,6 +5393,9 @@ int CellClass::Get_Vein_Frame(void) const
 bool CellClass::Can_Place_Veins(void)
 {
 	if (Ramp <= RAMP_SOUTH) {
+		if (!Is_Tile_Allowing_Veins()) {
+			return(false);
+		}
 		if (Land != LAND_WATER && Land != LAND_ROCK && Land != LAND_ICE && Land != LAND_BEACH) {
 			if (Overlay == OVERLAY_NONE || OverlayTypes[Overlay]->IsVeins) {
 				for (int dir = FACING_N; dir < FACING_COUNT; dir += FACING_90) {
@@ -5507,6 +5522,9 @@ void CellClass::Place_Veins(void)
 				}
 
 				if (adjacent.Ramp == RAMP_NONE) {
+					if (!adjacent.Is_Tile_Allowing_Veins()) {
+						continue;
+					}
 					int frame = adjacent.Get_Vein_Frame();
 					if (adjacent.Overlay == OVERLAY_NONE || (frame <= 15 && adjacent.OverlayData / 3 != frame)) {
 						Rect adjrect(0, 0, 0, 0);
@@ -5519,6 +5537,9 @@ void CellClass::Place_Veins(void)
 						TacticalMap->Register_Dirty_Area(adjrect);
 					}
 				} else {
+					if (!adjacent.Is_Tile_Allowing_Veins()) {
+						continue;
+					}
 					Rect adjrect(0, 0, 0, 0);
 					adjrect = Union(adjrect, Union(adjacent.Overlay_Render_Rect(), adjacent.Overlay_Shadow_Render_Rect()));
 					adjacent.Overlay = OVERLAY_VEINS;

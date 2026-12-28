@@ -812,16 +812,18 @@ void VeinholeMonsterClass::Clear_Growth(void)
 void VeinholeMonsterClass::Destroy_Monster(void)
 {
 	CellClass & cptr = Map[CellID];
-	cptr.Overlay = OVERLAY_VEINS;
-	cptr.OverlayData = 0;
-	cptr.Recalc_Attributes();
+	if (cptr.Is_Tile_Allowing_Veins()) {
+		cptr.Overlay = OVERLAY_VEINS;
+		cptr.OverlayData = 0;
+		cptr.Recalc_Attributes();
+	}
 
 	for (FacingType dir = FACING_FIRST; dir < FACING_COUNT; dir++) {
 		CellClass & adj = cptr.Adjacent_Cell(dir);
 		if (dir % 2 != 0) {
 			adj.Overlay = OVERLAY_NONE;
 			adj.OverlayData = 0;
-		} else {
+		} else if (adj.Is_Tile_Allowing_Veins()) {
 			adj.Overlay = OVERLAY_VEINS;
 			adj.OverlayData = 0;
 		}

@@ -258,6 +258,7 @@ IsometricTileTypeClass::IsometricTileTypeClass(IsometricTileType type, char cons
 	IsFileLoaded(false),
 	IsAllowBurrowing(true),
 	IsAllowTiberium(false),
+	IsAllowVeins(true),
 	UseCount(0)
 {
 	AbstractTypePtrTracker.Add(this);
@@ -949,6 +950,7 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 		bool _AllowToPlace = ini.Get_Bool(section, "AllowToPlace", true);
 		bool _AllowBurrowing = ini.Get_Bool(section, "AllowBurrowing", true);
 		bool _AllowTiberium = ini.Get_Bool(section, "AllowTiberium", false);
+		bool _AllowVeins = ini.Get_Bool(section, "AllowVeins", true);
 		bool _RequiredForRMG = ini.Get_Bool(section, "RequiredForRMG", false);
 		IsometricTileType _ToSnowTheater = (IsometricTileType)ini.Get_Int(section, "ToSnowTheater", ISOTILE_INVALID);
 		IsometricTileType _ToTemperateTheater = (IsometricTileType)ini.Get_Int(section, "ToTemperateTheater", ISOTILE_INVALID);
@@ -1002,6 +1004,7 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 					tile->IsAllowToPlace = _AllowToPlace;
 					tile->IsAllowBurrowing = _AllowBurrowing;
 					tile->IsAllowTiberium = _AllowTiberium;
+					tile->IsAllowVeins = _AllowVeins;
 					tile->IsRequiredForRMG = _RequiredForRMG;
 					tile->ImageData = NULL;
 					tile->ToSnowTheater = _ToSnowTheater;
@@ -1087,6 +1090,7 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 					tile->IsAllowToPlace = _AllowToPlace;
 					tile->IsAllowBurrowing = _AllowBurrowing;
 					tile->IsAllowTiberium = _AllowTiberium;
+					tile->IsAllowVeins = _AllowVeins;
 					tile->IsRequiredForRMG = _RequiredForRMG;
 					if (from_ccfile) {
 						tile->IsFileLoaded = true;
@@ -2709,6 +2713,7 @@ void IsometricTileTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(NumTileTypesInSet);
 	crc(IsAllowBurrowing);
 	crc(IsAllowTiberium);
+	crc(IsAllowVeins);
 }
 
 
@@ -2761,6 +2766,7 @@ void IsometricTileTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Filename);
 	stream.Serialize(IsAllowBurrowing);
 	stream.Serialize(IsAllowTiberium);
+	stream.Serialize(IsAllowVeins);
 	stream.Serialize(UseCount);
 }
 

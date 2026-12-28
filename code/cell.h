@@ -586,6 +586,7 @@ class CellClass : public AbstractClass
 		bool Should_Draw_As_Cloaked(HouseClass const * house) const;
 
 		int Get_Vein_Frame(void) const;
+		bool Is_Tile_Allowing_Veins(void) const;
 		bool Can_Place_Veins(void);
 		void Redraw_Veins(void);
 		void Place_Veins(void);
