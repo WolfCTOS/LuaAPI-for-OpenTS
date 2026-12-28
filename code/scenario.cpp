@@ -291,6 +291,8 @@ void ScenarioClass::Reset(void)
 	IsTibGrowth = true;
 	IsVeinGrowth = true;
 	IsIceGrowth = true;
+	IsIceDestructionEnabled = true;
+	IceStrength = 0;
 	IsBridgeChanged = false;
 	IsGlobalChanged = false;
 	IsAmbientLightChanged = false;
@@ -3511,6 +3513,8 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Stage);
 	stream.Serialize(IsInputLocked);
 	stream.Serialize(IsMPAIBaseNodes);
+	stream.Serialize(IsIceDestructionEnabled);
+	stream.Serialize(IceStrength);
 	// The scenario file is always kept, but a save includes it only where the deployment asks.
 	if (stream.Is_Loading() || DeploymentConfig.CarryScenarioFile) {
 		stream.Serialize(SourceFile);
@@ -3883,6 +3887,8 @@ bool ScenarioClass::Read_INI(CCINIClass const & ini)
 	IsTibGrowth = ini.Get_Bool(BASIC, "TiberiumGrowthEnabled", IsTibGrowth);
 	IsVeinGrowth = ini.Get_Bool(BASIC, "VeinGrowthEnabled", IsVeinGrowth);
 	IsIceGrowth = ini.Get_Bool(BASIC, "IceGrowthEnabled", IsIceGrowth);
+	IsIceDestructionEnabled = ini.Get_Bool(BASIC, "IceDestructionEnabled", IsIceDestructionEnabled);
+	IceStrength = ini.Get_Int(BASIC, "IceStrength", IceStrength);
 	IsMPAIBaseNodes = ini.Get_Bool(BASIC, "UseMPAIBaseNodes", IsMPAIBaseNodes);
 	IsTiberiumDeathToVisceroid = ini.Get_Bool(BASIC, "TiberiumDeathToVisceroid", IsTiberiumDeathToVisceroid);
 	IsFreeRadar = ini.Get_Bool(BASIC, "FreeRadar", IsFreeRadar);
@@ -4017,6 +4023,8 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	ini.Put_Bool(BASIC, "TiberiumGrowthEnabled", IsTibGrowth);
 	ini.Put_Bool(BASIC, "VeinGrowthEnabled", IsVeinGrowth);
 	ini.Put_Bool(BASIC, "IceGrowthEnabled", IsIceGrowth);
+	ini.Put_Bool(BASIC, "IceDestructionEnabled", IsIceDestructionEnabled);
+	ini.Put_Int(BASIC, "IceStrength", IceStrength);
 	ini.Put_Bool(BASIC, "UseMPAIBaseNodes", IsMPAIBaseNodes);
 	ini.Put_Bool(BASIC, "TiberiumDeathToVisceroid", IsTiberiumDeathToVisceroid);
 	ini.Put_Bool(BASIC, "FreeRadar", IsFreeRadar);
@@ -4175,6 +4183,8 @@ void ScenarioClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoi
 	crc(IsTibGrowth);
 	crc(IsVeinGrowth);
 	crc(IsIceGrowth);
+	crc(IsIceDestructionEnabled);
+	crc(IceStrength);
 	crc(IsBridgeChanged);
 	crc(IsGlobalChanged);
 	crc(IsAmbientLightChanged);

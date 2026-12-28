@@ -400,6 +400,14 @@ class ScenarioClass {
 		bool IsIceGrowth;
 
 		/*
+		 * When disabled, explosions from wall-destroying or fire warheads do not crack ice.
+		 * IceStrength is the damage threshold roll: a positive value means ice cracks only
+		 * when Random_Pick(1, IceStrength) < damage. Zero or negative keeps the old behavior.
+		 */
+		bool IsIceDestructionEnabled;
+		int IceStrength;
+
+		/*
 		**	If a bridge has been destroyed, then this flag will be set to true.
 		**	If there is a trigger that depends on this, it might be triggered.
 		*/
