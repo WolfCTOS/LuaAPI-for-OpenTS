@@ -813,6 +813,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual int Time_To_Build(void) const override;
 		virtual int Get_Ownable(void) const override;
 		virtual int Max_Pips(void) const override;
+		static int Global_Max_Pips(PipScaleType scale, int def);
 		bool In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon) const;
 		virtual bool Read_INI(CCINIClass const & ini) override;
 		double Get_Reload_Rate() const;

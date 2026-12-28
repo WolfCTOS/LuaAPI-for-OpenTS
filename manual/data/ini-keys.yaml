@@ -14510,6 +14510,21 @@ MaxPips:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: RulesClass
+      member: MaxPips
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 MaxPlayers:
   key: MaxPlayers
   scopes:

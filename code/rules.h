@@ -1994,6 +1994,14 @@ class RulesClass
 		double ConditionRed;
 
 		/*
+		 * Global pip row lengths, in order: Ammo, Tiberium, Passengers, Power,
+		 * Charge. A per-type MaxPips= in the object's INI section overrides this
+		 * for that type. Missing or negative entries leave the built-in default
+		 * for that scale.
+		 */
+		TypeList<int> MaxPips;
+
+		/*
 		**	Average number of minutes between infantry random idle animations.
 		*/
 		double RandomAnimateTime;

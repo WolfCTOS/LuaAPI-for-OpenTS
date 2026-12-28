@@ -839,6 +839,30 @@ bool TechnoTypeClass::Legal_Placement(Cell const & pos, HouseClass * house) cons
 
 
 /// <summary>
+/// Resolves a global pip row length for one pip scale.
+/// The [AudioVisual] MaxPips list is ordered Ammo, Tiberium, Passengers, Power, Charge.
+/// A missing or negative entry leaves the built-in default for that scale.
+/// </summary>
+/// <param name="scale">The pip scale to resolve.</param>
+/// <param name="def">The built-in default row length for that scale.</param>
+/// <returns>Returns with the global row length, or the built-in default.</returns>
+int TechnoTypeClass::Global_Max_Pips(PipScaleType scale, int def)
+{
+	if (Rule == nullptr) return(def);
+
+	/*
+	**	The global list is ordered Ammo, Tiberium, Passengers, Power, Charge.
+	**	A missing or negative entry leaves the built-in default for that scale.
+	*/
+	int const index = (int)scale - (int)PIPSCALE_AMMO;
+	if (index < 0 || index >= Rule->MaxPips.Count()) return(def);
+
+	int const value = Rule->MaxPips[index];
+	return(value < 0 ? def : value);
+}
+
+
+/// <summary>
 /// Fetches the number of pips this object type displays.
 /// The pip scale assigned in the rules decides both what the pips stand for -- ammo,
 /// passengers, tiberium, power or charge -- and how many of them there can be.
@@ -848,19 +872,19 @@ int TechnoTypeClass::Max_Pips(void) const
 {
 	switch (PipScale) {
 		case PIPSCALE_POWER:
-			return(MaxPips.value_or(10));
+			return(MaxPips.value_or(Global_Max_Pips(PipScale, 10)));
 
 		case PIPSCALE_AMMO:
-			return(std::min(MaxAmmo, MaxPips.value_or(5)));
+			return(std::min(MaxAmmo, MaxPips.value_or(Global_Max_Pips(PipScale, 5))));
 
 		case PIPSCALE_TIBERIUM:
-			return(MaxPips.value_or(5));
+			return(MaxPips.value_or(Global_Max_Pips(PipScale, 5)));
 
 		case PIPSCALE_PASSENGERS:
-			return(std::min(MaxPassengers, MaxPips.value_or(5)));
+			return(std::min(MaxPassengers, MaxPips.value_or(Global_Max_Pips(PipScale, 5))));
 
 		case PIPSCALE_CHARGE:
-			return(MaxPips.value_or(8));
+			return(MaxPips.value_or(Global_Max_Pips(PipScale, 8)));
 	}
 	return(0);
 }

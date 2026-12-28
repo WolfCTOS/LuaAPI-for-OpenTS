@@ -1529,21 +1529,37 @@ test('A type can set how many pips its row has', () => {
 	);
 
 	assertOrdered(
+		functionBody(techtype, 'int TechnoTypeClass::Global_Max_Pips(PipScaleType scale, int def)'),
+		[
+			'if (index < 0 || index >= Rule->MaxPips.Count()) return(def);',
+			'int const value = Rule->MaxPips[index];',
+			'return(value < 0 ? def : value);',
+		],
+		'a missing or negative global entry falls back to the built-in default',
+	);
+
+	assertOrdered(
 		functionBody(techtype, 'int TechnoTypeClass::Max_Pips(void) const'),
 		[
-			'return(MaxPips.value_or(10));',
-			'return(std::min(MaxAmmo, MaxPips.value_or(5)));',
-			'return(MaxPips.value_or(5));',
-			'return(std::min(MaxPassengers, MaxPips.value_or(5)));',
-			'return(MaxPips.value_or(8));',
+			'return(MaxPips.value_or(Global_Max_Pips(PipScale, 10)));',
+			'return(std::min(MaxAmmo, MaxPips.value_or(Global_Max_Pips(PipScale, 5))));',
+			'return(MaxPips.value_or(Global_Max_Pips(PipScale, 5)));',
+			'return(std::min(MaxPassengers, MaxPips.value_or(Global_Max_Pips(PipScale, 5))));',
+			'return(MaxPips.value_or(Global_Max_Pips(PipScale, 8)));',
 		],
 		'every pip scale keeps its own length as the default',
 	);
 
 	assert.match(
 		functionBody(source('code/builtype.cpp'), 'int BuildingTypeClass::Max_Pips(void) const'),
-		/int maxpips = MaxPips\.value_or\(\(Width\(\) \* ISO_TILE_PIXEL_W\) \/ 8\);/,
+		/int (?:const )?maxpips = MaxPips\.value_or\(Global_Max_Pips\(PipScale, \(Width\(\) \* ISO_TILE_PIXEL_W\) \/ 8\)\);/,
 		'and a structure keeps the allowance it sizes from its own footprint',
+	);
+
+	assert.match(
+		functionBody(source('code/rules.cpp'), 'bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)'),
+		/MaxPips\s*=\s*ini\.Get_IntList\(AUDIOVISUAL,\s*"MaxPips",\s*MaxPips\);/,
+		'the global row lengths are read from AudioVisual',
 	);
 });
 

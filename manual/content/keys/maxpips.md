@@ -4,17 +4,22 @@ summary: How many pips a selected object's pip row holds.
 see_also: [PipScale, Passengers, Ammo, Storage, MaxCharge, "system:transports"]
 when_omitted:
   kind: context-dependent
-  note: "The length the object's pip scale gives. That is five for `Tiberium`, ten for `Power` and eight for `Charge`, and for `Ammo` and `Passengers` it is the type's `Ammo` or `Passengers` value, at most five. A structure using `Tiberium` or `Power` gets six pips per cell of footprint width instead."
+  note: "For a type, the `[AudioVisual]` `MaxPips` entry for that scale if present, otherwise the built-in default: five for `Tiberium`, ten for `Power` and eight for `Charge`, and for `Ammo` and `Passengers` the type's `Ammo` or `Passengers` value at most five. A structure using `Tiberium` or `Power` gets six pips per cell of footprint width instead."
 ---
 
 ```ini title="rules.ini"
+[AudioVisual]
+MaxPips=5,5,5,10,8
+
 [MYAPC]           ; a UnitType registered in [VehicleTypes]
 Passengers=12
 PipScale=Passengers
 MaxPips=12
 ```
 
-`MaxPips` sets how many pips the row has, replacing the default length of the type's [`PipScale`](/keys/pipscale/). The example transport shows twelve passenger pips instead of five. A type with no `PipScale` has no row, so the key does nothing for it.
+`MaxPips` in `[AudioVisual]` is a list of row lengths, in order: `Ammo`, `Tiberium`, `Passengers`, `Power`, `Charge`. Each entry sets the default row length for that [`PipScale`](/keys/pipscale/) when a type does not set its own `MaxPips=`. A missing or negative entry leaves the built-in default for that scale.
+
+`MaxPips` in a vehicle, infantry, aircraft or structure type section sets how many pips that type's row has, overriding the global list (and the built-in default) for that type. The example transport shows twelve passenger pips instead of five. A type with no `PipScale` has no row, so the key does nothing for it.
 
 Some rows stay capped by another value:
 

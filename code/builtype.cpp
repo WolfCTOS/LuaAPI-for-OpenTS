@@ -757,7 +757,12 @@ int BuildingTypeClass::Height(bool bib) const
  *=============================================================================================*/
 int BuildingTypeClass::Max_Pips(void) const
 {
-	int maxpips = MaxPips.value_or((Width() * ISO_TILE_PIXEL_W) / 8);
+	/*
+	**	Building Tiberium and Power rows use the building's footprint width as
+	**	their built-in row length. Per-type MaxPips= and the global [AudioVisual]
+	**	MaxPips list can still override that default for the selected scale.
+	*/
+	int const maxpips = MaxPips.value_or(Global_Max_Pips(PipScale, (Width() * ISO_TILE_PIXEL_W) / 8));
 
 	switch (PipScale) {
 		case PIPSCALE_TIBERIUM:

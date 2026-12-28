@@ -1031,6 +1031,12 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		VeteranFlashTimer = ini.Get_Int(AUDIOVISUAL, "VeteranFlashTimer", VeteranFlashTimer);		
 		EliteFlashTimer = ini.Get_Int(AUDIOVISUAL, "EliteFlashTimer", EliteFlashTimer);
 
+		/*
+		**	Global pip row lengths per pip scale, in order: Ammo, Tiberium,
+		**	Passengers, Power, Charge. Per-type MaxPips= still takes precedence.
+		*/
+		MaxPips = ini.Get_IntList(AUDIOVISUAL, "MaxPips", MaxPips);
+
 		return(true);
 	}
 	return(false);
@@ -2770,6 +2776,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Ground);
 	stream.Serialize(CratePowerups);
 	stream.Serialize(MissionControl);
+	stream.Serialize(MaxPips);
 }
 
 
@@ -3334,6 +3341,7 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	Add_Type(crc, WebbedInfantry);
 	crc(VeteranFlashTimer);
 	crc(EliteFlashTimer);
+	Add_List(crc, MaxPips);
 	checkpoint("[AudioVisual]");
 	Add_List(crc, HSBuilding);
 	Add_Type(crc, NukeWarhead);
