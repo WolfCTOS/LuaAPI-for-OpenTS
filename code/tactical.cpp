@@ -3486,8 +3486,22 @@ void Tactical::Draw_Rally_Points(bool inshroud)
 		/*
 		 * Clip the line to the tactical view and draw it as a marching green dash.
 		 */
-		if (Clip_Line_To_Rect(start, end, TacticalRect)) {
-			LogicalSurface->Draw_Masked_Dashed_Line(start, end, DSurface::Build_Hicolor_Pixel(0, 255, 0), _pattern, phase, inshroud);
+		unsigned color = DSurface::Build_Hicolor_Pixel(0, 255, 0);
+		unsigned color_black = DSurface::Build_Hicolor_Pixel(0, 0, 0);
+		Point2D s = start;
+		Point2D e = end;
+		s.Y += 2; e.Y += 2;
+		if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+			LogicalSurface->Draw_Masked_Dashed_Line(s, e, color_black, _pattern, phase, inshroud);
+		}
+		s = start; e = end;
+		s.Y += 1; e.Y += 1;
+		if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+			LogicalSurface->Draw_Masked_Dashed_Line(s, e, color, _pattern, phase, inshroud);
+		}
+		s = start; e = end;
+		if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+			LogicalSurface->Draw_Masked_Dashed_Line(s, e, color, _pattern, phase, inshroud);
 		}
 	}
 }
@@ -3594,12 +3608,44 @@ void Tactical::Draw_Waypoints(bool inshroud)
 				Coord_To_Pixel(next->Location, nextpixel);
 				nextpixel.Y += TacticalRect.Y;
 
-				if (Clip_Line_To_Rect(pixel, nextpixel, TacticalRect)) {
-					unsigned color = MouseDrawer->Convert_Pixel(3);
-					if (path == PlayerPtr->SelectedPath) {
-						phase = LogicalSurface->Draw_Masked_Dashed_Line(pixel, nextpixel, color, Draw_WaypointPoint_Line_Style, phase, inshroud);
-					} else {
-						LogicalSurface->Draw_Masked_Line(pixel, nextpixel, color, inshroud);
+				{
+					Point2D p1 = pixel;
+					Point2D p2 = nextpixel;
+					if (Clip_Line_To_Rect(p1, p2, TacticalRect)) {
+						unsigned color = MouseDrawer->Convert_Pixel(3);
+						unsigned color_black = DSurface::Build_Hicolor_Pixel(0, 0, 0);
+						if (path == PlayerPtr->SelectedPath) {
+							int start_phase = phase;
+							Point2D s = pixel; Point2D e = nextpixel;
+							s.Y += 2; e.Y += 2;
+							if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+								LogicalSurface->Draw_Masked_Dashed_Line(s, e, color_black, Draw_WaypointPoint_Line_Style, start_phase, inshroud);
+							}
+							s = pixel; e = nextpixel;
+							s.Y += 1; e.Y += 1;
+							if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+								LogicalSurface->Draw_Masked_Dashed_Line(s, e, color, Draw_WaypointPoint_Line_Style, start_phase, inshroud);
+							}
+							s = pixel; e = nextpixel;
+							if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+								phase = LogicalSurface->Draw_Masked_Dashed_Line(s, e, color, Draw_WaypointPoint_Line_Style, start_phase, inshroud);
+							}
+						} else {
+							Point2D s = pixel; Point2D e = nextpixel;
+							s.Y += 2; e.Y += 2;
+							if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+								LogicalSurface->Draw_Masked_Line(s, e, color_black, inshroud);
+							}
+							s = pixel; e = nextpixel;
+							s.Y += 1; e.Y += 1;
+							if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+								LogicalSurface->Draw_Masked_Line(s, e, color, inshroud);
+							}
+							s = pixel; e = nextpixel;
+							if (Clip_Line_To_Rect(s, e, TacticalRect)) {
+								LogicalSurface->Draw_Masked_Line(s, e, color, inshroud);
+							}
+						}
 					}
 				}
 			}
