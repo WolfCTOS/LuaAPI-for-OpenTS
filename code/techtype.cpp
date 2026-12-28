@@ -565,6 +565,15 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		IsTypeImmune = ini.Get_Bool(Name(), "TypeImmune", IsTypeImmune);
 		IsDetectDisguise = ini.Get_Bool(Name(), "DetectDisguise", IsDetectDisguise);
 		WalkRate = ini.Get_Int(Name(), "WalkRate", WalkRate);
+		if (ArtINI.Is_Present(Graphic_Name(), "WalkRate")) {
+			int art_walk_rate = ArtINI.Get_Int(Graphic_Name(), "WalkRate", WalkRate);
+			if (art_walk_rate > 0) {
+				WalkRate = art_walk_rate;
+			}
+		}
+		if (WalkRate < 1) {
+			WalkRate = 1;
+		}
 		IsMoveToShroud = ini.Get_Bool(Name(), "MoveToShroud", IsMoveToShroud);
 		IsTrain = ini.Get_Bool(Name(), "IsTrain", IsTrain);
 		IsDoubleOwned = ini.Get_Bool(Name(), "DoubleOwned", IsDoubleOwned);
