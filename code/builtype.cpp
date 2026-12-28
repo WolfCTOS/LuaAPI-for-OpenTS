@@ -248,6 +248,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsNaval(false),
 	FactoryCategories(),
 	IsAIParallelProduction(false),
+	IsExclusiveFactory(false),
 	ExitCoordinate(0, 0, 0),
 	ExitList(NULL),
 	StartFace(DIR_N),
@@ -1243,6 +1244,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			}));
 		}
 		IsAIParallelProduction = ini.Get_Bool(Name(), "AIParallelProduction", IsAIParallelProduction);
+		IsExclusiveFactory = ini.Get_Bool(Name(), "ExclusiveFactory", IsExclusiveFactory);
 		FreeUnit = ini.Get_Foot_Type(Name(), "FreeUnit", FreeUnit);
 		IsHoverPad = ini.Get_Bool(Name(), "HoverPad", IsHoverPad);
 		IsTemple = ini.Get_Bool(Name(), "IsTemple", IsTemple);
@@ -1742,6 +1744,7 @@ void BuildingTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsNaval);
 	crc(int(Served_Categories()));
 	crc(IsAIParallelProduction);
+	crc(IsExclusiveFactory);
 	crc(ExitCoordinate.X);
 	crc(ExitCoordinate.Y);
 	crc(ExitCoordinate.Z);
@@ -1920,6 +1923,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNaval);
 	stream.Serialize(FactoryCategories);
 	stream.Serialize(IsAIParallelProduction);
+	stream.Serialize(IsExclusiveFactory);
 	stream.Serialize(ExitCoordinate);
 	// ExitList -- a shared exit table, re-attached by size as this loads.
 	stream.Serialize(StartFace);

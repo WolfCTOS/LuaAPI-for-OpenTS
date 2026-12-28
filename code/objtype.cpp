@@ -316,6 +316,53 @@ bool ObjectTypeClass::Can_Be_Built_At(BuildingClass const * building, bool needs
 	if ((building->Class->Get_Ownable() & ownable) == 0) {
 		return(false);
 	}
+
+	/*
+	**	BuiltAt= restricts a producible type to an explicit set of factory building types.
+	**	An exclusive factory may only produce types that explicitly list it in BuiltAt.
+	*/
+	{
+		TechnoTypeClass const * techno = NULL;
+		switch (RTTI) {
+			case RTTI_BUILDINGTYPE:
+			case RTTI_UNITTYPE:
+			case RTTI_INFANTRYTYPE:
+			case RTTI_AIRCRAFTTYPE:
+				techno = (TechnoTypeClass const *)this;
+				break;
+			default:
+				break;
+		}
+
+		TypeList<int> const * builtat = techno ? &techno->BuiltAt : NULL;
+		bool const has_builtat = (builtat != NULL && builtat->Count() > 0);
+		if (has_builtat) {
+			bool allowed = false;
+			for (int i = 0; i < builtat->Count() && !allowed; i++) {
+				int const entry = (*builtat)[i];
+				if (entry >= 0) {
+					allowed = (entry == building->Class->HeapID);
+				} else {
+					switch (entry) {
+						case STRUCT_G_POWER:		allowed = Rule->PrerequisitePower.Is_In_List(building->Class->HeapID); break;
+						case STRUCT_G_FACTORY:		allowed = Rule->PrerequisiteFactory.Is_In_List(building->Class->HeapID); break;
+						case STRUCT_G_BARRACKS:		allowed = Rule->PrerequisiteBarracks.Is_In_List(building->Class->HeapID); break;
+						case STRUCT_G_RADAR:		allowed = Rule->PrerequisiteRadar.Is_In_List(building->Class->HeapID); break;
+						case STRUCT_G_TECH:			allowed = Rule->PrerequisiteTech.Is_In_List(building->Class->HeapID); break;
+						case STRUCT_G_GDIFACTORY:	allowed = Rule->PrerequisiteGDIFactory.Is_In_List(building->Class->HeapID); break;
+						case STRUCT_G_NODFACTORY:	allowed = Rule->PrerequisiteNodFactory.Is_In_List(building->Class->HeapID); break;
+						default:					allowed = false; break; // Unknown/sentinel: conservative, never matches.
+					}
+				}
+			}
+			if (!allowed) {
+				return(false);
+			}
+		} else if (building->Class->IsExclusiveFactory) {
+			return(false);
+		}
+	}
+
 	return(!Rule->BuildConst.Is_In_List(building->Class) || Rule->IsMultiMCV || (building->ActLike != HOUSE_NONE && ((1L << building->ActLike) & ownable) != 0));
 }
 

@@ -165,6 +165,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		// production per category it builds at the same time.
 		bool IsAIParallelProduction;
 
+		// ExclusiveFactory=: only object types that explicitly list this factory in BuiltAt= may be produced here.
+		bool IsExclusiveFactory;
+
 		/*
 		**	For building that produce ground units (infantry and vehicles), there is a default
 		**	exit point defined. This point is where the object is first placed on the map.

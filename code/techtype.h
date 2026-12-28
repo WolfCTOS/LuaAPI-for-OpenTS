@@ -323,6 +323,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		TypeList<int> Prerequisite;
 
 		/*
+		**	The explicit factory building types that are allowed to produce this object.
+		**	When non-empty, only factories of these types may build it.
+		*/
+		TypeList<int> BuiltAt;
+
+		/*
 		**	The risk and reward values are used to determine targets and paths
 		**	toward targets. When heading toward a target, a path of least
 		**	risk will be followed. When picking a target, the object of

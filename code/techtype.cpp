@@ -110,6 +110,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	Soylent(-1),
 	Level(255),
 	Prerequisite(),
+	BuiltAt(),
 	Risk(0),
 	Reward(0),
 	MaxSpeed(MPH_IMMOBILE),
@@ -654,6 +655,45 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 			MaxPips = std::max(ini.Get_Int(Name(), "MaxPips", 0), 0);
 		}
 		Prerequisite = ini.Get_BuildingType_List(ini, IniName, "Prerequisite", Prerequisite);
+
+		/*
+		**	BuiltAt= restricts which factory building types may produce this object.
+		**	An unknown name is kept as a sentinel so the entry stays restrictive.
+		*/
+		{
+			std::string builtat = ini.Get_String(IniName, "BuiltAt");
+			if (!builtat.empty()) {
+				TypeList<int> list;
+				char * token = strtok(builtat.data(), ",");
+				while (token != NULL && *token != '\0') {
+
+					bool isgroup = false;
+					if (!strcmpi(token, "POWER")) { list.Add(STRUCT_G_POWER); isgroup = true; }
+					if (!strcmpi(token, "FACTORY")) { list.Add(STRUCT_G_FACTORY); isgroup = true; }
+					if (!strcmpi(token, "BARRACKS")) { list.Add(STRUCT_G_BARRACKS); isgroup = true; }
+					if (!strcmpi(token, "RADAR")) { list.Add(STRUCT_G_RADAR); isgroup = true; }
+					if (!strcmpi(token, "TECH")) { list.Add(STRUCT_G_TECH); isgroup = true; }
+					if (!strcmpi(token, "GDIFACTORY")) { list.Add(STRUCT_G_GDIFACTORY); isgroup = true; }
+					if (!strcmpi(token, "NODFACTORY")) { list.Add(STRUCT_G_NODFACTORY); isgroup = true; }
+
+					if (!isgroup) {
+						int building = BuildingTypeClass::From_Name(token);
+						if (building != STRUCT_NONE) {
+							list.Add(building);
+						} else {
+							/*
+							**	Unknown name: keep the list non-empty and unmatchable so a
+							**	misspelled BuiltAt= does not silently become unrestricted.
+							*/
+							list.Add(STRUCT_NONE);
+						}
+					}
+
+					token = strtok(NULL, ",");
+				}
+				BuiltAt = list;
+			}
+		}
 		SightRange = ini.Get_Int(Name(), "Sight", SightRange);
 		Level = ini.Get_Int(Name(), "TechLevel", Level);
 		int maxspeed = ini.Get_Int(Name(), "Speed", -1);
@@ -1062,6 +1102,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FlightLevel);
 	stream.Serialize(Level);
 	stream.Serialize(Prerequisite);
+	stream.Serialize(BuiltAt);
 	stream.Serialize(Risk);
 	stream.Serialize(Reward);
 	stream.Serialize(MaxSpeed);
@@ -1209,6 +1250,10 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(FlightLevel);
 	crc(Level);
 	crc(Prerequisite.Count());
+	crc(BuiltAt.Count());
+	for (int i = 0; i < BuiltAt.Count(); i++) {
+		crc(BuiltAt[i]);
+	}
 	crc(Risk);
 	crc(Reward);
 	crc(MaxSpeed);
