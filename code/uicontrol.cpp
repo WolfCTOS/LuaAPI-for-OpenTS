@@ -56,6 +56,19 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	NavComQueueLineColor = ini.Get_RGBClass(INGAME, "NavComQueueLineColor", NavComQueueLineColor);
 	NavComQueueLineDropShadowColor = ini.Get_RGBClass(INGAME, "NavComQueueLineDropShadowColor", NavComQueueLineDropShadowColor);
 
+	IsBandBoxThick = ini.Get_Bool(INGAME, "BandBoxThick", IsBandBoxThick);
+	IsBandBoxDropShadow = ini.Get_Bool(INGAME, "BandBoxDropShadow", IsBandBoxDropShadow);
+	BandBoxTintTransparency = (unsigned)std::max(0, ini.Get_Int(INGAME, "BandBoxTintTransparency", (int)BandBoxTintTransparency));
+	BandBoxColor = ini.Get_RGBClass(INGAME, "BandBoxColor", BandBoxColor);
+	BandBoxDropShadowColor = ini.Get_RGBClass(INGAME, "BandBoxDropShadowColor", BandBoxDropShadowColor);
+	{
+		TypeList<RGBClass> tint = ini.Get_RGBClass_List(INGAME, "BandBoxTintColors", TypeList<RGBClass>());
+		if (tint.Count() >= 2) {
+			BandBoxTintColorDark = tint[0];
+			BandBoxTintColorLight = tint[1];
+		}
+	}
+
 	InfantryHealthBarPos = ini.Get_Point(INGAME, "InfantryHealthBarPos", InfantryHealthBarPos);
 	UnitHealthBarPos = ini.Get_Point(INGAME, "UnitHealthBarPos", UnitHealthBarPos);
 

@@ -14,6 +14,8 @@
 #include "always.h"
 
 #include "tactical.h"
+#include "uicontrol.h"
+#include "_uicontrol.h"
 
 #include "_alpha.h"
 #include "_convert.h"
@@ -3106,9 +3108,50 @@ void Tactical::Draw_Rubber_Band(void)
 
 		int w = (end.X - start.X) + 1;
 		int h = (end.Y - start.Y) + 1;
-		int color = NormalDrawer->Convert_Pixel(15);
-		Rect rect(start, w, h);
-		LogicalSurface->Draw_Rect(TacticalRect, rect, color);
+		Rect band_rect(start, w, h);
+
+		if (UIControls.BandBoxTintTransparency > 0) {
+			Rect tint_rect = band_rect.Bias_To(TacticalRect);
+			float adjust = float(Scen->CurrentAmbientLight) / 100.0f;
+			if (adjust < 0.0f) adjust = 0.0f;
+			if (adjust > 1.0f) adjust = 1.0f;
+			RGBClass tint_color(
+				UIControls.BandBoxTintColorDark.Get_Red() + (int)((UIControls.BandBoxTintColorLight.Get_Red() - UIControls.BandBoxTintColorDark.Get_Red()) * adjust),
+				UIControls.BandBoxTintColorDark.Get_Green() + (int)((UIControls.BandBoxTintColorLight.Get_Green() - UIControls.BandBoxTintColorDark.Get_Green()) * adjust),
+				UIControls.BandBoxTintColorDark.Get_Blue() + (int)((UIControls.BandBoxTintColorLight.Get_Blue() - UIControls.BandBoxTintColorDark.Get_Blue()) * adjust));
+			LogicalSurface->Fill_Rect_Trans(tint_rect, tint_color, UIControls.BandBoxTintTransparency);
+		}
+
+		if (UIControls.IsBandBoxDropShadow) {
+			Rect drop_rect = band_rect;
+			drop_rect.X += 1;
+			drop_rect.Y += 1;
+			unsigned drop_color = DSurface::Build_Hicolor_Pixel(UIControls.BandBoxDropShadowColor.Get_Red(), UIControls.BandBoxDropShadowColor.Get_Green(), UIControls.BandBoxDropShadowColor.Get_Blue());
+			if (UIControls.IsBandBoxThick) {
+				drop_rect.X += 1;
+				drop_rect.Y += 1;
+				LogicalSurface->Draw_Rect(TacticalRect, drop_rect, drop_color);
+				Rect thick_rect = drop_rect;
+				thick_rect.X += 1;
+				thick_rect.Y += 1;
+				thick_rect.Width -= 2;
+				thick_rect.Height -= 2;
+				LogicalSurface->Draw_Rect(TacticalRect, thick_rect, drop_color);
+			} else {
+				LogicalSurface->Draw_Rect(TacticalRect, drop_rect, drop_color);
+			}
+		}
+
+		unsigned color = DSurface::Build_Hicolor_Pixel(UIControls.BandBoxColor.Get_Red(), UIControls.BandBoxColor.Get_Green(), UIControls.BandBoxColor.Get_Blue());
+		LogicalSurface->Draw_Rect(TacticalRect, band_rect, color);
+		if (UIControls.IsBandBoxThick) {
+			Rect thick_rect = band_rect;
+			thick_rect.X += 1;
+			thick_rect.Y += 1;
+			thick_rect.Width -= 2;
+			thick_rect.Height -= 2;
+			LogicalSurface->Draw_Rect(TacticalRect, thick_rect, color);
+		}
 	}
 }
 

@@ -76,6 +76,14 @@ class UIControlsClass
 		RGBClass NavComQueueLineColor = RGBClass(74, 77, 255);
 		RGBClass NavComQueueLineDropShadowColor = RGBClass(0, 0, 0);
 
+		bool IsBandBoxThick = false;
+		bool IsBandBoxDropShadow = false;
+		unsigned BandBoxTintTransparency = 0;
+		RGBClass BandBoxColor = RGBClass(255, 255, 255);
+		RGBClass BandBoxDropShadowColor = RGBClass(0, 0, 0);
+		RGBClass BandBoxTintColorDark = RGBClass(0, 0, 0);
+		RGBClass BandBoxTintColorLight = RGBClass(255, 255, 255);
+
 		Point2D UnitGroupNumberOffset = Point2D(-4, -4);
 		Point2D InfantryGroupNumberOffset = Point2D(-4, -4);
 		Point2D BuildingGroupNumberOffset = Point2D(-4, -4);
