@@ -371,11 +371,12 @@ void BulletClass::AI(void)
 	coord = PositionCoord;
 
 	/*
-	 * Projectiles that leave a trail behind them drop one puff of it every
-	 * third frame.
+	 * Projectiles that leave a trail behind them drop one puff of it on
+	 * game frames that are a multiple of the trailer spawn delay.
 	 */
 	if (Class->Trailer != NULL) {
-		if (!(Frame % 3)) {
+		int spawn_delay = Class->SpawnDelay > 0 ? Class->SpawnDelay : 3;
+		if ((Frame % spawn_delay) == 0) {
 			new AnimClass(Class->Trailer, coord, 1, 1);
 		}
 	}

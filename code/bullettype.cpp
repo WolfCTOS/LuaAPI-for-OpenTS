@@ -104,6 +104,7 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	Acceleration(3),
 	Color(0),
 	Trailer(0),
+	SpawnDelay(3),
 	ROT(0),
 	RetargetAccuracy(0),
 	Arming(0),
@@ -199,6 +200,10 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		AnimLow = ArtINI.Get_Int(Graphic_Name(), "AnimLow", AnimLow);
 		AnimHigh = ArtINI.Get_Int(Graphic_Name(), "AnimHigh", AnimHigh);
 		AnimRate = ArtINI.Get_Int(Graphic_Name(), "AnimRate", AnimRate);
+		SpawnDelay = ArtINI.Get_Int(Graphic_Name(), "SpawnDelay", SpawnDelay);
+		if (SpawnDelay <= 0) {
+			SpawnDelay = 3;
+		}
 
 		IsAnimPalette = ArtINI.Get_Bool(Graphic_Name(), "AnimPalette", IsAnimPalette);
 
@@ -329,6 +334,7 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(Elasticity);
 	crc(Acceleration);
 	if (Trailer != NULL) crc(Trailer->Fetch_ID());
+	crc(SpawnDelay);
 	crc(ROT);
 	crc(RetargetAccuracy);
 	crc(Arming);
@@ -392,6 +398,7 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimHigh);
 	stream.Serialize(AnimRate);
 	stream.Serialize(Tumble);
+	stream.Serialize(SpawnDelay);
 }
 
 

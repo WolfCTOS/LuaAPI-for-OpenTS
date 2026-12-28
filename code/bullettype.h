@@ -204,9 +204,15 @@ class BulletTypeClass : public ObjectTypeClass
 
 		/*
 		 * This is the animation that trails behind this projectile in flight -- a missile's
-		 * smoke trail. It is spawned every third game frame. If NULL, there is no trail.
+		 * smoke trail. It is spawned every SpawnDelay game frames. If NULL, there is no trail.
 		 */
 		AnimTypeClass *Trailer;
+
+		/*
+		 * This is the number of game frames between trailer animation spawns. Values of zero
+		 * or less are treated as the default of three frames.
+		 */
+		int SpawnDelay;
 
 		/*
 		**	This is the rotation speed of the bullet. It only has practical value
