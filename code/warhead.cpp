@@ -102,7 +102,8 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsEMEffect(false),
 	IsVeinhole(false),
 	MinDamage(-1),
-	IsAffectsAllies(true)
+	IsAffectsAllies(true),
+	CombatLightSize(0.0)
 {
 	Create_ID();
 
@@ -154,6 +155,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsRocker = ini.Get_Bool(Name(), "Rocker", IsRocker);
 		IsFire = ini.Get_Bool(Name(), "Fire", IsFire);
 		IsBright = ini.Get_Bool(Name(), "Bright", IsBright);
+		CombatLightSize = ini.Get_Float(Name(), "CombatLightSize", CombatLightSize);
 
 		ExplosionSet = TGet_TypeList<AnimTypeClass>(ini, Name(), "AnimList", ExplosionSet);
 
@@ -308,6 +310,7 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsVeinhole);
 	crc(MinDamage);
 	crc(IsAffectsAllies);
+	crc(CombatLightSize);
 }
 
 
@@ -359,6 +362,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsVeinhole);
 	stream.Serialize(MinDamage);
 	stream.Serialize(IsAffectsAllies);
+	stream.Serialize(CombatLightSize);
 }
 
 

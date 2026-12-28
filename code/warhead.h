@@ -251,4 +251,10 @@ class WarheadTypeClass : public AbstractTypeClass
 		 */
 		int MinDamage;
 		bool IsAffectsAllies;
+
+		/*
+		 * Fraction of the largest combat flash size (63) to use for a Bright warhead.
+		 * Zero or negative keeps the legacy damage-based size.
+		 */
+		double CombatLightSize;
 };

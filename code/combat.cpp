@@ -673,12 +673,21 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 void Combat_Lighting(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced)
 {
 	if (forced || warhead != NULL && warhead->IsBright) {
-		damage *= 64;
-		int size = damage >> 8;
-		if (size >= 63) {
-			size = 63;
-		} else if (size <= 21) {
-			size = 21;
+		int size;
+		if (warhead != NULL && warhead->IsBright && warhead->CombatLightSize > 0.0) {
+			double fraction = warhead->CombatLightSize;
+			if (fraction > 1.0) {
+				fraction = 1.0;
+			}
+			size = (int)(fraction * 63.0);
+		} else {
+			damage *= 64;
+			size = damage >> 8;
+			if (size >= 63) {
+				size = 63;
+			} else if (size <= 21) {
+				size = 21;
+			}
 		}
 
 		new SpotLightClass(coord, size);
