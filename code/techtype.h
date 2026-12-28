@@ -306,6 +306,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		int Soylent;
 
 		/*
+		 * This scales the time to build this type. It is applied after the owner's house
+		 * build speed modifier and leaves the production cost unchanged. The omitted value is 1.0.
+		 */
+		double BuildTimeMultiplier;
+
+		/*
 		 * This is the height above ground that an object of this type cruises at, expressed
 		 * in leptons. If -1, then the global FlightLevel rule is used instead.
 		 */

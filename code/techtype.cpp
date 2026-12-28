@@ -108,6 +108,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	SightRange(0),
 	Cost(0),
 	Soylent(-1),
+	BuildTimeMultiplier(1.0),
 	Level(255),
 	Prerequisite(),
 	Risk(0),
@@ -662,6 +663,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		Cost = ini.Get_Int(Name(), "Cost", Cost);
 		Soylent = ini.Get_Int(Name(), "Soylent", Soylent);
+		BuildTimeMultiplier = ini.Get_Float(Name(), "BuildTimeMultiplier", BuildTimeMultiplier);
+		if (!(BuildTimeMultiplier > 0.0)) {
+			BuildTimeMultiplier = 1.0;
+		}
 		MaxAmmo = ini.Get_Int(Name(), "Ammo", MaxAmmo);
 		Reward = Points = ini.Get_Int(Name(), "Points", Points);
 		Risk = ini.Get_Int(Name(), "ThreatPosed", Risk);
@@ -1059,6 +1064,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SightRange);
 	stream.Serialize(Cost);
 	stream.Serialize(Soylent);
+	stream.Serialize(BuildTimeMultiplier);
 	stream.Serialize(FlightLevel);
 	stream.Serialize(Level);
 	stream.Serialize(Prerequisite);
@@ -1206,6 +1212,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(SightRange);
 	crc(Cost);
 	crc(Soylent);
+	crc(BuildTimeMultiplier);
 	crc(FlightLevel);
 	crc(Level);
 	crc(Prerequisite.Count());

@@ -969,6 +969,9 @@ int TechnoClass::Time_To_Build(void) const
 	int val = Class_Of()->Time_To_Build();
 
 	val *= House->BuildSpeedBias;
+	if (val > 0) {
+		val = std::max(1, static_cast<int>(val * Techno_Type_Class()->BuildTimeMultiplier));
+	}
 
 	/*
 	**	Adjust the time to build based on the power output of the owning house.
