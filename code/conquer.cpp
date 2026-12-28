@@ -66,6 +66,7 @@
 
 #include "conquer.h"
 
+#include "ccrand.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_palette.h"
@@ -1263,6 +1264,8 @@ int Owner_From_Name(char const * text)
  *    This routine will shake the game screen the number of shakes requested.                  *
  *                                                                                             *
  * INPUT:   shakes   -- The number of shakes to shake the screen.                              *
+ *          xlo/xhi  -- The horizontal pixel offset range to pick from.                         *
+ *          ylo/yhi  -- The vertical pixel offset range to pick from.                           *
  *                                                                                             *
  * OUTPUT:  none                                                                               *
  *                                                                                             *
@@ -1271,9 +1274,52 @@ int Owner_From_Name(char const * text)
  * HISTORY:                                                                                    *
  *   09/04/1996 BWG : Created.                                                                 *
  *=============================================================================================*/
-void Shake_The_Screen(int shakes)
+void Shake_The_Screen(int shakes, int xlo, int xhi, int ylo, int yhi)
 {
-	//
+	if (shakes <= 0) {
+		return;
+	}
+
+	/*
+	**  A range is invalid when its high bound is below its low bound. Ignore invalid
+	**  ranges so the random pick never sees a negative span.
+	*/
+	if (xlo > xhi || ylo > yhi) {
+		return;
+	}
+
+	/*
+	**  If no explicit range was configured, fall back to a small offset derived from the
+	**  shake magnitude. This keeps the feature functional when only CanShakeScreen is set.
+	*/
+	if (xlo == 0 && xhi == 0 && ylo == 0 && yhi == 0) {
+		int magnitude = shakes;
+		if (magnitude < 1) magnitude = 1;
+		if (magnitude > 6) magnitude = 6;
+		xlo = -magnitude;
+		xhi = magnitude;
+		ylo = -magnitude;
+		yhi = magnitude;
+	}
+
+	/*
+	**  Pick a random offset from the configured ranges and apply it as a presentation-only
+	**  screen offset. This uses the non-critical random stream so it does not disturb the
+	**  synchronized simulation random sequence.
+	*/
+	int xoffset = (xlo == xhi) ? xlo : Sim_Random_Pick(xlo, xhi);
+	int yoffset = (ylo == yhi) ? ylo : Sim_Random_Pick(ylo, yhi);
+
+	/*
+	**  Accumulate the offset so multiple destruction events can contribute, but cap the
+	**  magnitude to keep the view from jumping too far.
+	*/
+	Map.ScreenX += xoffset;
+	if (Map.ScreenX < -30) Map.ScreenX = -30;
+	if (Map.ScreenX > 30) Map.ScreenX = 30;
+	Map.ScreenY += yoffset;
+	if (Map.ScreenY < -30) Map.ScreenY = -30;
+	if (Map.ScreenY > 30) Map.ScreenY = 30;
 }
 
 

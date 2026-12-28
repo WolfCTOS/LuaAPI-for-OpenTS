@@ -189,6 +189,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsDropship(false),
 	IsToProtect(false),
 	IsDisableable(true),
+	CanShakeScreen(false),
+	ShakeXlo(0),
+	ShakeXhi(0),
+	ShakeYlo(0),
+	ShakeYhi(0),
 	IsUnbuildable(false),
 	IsRadarVisible(false),
 	IsNoAutoFire(false),
@@ -689,6 +694,11 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		DeployTime = ini.Get_Float(Name(), "DeployTime", DeployTime);
 		IsDisableable = ini.Get_Bool(Name(), "Disableable", IsDisableable);
 		IsToProtect = ini.Get_Bool(Name(), "ToProtect", IsToProtect);
+		CanShakeScreen = ini.Get_Bool(Name(), "CanShakeScreen", CanShakeScreen);
+		ShakeXlo = ini.Get_Int(Name(), "ShakeXlo", ShakeXlo);
+		ShakeXhi = ini.Get_Int(Name(), "ShakeXhi", ShakeXhi);
+		ShakeYlo = ini.Get_Int(Name(), "ShakeYlo", ShakeYlo);
+		ShakeYhi = ini.Get_Int(Name(), "ShakeYhi", ShakeYhi);
 		IsTiberiumHeal = ini.Get_Bool(Name(), "TiberiumHeal", IsTiberiumHeal);
 		IsImmuneToVeins = ini.Get_Bool(Name(), "ImmuneToVeins", IsImmuneToVeins);
 		if (ini.Is_Present(Name(), "ImmuneToEMP")) {
@@ -1102,6 +1112,11 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDropship);
 	stream.Serialize(IsToProtect);
 	stream.Serialize(IsDisableable);
+	stream.Serialize(CanShakeScreen);
+	stream.Serialize(ShakeXlo);
+	stream.Serialize(ShakeXhi);
+	stream.Serialize(ShakeYlo);
+	stream.Serialize(ShakeYhi);
 	stream.Serialize(IsUnbuildable);
 	stream.Serialize(IsDoubleOwned);
 	stream.Serialize(IsInvisible);
@@ -1255,6 +1270,11 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(IsDropship);
 	crc(IsToProtect);
 	crc(IsDisableable);
+	crc(CanShakeScreen);
+	crc(ShakeXlo);
+	crc(ShakeXhi);
+	crc(ShakeYlo);
+	crc(ShakeYhi);
 	crc(IsUnbuildable);
 	crc(IsDoubleOwned);
 	crc(IsInvisible);

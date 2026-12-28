@@ -2212,10 +2212,10 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 		Map[coord].Place_Tiberium((TiberiumType)slot, 1);
 	}
 
-	if (Rule->ShakeScreen > 0) {
+	if (Class->CanShakeScreen && Rule->ShakeScreen > 0) {
 		shakes = Class->Cost_Of(House) / Rule->ShakeScreen;
 		if (shakes > 0) {
-			Shake_The_Screen(shakes);
+			Shake_The_Screen(shakes, Class->ShakeXlo, Class->ShakeXhi, Class->ShakeYlo, Class->ShakeYhi);
 		}
 	}
 

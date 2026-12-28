@@ -40,7 +40,7 @@ char const * Name_From_Speed(SpeedType Speed);
 void Call_Back(void);
 bool MapGen_Call_Back(void);
 void IPX_Call_Back(void);
-void Shake_The_Screen(int shakes);
+void Shake_The_Screen(int shakes, int xlo = 0, int xhi = 0, int ylo = 0, int yhi = 0);
 
 void Unselect_All(void);
 TechnoTypeClass const * Fetch_Techno_Type(RTTIType type, int id);

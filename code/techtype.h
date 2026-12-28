@@ -557,6 +557,21 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsDisableable;
 
 		/*
+		 * If this object can shake the screen when it is destroyed, then this flag will be true.
+		 * The actual shake only happens when the ShakeScreen rule allows it.
+		 */
+		bool CanShakeScreen;
+
+		/*
+		 * The pixel offset ranges used when this object shakes the screen on destruction.
+		 * A range is ignored when its high bound is below its low bound.
+		 */
+		int ShakeXlo;
+		int ShakeXhi;
+		int ShakeYlo;
+		int ShakeYhi;
+
+		/*
 		 * If this object can never be produced, then this flag will be true. It keeps special
 		 * case and scenario-only objects out of the sidebar without having to give them an
 		 * unreachable tech level.
