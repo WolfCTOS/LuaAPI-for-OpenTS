@@ -68,6 +68,16 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	BuildingWithPipGroupNumberOffset = ini.Get_Point(PIPS, "BuildingWithPipGroupNumberOffset", BuildingWithPipGroupNumberOffset);
 	AircraftWithPipGroupNumberOffset = ini.Get_Point(PIPS, "AircraftWithPipGroupNumberOffset", AircraftWithPipGroupNumberOffset);
 
+	UnitSpecialPipOffset = ini.Get_Point(PIPS, "UnitSpecialPipOffset", UnitSpecialPipOffset);
+	InfantrySpecialPipOffset = ini.Get_Point(PIPS, "InfantrySpecialPipOffset", InfantrySpecialPipOffset);
+	BuildingSpecialPipOffset = ini.Get_Point(PIPS, "BuildingSpecialPipOffset", BuildingSpecialPipOffset);
+	AircraftSpecialPipOffset = ini.Get_Point(PIPS, "AircraftSpecialPipOffset", AircraftSpecialPipOffset);
+
+	UnitVeterancyPipOffset = ini.Get_Point(PIPS, "UnitVeterancyPipOffset", UnitVeterancyPipOffset);
+	InfantryVeterancyPipOffset = ini.Get_Point(PIPS, "InfantryVeterancyPipOffset", InfantryVeterancyPipOffset);
+	BuildingVeterancyPipOffset = ini.Get_Point(PIPS, "BuildingVeterancyPipOffset", BuildingVeterancyPipOffset);
+	AircraftVeterancyPipOffset = ini.Get_Point(PIPS, "AircraftVeterancyPipOffset", AircraftVeterancyPipOffset);
+
 	return(true);
 }
 

@@ -85,6 +85,16 @@ class UIControlsClass
 		Point2D BuildingWithPipGroupNumberOffset = Point2D(-4, -8);
 		Point2D AircraftWithPipGroupNumberOffset = Point2D(-4, -8);
 
+		Point2D UnitSpecialPipOffset = Point2D(-5, -8);
+		Point2D InfantrySpecialPipOffset = Point2D(-5, -8);
+		Point2D BuildingSpecialPipOffset = Point2D(-5, -8);
+		Point2D AircraftSpecialPipOffset = Point2D(-5, -8);
+
+		Point2D UnitVeterancyPipOffset = Point2D(10, 6);
+		Point2D InfantryVeterancyPipOffset = Point2D(5, 2);
+		Point2D BuildingVeterancyPipOffset = Point2D(10, 6);
+		Point2D AircraftVeterancyPipOffset = Point2D(10, 6);
+
 		Point2D InfantryHealthBarPos = Point2D(-5, -24);
 		Point2D UnitHealthBarPos = Point2D(-15, -25);
 };

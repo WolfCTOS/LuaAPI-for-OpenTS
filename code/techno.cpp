@@ -131,6 +131,8 @@
 #include "always.h"
 
 #include "techno.h"
+#include "uicontrol.h"
+#include "_uicontrol.h"
 
 #include "_bench.h"
 #include "_convert.h"
@@ -7720,8 +7722,15 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 		}
 	}
 	if (special_pip >= 0 && pips1 != NULL && special_pip < pips1->Get_Count()) {
-		Point2D xy = bottomleft + Point2D(-5, 0);
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pips1, special_pip, xy+Point2D(0,-8), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+		Point2D special_offset = UIControls.InfantrySpecialPipOffset;
+		switch (RTTI) {
+			case RTTI_UNIT: special_offset = UIControls.UnitSpecialPipOffset; break;
+			case RTTI_BUILDING: special_offset = UIControls.BuildingSpecialPipOffset; break;
+			case RTTI_AIRCRAFT: special_offset = UIControls.AircraftSpecialPipOffset; break;
+			default: special_offset = UIControls.InfantrySpecialPipOffset; break;
+		}
+		Point2D xy = bottomleft + special_offset;
+		Draw_Shape(*LogicalSurface, *NormalDrawer, pips1, special_pip, xy, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 	}
 
 	PipEnum veterancy_shape = PIP_NONE;
@@ -7735,10 +7744,14 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 		veterancy_shape = PIP_COUNT;
 	}
 	if (veterancy_shape != PIP_NONE) {
-		Point2D drawpoint = center + Point2D(5, 2);
-		if (RTTI != RTTI_INFANTRY) {
-			drawpoint += Point2D(5, 4);
+		Point2D vet_offset = UIControls.InfantryVeterancyPipOffset;
+		switch (RTTI) {
+			case RTTI_UNIT: vet_offset = UIControls.UnitVeterancyPipOffset; break;
+			case RTTI_BUILDING: vet_offset = UIControls.BuildingVeterancyPipOffset; break;
+			case RTTI_AIRCRAFT: vet_offset = UIControls.AircraftVeterancyPipOffset; break;
+			default: vet_offset = UIControls.InfantryVeterancyPipOffset; break;
 		}
+		Point2D drawpoint = center + vet_offset;
 		Draw_Shape(*LogicalSurface, *NormalDrawer, pips1, veterancy_shape, drawpoint, rect, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER));
 	}
 }
