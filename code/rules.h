@@ -1714,6 +1714,16 @@ class RulesClass
 		int IQHarvester;
 
 		/*
+		**	Number of harvesters the AI builds per refinery, by difficulty (easy, normal, hard).
+		*/
+		int HarvestersPerRefinery[DIFF_COUNT];
+
+		/*
+		**	When true, the AI is limited to one harvester per refinery in singleplayer campaigns.
+		*/
+		bool IsAIOneHarvesterInSingleplayer;
+
+		/*
 		**	Is allowed to sell a structure being damaged.
 		*/
 		int IQSellBack;

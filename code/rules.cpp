@@ -651,7 +651,10 @@ RulesClass::RulesClass(void) :
 	},
 	MissionControl()
 {
-	/// nothing
+	HarvestersPerRefinery[DIFF_EASY] = 2;
+	HarvestersPerRefinery[DIFF_NORMAL] = 2;
+	HarvestersPerRefinery[DIFF_HARD] = 1;
+	IsAIOneHarvesterInSingleplayer = true;
 }
 
 
@@ -2018,6 +2021,51 @@ bool RulesClass::AI(CCINIClass const & ini)
 		FireSaleKeepThreshold = ini.Get_Int(AI, "FireSaleKeepThreshold", FireSaleKeepThreshold);
 		FireSaleStructureWeight = ini.Get_Int(AI, "FireSaleStructureWeight", FireSaleStructureWeight);
 		IsAIRepairBaseNodes = ini.Get_Bool(AI, "AIRepairBaseNodes", IsAIRepairBaseNodes);
+		{
+			char buffer[128];
+			if (ini.Get_String(AI, "HarvestersPerRefinery", "", buffer, sizeof(buffer)) && buffer[0] != '\0') {
+				int values[DIFF_COUNT];
+				int count = 0;
+				char * cursor = buffer;
+				while (*cursor != '\0' && count < DIFF_COUNT) {
+					while (*cursor == ' ' || *cursor == '\t' || *cursor == ',') {
+						cursor++;
+					}
+					if (*cursor == '\0') {
+						break;
+					}
+					bool negative = false;
+					if (*cursor == '-') {
+						negative = true;
+						cursor++;
+					} else if (*cursor == '+') {
+						cursor++;
+					}
+					if (*cursor < '0' || *cursor > '9') {
+						while (*cursor != '\0' && *cursor != ',') {
+							cursor++;
+						}
+						continue;
+					}
+					int value = 0;
+					while (*cursor >= '0' && *cursor <= '9') {
+						value = (value * 10) + (*cursor - '0');
+						cursor++;
+					}
+					if (negative) {
+						value = -value;
+					}
+					values[count++] = value;
+				}
+				if (count > 0) {
+					for (int i = 0; i < DIFF_COUNT; i++) {
+						int idx = i < count ? i : (count - 1);
+						HarvestersPerRefinery[i] = values[idx] < 0 ? 0 : values[idx];
+					}
+				}
+			}
+		}
+		IsAIOneHarvesterInSingleplayer = ini.Get_Bool(AI, "AIOneHarvesterInSingleplayer", IsAIOneHarvesterInSingleplayer);
 		return(true);
 	}
 	return(false);
@@ -2626,6 +2674,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IQContentScan);
 	stream.Serialize(IQAircraft);
 	stream.Serialize(IQHarvester);
+	stream.Serialize(HarvestersPerRefinery);
+	stream.Serialize(IsAIOneHarvesterInSingleplayer);
 	stream.Serialize(IQSellBack);
 	stream.Serialize(AIBaseSpacing);
 	stream.Serialize(AINavalYardAdjacency);
@@ -2972,6 +3022,10 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(IQContentScan);
 	crc(IQAircraft);
 	crc(IQHarvester);
+	for (int i = 0; i < DIFF_COUNT; i++) {
+		crc(HarvestersPerRefinery[i]);
+	}
+	crc(IsAIOneHarvesterInSingleplayer);
 	crc(IQSellBack);
 	checkpoint("[IQ]");
 	Add_Type(crc, LargeVisceroid);
