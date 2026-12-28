@@ -1091,6 +1091,8 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_LOAD_GAME                   "Load Game"
+    TXT_NO_SAVED_GAMES              "No saved games available."
 END
 
 #endif    // English (U.S.) resources

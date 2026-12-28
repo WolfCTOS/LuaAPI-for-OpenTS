@@ -124,6 +124,7 @@
 #include "movieskip.h"
 #include "mplayer.h"
 #include "mpu.h"
+#include "loaddlg.h"
 #include "msgbox.h"
 #include "netdlg.h"
 #include "newmenu.h"
@@ -1429,14 +1430,34 @@ void Do_Lose(void)
 	Draw_Menu_Background();
 	Show_Mouse();
 
-	if (!WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
-		Keyboard->Clear();
-		Start_Scenario(Scen->ScenarioName, false, Scen->Campaign);
-		Environment.Restore();
+	for (;;) {
+		int choice = WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO, TXT_LOAD_GAME);
+		if (choice == 0) {
+			Keyboard->Clear();
+			Start_Scenario(Scen->ScenarioName, false, Scen->Campaign);
+			Environment.Restore();
 
-		Map.Render();
-	} else {
-		GameActive = false;
+			Map.Render();
+			break;
+		}
+
+		if (choice == 1) {
+			GameActive = false;
+			break;
+		}
+
+		/*
+		**	Offer an escape hatch to a saved game. The load dialog returns
+		**	false on cancel, so looping brings the retry prompt back.
+		*/
+		if (!LoadOptionsClass().Files_Present()) {
+			WWMessageBox().Process(TXT_NO_SAVED_GAMES, TXT_OK);
+			continue;
+		}
+
+		if (LoadOptionsClass().Load()) {
+			break;
+		}
 	}
 }
 

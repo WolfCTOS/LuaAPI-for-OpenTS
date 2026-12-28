@@ -1172,6 +1172,8 @@
 #define TXT_INCREASE_GAME_SPEED_DESC    1724
 #define TXT_DECREASE_GAME_SPEED			1725
 #define TXT_DECREASE_GAME_SPEED_DESC	1726
+#define TXT_LOAD_GAME                   1727
+#define TXT_NO_SAVED_GAMES              1728
 
 // Next default values for new objects
 //
