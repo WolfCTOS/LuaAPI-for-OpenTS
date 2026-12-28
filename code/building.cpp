@@ -4255,7 +4255,9 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 				action = ACTION_SELECT;
 			} else {
 				Cell cell = object->Center_Coord().As_Cell();
-				if (Class->ToBuild != RTTI_AIRCRAFTTYPE && !Uses_Vehicle_Rally_Rule(Class)) {
+				// A service depot also serves aircraft, so its rally point may be any cell an aircraft could reach.
+				// A vehicle factory takes any cell, because each vehicle heads for the nearest cell it can reach.
+				if (Class->ToBuild != RTTI_AIRCRAFTTYPE && !Class->IsCanUnitRepair && !Uses_Vehicle_Rally_Rule(Class)) {
 					if (!Is_In_Same_Zone(cell)) {
 						action = ACTION_NOMOVE;
 					}
