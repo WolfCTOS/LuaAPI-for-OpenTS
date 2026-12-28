@@ -251,4 +251,15 @@ class WarheadTypeClass : public AbstractTypeClass
 		 */
 		int MinDamage;
 		bool IsAffectsAllies;
+
+		/*
+		 * Screen shake pixel offset ranges applied when a projectile with this warhead
+		 * detonates. A value is picked at random from each range using presentation
+		 * randomness. Reversed ranges are normalized by swapping the bounds. Defaults to
+		 * zero, which means no shake.
+		 */
+		int ShakeXlo;
+		int ShakeXhi;
+		int ShakeYlo;
+		int ShakeYhi;
 };

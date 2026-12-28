@@ -1273,6 +1273,44 @@ void BulletClass::Bullet_Explodes(bool forced)
 }
 
 
+namespace {
+
+void Apply_Warhead_Screen_Shake(WarheadTypeClass const & warhead)
+{
+	int xlo = warhead.ShakeXlo;
+	int xhi = warhead.ShakeXhi;
+	int ylo = warhead.ShakeYlo;
+	int yhi = warhead.ShakeYhi;
+
+	if (xlo == 0 && xhi == 0 && ylo == 0 && yhi == 0) {
+		return;
+	}
+
+	if (xlo > xhi) {
+		std::swap(xlo, xhi);
+	}
+	if (ylo > yhi) {
+		std::swap(ylo, yhi);
+	}
+
+	int x = Sim_Random_Pick(xlo, xhi);
+	int y = Sim_Random_Pick(ylo, yhi);
+
+	/*
+	 * Several shakes at the same time keep the offset with the greater absolute
+	 * magnitude on each axis, so a stronger shake is not weakened by a weaker one.
+	 */
+	if (abs(x) >= abs(Map.ScreenX)) {
+		Map.ScreenX = x;
+	}
+	if (abs(y) >= abs(Map.ScreenY)) {
+		Map.ScreenY = y;
+	}
+}
+
+}
+
+
 /// <summary>
 /// Performs the projectile's damage effect at the location specified.
 /// This routine applies whatever the warhead calls for -- an electromagnetic pulse, a
@@ -1284,6 +1322,8 @@ void BulletClass::Bullet_Explodes(bool forced)
 void BulletClass::Detonate(Coord const & coord)
 {
 	WarheadTypeClass * warhead = Warhead;
+
+	Apply_Warhead_Screen_Shake(*warhead);
 
 	if (warhead->IsEMEffect) {
 		new EMPulseClass(coord.As_Cell(), Warhead->SpreadFactor, Strength, Payback);

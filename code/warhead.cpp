@@ -102,7 +102,11 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsEMEffect(false),
 	IsVeinhole(false),
 	MinDamage(-1),
-	IsAffectsAllies(true)
+	IsAffectsAllies(true),
+	ShakeXlo(0),
+	ShakeXhi(0),
+	ShakeYlo(0),
+	ShakeYhi(0)
 {
 	Create_ID();
 
@@ -176,6 +180,11 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsVeinhole = ini.Get_Bool(Name(), "Veinhole", IsVeinhole);
 		MinDamage = ini.Get_Int(Name(), "MinDamage", MinDamage);
 		IsAffectsAllies = ini.Get_Bool(Name(), "AffectsAllies", IsAffectsAllies);
+
+		ShakeXlo = ini.Get_Int(Name(), "ShakeXlo", ShakeXlo);
+		ShakeXhi = ini.Get_Int(Name(), "ShakeXhi", ShakeXhi);
+		ShakeYlo = ini.Get_Int(Name(), "ShakeYlo", ShakeYlo);
+		ShakeYhi = ini.Get_Int(Name(), "ShakeYhi", ShakeYhi);
 
 		Modifiers.Read_List(ini.Get_String(Name(), "Verses"));
 		Modifiers.Read_Keys(ini, Name(), "Modifier");
@@ -308,6 +317,10 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsVeinhole);
 	crc(MinDamage);
 	crc(IsAffectsAllies);
+	crc(ShakeXlo);
+	crc(ShakeXhi);
+	crc(ShakeYlo);
+	crc(ShakeYhi);
 }
 
 
@@ -359,6 +372,10 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsVeinhole);
 	stream.Serialize(MinDamage);
 	stream.Serialize(IsAffectsAllies);
+	stream.Serialize(ShakeXlo);
+	stream.Serialize(ShakeXhi);
+	stream.Serialize(ShakeYlo);
+	stream.Serialize(ShakeYhi);
 }
 
 
