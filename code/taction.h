@@ -266,6 +266,7 @@ class TActionClass : public AbstractClass
 		bool TAction_SET_GROUP_ID(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_TALK_BUBBLE(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_GIVE_CREDITS(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
+		bool TAction_ADJUST_HOUSE_MODIFIER(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_ENABLE_SHORT_GAME(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_DISABLE_SHORT_GAME(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_CREATE_BUILDING_AT(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);

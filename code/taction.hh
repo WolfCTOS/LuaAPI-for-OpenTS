@@ -141,6 +141,12 @@ enum TActionType {
 	TACTION_MAKE_ALLY_ONE_WAY,				// Ally with a house without the reverse alliance.
 	TACTION_MAKE_ENEMY_ONE_WAY,				// Declare war on a house.
 
+	/*
+	 * 119-134 are reserved / unused action slots. Keep TACTION_ADJUST_HOUSE_MODIFIER at 135
+	 * to match the action number used by external map editors and issue #367.
+	 */
+	TACTION_ADJUST_HOUSE_MODIFIER = 135,	// Adjust one of the house multipliers by a fixed-point delta.
+
 	TACTION_COUNT,
 	TACTION_FIRST=0
 };

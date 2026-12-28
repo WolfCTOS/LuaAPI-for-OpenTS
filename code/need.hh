@@ -65,4 +65,5 @@ enum NeedType {
 	NEED_TALK_BUBBLE,			/// Unit talk bubble type.
 	NEED_HOUSE_AND_CREDITS,		// House and signed credit amount pair.
 	NEED_STRUCTURE_PLACEMENT,	// House, building type, force flag and waypoint.
+	NEED_HOUSE_MULTIPLIER,		// Multiplier index and signed percent-delta pair.
 };

@@ -234,7 +234,24 @@ static const struct {
 	{"Delete Attached Objects", "Removes every object attached to this trigger from the map silently, without destroying it."},
 	{"All Assign Mission...", "Gives every infantry, vehicle and aircraft of the trigger's house the specified mission."},
 	{"Make Ally (One-Way)...", "Cause this trigger's house to ally with the specified house, without the reverse alliance."},
-	{"Make Enemy (One-Way)...", "Cause this trigger's house to declare war on the specified house."}
+	{"Make Enemy (One-Way)...", "Cause this trigger's house to declare war on the specified house."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"Adjust House Modifier...", "Adds PARAM2 / 100 to one of the trigger house's multipliers. PARAM1 selects the multiplier: 0=Firepower, 1=Groundspeed, 2=Airspeed, 3=Armor, 4=ROF, 5=Cost, 6=BuildSpeed."}
 };
 #endif
 
@@ -660,6 +677,7 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		INVOKE(SET_GROUP_ID);
 		INVOKE(TALK_BUBBLE);
 		INVOKE(GIVE_CREDITS);
+		INVOKE(ADJUST_HOUSE_MODIFIER);
 		INVOKE(ENABLE_SHORT_GAME);
 		INVOKE(DISABLE_SHORT_GAME);
 		INVOKE(CREATE_BUILDING_AT);
@@ -2556,6 +2574,43 @@ bool TActionClass::TAction_GIVE_CREDITS(HouseClass * , ObjectClass * , TriggerCl
 
 
 /// <summary>
+/// Adjusts one of the trigger house's multipliers by a fixed-point delta (issue #367).
+/// PARAM1 (Data.Value) selects the multiplier: 0=Firepower, 1=Groundspeed, 2=Airspeed,
+/// 3=Armor, 4=ROF, 5=Cost, 6=BuildSpeed. PARAM2 (TriggerRect.X) is added as PARAM2 / 100,
+/// so 25 adds 0.25. The change is additive and only touches the selected multiplier.
+/// </summary>
+/// <returns>bool; Was the multiplier adjusted?</returns>
+bool TActionClass::TAction_ADJUST_HOUSE_MODIFIER(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
+{
+	if (house == NULL) {
+		return(false);
+	}
+
+	double * modifiers[7] = {
+		&house->FirepowerBias,
+		&house->GroundspeedBias,
+		&house->AirspeedBias,
+		&house->ArmorBias,
+		&house->ROFBias,
+		&house->CostBias,
+		&house->BuildSpeedBias
+	};
+
+	int index = Data.Value;
+	if (index < 0 || index >= 7) {
+		return(false);
+	}
+
+	/*
+	 * The delta is expressed as a signed integer percent. Add it to the existing multiplier so
+	 * other multipliers (and earlier adjustments to this one) are preserved across saves and peers.
+	 */
+	*modifiers[index] += static_cast<double>(TriggerRect.X) / 100.0;
+	return(true);
+}
+
+
+/// <summary>
 /// Enables the short game defeat rule.
 /// </summary>
 bool TActionClass::TAction_ENABLE_SHORT_GAME(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
@@ -2991,6 +3046,9 @@ NeedType Action_Needs(TActionType action)
 
 		case TACTION_GIVE_CREDITS:
 			return(NEED_HOUSE_AND_CREDITS);
+
+		case TACTION_ADJUST_HOUSE_MODIFIER:
+			return(NEED_HOUSE_MULTIPLIER);
 
 		case TACTION_CREATE_BUILDING_AT:
 			return(NEED_STRUCTURE_PLACEMENT);
