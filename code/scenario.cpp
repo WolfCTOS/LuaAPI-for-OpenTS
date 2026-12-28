@@ -1257,6 +1257,14 @@ void Do_Win(void)
 		return;
 	}
 
+	/*
+	**	Log native scenario global values for single-player victory diagnostics.
+	*/
+	DebugString("Scenario globals on mission victory:\n");
+	for (int global = 0; global < SCEN_GLOBAL_COUNT; global++) {
+		DebugString("  Global[%d] (%s) = %d\n", global, Scen->GlobalFlags[global].VariableName, Scen->GlobalFlags[global].Value ? 1 : 0);
+	}
+
 	Play_Movie(Scen->WinMovie);
 
 	/*
