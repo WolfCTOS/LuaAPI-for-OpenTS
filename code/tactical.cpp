@@ -3422,7 +3422,7 @@ void Tactical::Draw_Rally_Points(bool inshroud)
 		false
 	};
 
-	int phase = (0x7FFFFFFF - Frame) % TICKS_PER_SECOND;
+	int phase = (0x7FFFFFFF - (int)(::timeGetTime() / (1000 / TICKS_PER_SECOND))) % TICKS_PER_SECOND;
 
 	for (int index = CurrentObject.Count() - 1; index >= 0; index--) {
 
@@ -3525,7 +3525,7 @@ static bool Draw_WaypointPoint_Line_Style[16] = {
 /// <param name="inshroud">Draw the waypoints under shroud rather than the visible ones?</param>
 void Tactical::Draw_Waypoints(bool inshroud)
 {
-	int phase = (0x7FFFFFFF - Frame) % TICKS_PER_SECOND;
+	int phase = (0x7FFFFFFF - (int)(::timeGetTime() / (1000 / TICKS_PER_SECOND))) % TICKS_PER_SECOND;
 	int frame = Map.Get_Mouse_Start_Frame(MOUSE_WAYPOINT);
 	frame += WaypointAnimCounter % Map.Get_Mouse_Frame_Count(MOUSE_WAYPOINT);
 
