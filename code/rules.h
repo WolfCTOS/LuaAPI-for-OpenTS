@@ -1855,6 +1855,11 @@ class RulesClass
 		DifficultyClass Diff[DIFF_COUNT];
 
 		/*
+		**	Difficulty settings used by human houses on Normal when HasPlayerNormal is enabled.
+		*/
+		DifficultyClass PlayerNormalDiff;
+
+		/*
 		 * The time quake will do this percentage of damage to all units and buildings
 		 * in the game. The number is expressed as a floating point percentage.
 		 */
@@ -2181,6 +2186,12 @@ class RulesClass
 		**	Fine control allows 5 settings. The coarse control only allows three settings.
 		*/
 		bool IsFineDifficulty;
+
+		/*
+		**	When enabled, human houses on Normal use the PlayerNormal difficulty
+		**	settings instead of the shared Normal section.
+		*/
+		bool HasPlayerNormal;
 
 		/*
 		**	If the harvester is to explode more violently than normal

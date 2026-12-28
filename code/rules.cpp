@@ -238,6 +238,7 @@ RulesClass::RulesClass(void) :
 	HarvesterDumpRate(.016),
 	AtomDamage(1000),
 	Diff(),
+	PlayerNormalDiff(),
 	IsComputerParanoid(true),
 	IsCurleyShuffle(false),
 	IsMultiMCV(false),
@@ -245,6 +246,7 @@ RulesClass::RulesClass(void) :
 	IsBlendedFog(true),
 	IsCompEasyBonus(true),
 	IsFineDifficulty(false),
+	HasPlayerNormal(false),
 	IsExplosiveHarvester(false),
 	IsHealthBar(true),
 	IsAllyReveal(true),
@@ -1300,6 +1302,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsMultiMCV = ini.Get_Bool(GENERAL, "MultiMCV", IsMultiMCV);
 		IsRecheckPrerequisites = ini.Get_Bool(GENERAL, "RecheckPrerequisites", IsRecheckPrerequisites);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
+		HasPlayerNormal = ini.Get_Bool(GENERAL, "HasPlayerNormal", HasPlayerNormal);
 		TeamDelays = ini.Get_IntList(GENERAL, "TeamDelays", TeamDelays);
 		AIHateDelays = ini.Get_IntList(GENERAL, "AIHateDelays", AIHateDelays);
 		AIAlternateProductionCreditCutoff = ini.Get_Int(GENERAL, "AIAlternateProductionCreditCutoff", AIAlternateProductionCreditCutoff);
@@ -2195,6 +2198,10 @@ bool RulesClass::Difficulty(CCINIClass const & ini)
 	Difficulty_Get(ini, Diff[DIFF_EASY], "Easy");
 	Difficulty_Get(ini, Diff[DIFF_NORMAL], "Normal");
 	Difficulty_Get(ini, Diff[DIFF_HARD], "Difficult");
+	if (HasPlayerNormal) {
+		PlayerNormalDiff = Diff[DIFF_NORMAL];
+		Difficulty_Get(ini, PlayerNormalDiff, "PlayerNormal");
+	}
 	return(true);
 }
 
@@ -2657,6 +2664,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HarvesterDumpRate);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
+	stream.Serialize(PlayerNormalDiff);
 	stream.Serialize(QuakeDamagePercent);
 	stream.Serialize(QuakeChance);
 	stream.Serialize(GrowthRate);
@@ -2726,6 +2734,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsBlendedFog);
 	stream.Serialize(IsCompEasyBonus);
 	stream.Serialize(IsFineDifficulty);
+	stream.Serialize(HasPlayerNormal);
 	stream.Serialize(IsExplosiveHarvester);
 	stream.Serialize(IsHealthBar);
 	stream.Serialize(IsAllyReveal);
@@ -3068,6 +3077,7 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(IsMultiMCV);
 	crc(IsRecheckPrerequisites);
 	crc(IsFineDifficulty);
+	crc(HasPlayerNormal);
 	Add_List(crc, TeamDelays);
 	Add_List(crc, AIHateDelays);
 	crc(AIAlternateProductionCreditCutoff);
@@ -3200,6 +3210,9 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	checkpoint("missions");
 	for (int i = 0; i < DIFF_COUNT; i++) {
 		Add_Difficulty(crc, Diff[i]);
+	}
+	if (HasPlayerNormal) {
+		Add_Difficulty(crc, PlayerNormalDiff);
 	}
 	checkpoint("difficulty levels");
 	crc(IsFreeMCV);

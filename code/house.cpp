@@ -609,27 +609,30 @@ DiffType HouseClass::Assign_Handicap(DiffType handicap)
 	DiffType old = Difficulty;
 	Difficulty = handicap;
 
+	DifficultyClass const & diff = (Rule->HasPlayerNormal && handicap == DIFF_NORMAL && IsHuman)
+		? Rule->PlayerNormalDiff : Rule->Diff[handicap];
+
 	if (Session.Type != GAME_NORMAL) {
 		HouseTypeClass const * hptr = Class;
-		FirepowerBias = hptr->FirepowerBias * Rule->Diff[handicap].FirepowerBias;
-		GroundspeedBias = hptr->GroundspeedBias * Rule->Diff[handicap].GroundspeedBias * Rule->GameSpeedBias;
-		AirspeedBias = hptr->AirspeedBias * Rule->Diff[handicap].AirspeedBias * Rule->GameSpeedBias;
-		ArmorBias = hptr->ArmorBias * Rule->Diff[handicap].ArmorBias;
-		ROFBias = hptr->ROFBias * Rule->Diff[handicap].ROFBias;
-		CostBias = hptr->CostBias * Rule->Diff[handicap].CostBias;
-		RepairDelay = Rule->Diff[handicap].RepairDelay;
-		BuildDelay = Rule->Diff[handicap].BuildDelay;
-		BuildSpeedBias = hptr->BuildSpeedBias * Rule->Diff[handicap].BuildSpeedBias * Rule->GameSpeedBias;
+		FirepowerBias = hptr->FirepowerBias * diff.FirepowerBias;
+		GroundspeedBias = hptr->GroundspeedBias * diff.GroundspeedBias * Rule->GameSpeedBias;
+		AirspeedBias = hptr->AirspeedBias * diff.AirspeedBias * Rule->GameSpeedBias;
+		ArmorBias = hptr->ArmorBias * diff.ArmorBias;
+		ROFBias = hptr->ROFBias * diff.ROFBias;
+		CostBias = hptr->CostBias * diff.CostBias;
+		RepairDelay = diff.RepairDelay;
+		BuildDelay = diff.BuildDelay;
+		BuildSpeedBias = hptr->BuildSpeedBias * diff.BuildSpeedBias * Rule->GameSpeedBias;
 	} else {
-		FirepowerBias = Rule->Diff[handicap].FirepowerBias;
-		GroundspeedBias = Rule->Diff[handicap].GroundspeedBias * Rule->GameSpeedBias;
-		AirspeedBias = Rule->Diff[handicap].AirspeedBias * Rule->GameSpeedBias;
-		ArmorBias = Rule->Diff[handicap].ArmorBias;
-		ROFBias = Rule->Diff[handicap].ROFBias;
-		CostBias = Rule->Diff[handicap].CostBias;
-		RepairDelay = Rule->Diff[handicap].RepairDelay;
-		BuildDelay = Rule->Diff[handicap].BuildDelay;
-		BuildSpeedBias = Rule->Diff[handicap].BuildSpeedBias * Rule->GameSpeedBias;
+		FirepowerBias = diff.FirepowerBias;
+		GroundspeedBias = diff.GroundspeedBias * Rule->GameSpeedBias;
+		AirspeedBias = diff.AirspeedBias * Rule->GameSpeedBias;
+		ArmorBias = diff.ArmorBias;
+		ROFBias = diff.ROFBias;
+		CostBias = diff.CostBias;
+		RepairDelay = diff.RepairDelay;
+		BuildDelay = diff.BuildDelay;
+		BuildSpeedBias = diff.BuildSpeedBias * Rule->GameSpeedBias;
 	}
 
 	TeamTime = 175 * HeapID + Rule->TeamDelays[handicap];
