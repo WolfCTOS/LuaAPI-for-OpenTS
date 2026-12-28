@@ -123,6 +123,12 @@ class ObjectTypeClass : public AbstractTypeClass
 		bool IsLegalTarget;
 
 		/*
+		**	Can computer-controlled houses consider this object type as a target? When false,
+		**	automatic AI target selection ignores it, but human targeting remains unaffected.
+		*/
+		bool IsAILegalTarget;
+
+		/*
 		**	"Insignificant" objects will not be announced when they are destroyed or when they
 		**	appear. Terrain elements and some lesser vehicles have this characteristic.
 		*/

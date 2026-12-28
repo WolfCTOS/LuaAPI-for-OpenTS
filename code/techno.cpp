@@ -2370,6 +2370,15 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
 		return(false);		// Legality failure.
 	}
 
+	/*
+	**	Computer-controlled houses are not allowed to consider this object type as
+	**	a target when the rules mark it as not AI-legal.
+	*/
+	if (!tclass->IsAILegalTarget && !House->Is_Human_Player()) {
+		BEnd(BENCH_EVAL_OBJECT);
+		return(false);
+	}
+
 	if (tclass->IsTrain && RTTI == RTTI_INFANTRY && ((InfantryClass *)this)->Class->IsVehicleThief) {
 		BEnd(BENCH_EVAL_OBJECT);
 		return(false);

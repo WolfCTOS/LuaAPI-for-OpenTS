@@ -80,6 +80,7 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	IsStealthy(false),
 	IsSelectable(true),
 	IsLegalTarget(true),
+	IsAILegalTarget(true),
 	IsInsignificant(false),
 	IsImmune(false),
 	IsSentient(false),
@@ -643,6 +644,7 @@ bool ObjectTypeClass::Read_INI(CCINIClass const & ini)
 		IsStealthy = ini.Get_Bool(IniName, "RadarInvisible", IsStealthy);
 		IsSelectable = ini.Get_Bool(IniName, "Selectable", IsSelectable);
 		IsLegalTarget = ini.Get_Bool(IniName, "LegalTarget", IsLegalTarget);
+		IsAILegalTarget = ini.Get_Bool(IniName, "AILegalTarget", IsAILegalTarget);
 		Armor = ini.Get_ArmorType(IniName, "Armor", Armor);
 		MaxStrength = ini.Get_Int(IniName, "Strength", MaxStrength);
 		IsImmune = ini.Get_Bool(IniName, "Immune", IsImmune);
@@ -719,6 +721,7 @@ void ObjectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsStealthy);
 	stream.Serialize(IsSelectable);
 	stream.Serialize(IsLegalTarget);
+	stream.Serialize(IsAILegalTarget);
 	stream.Serialize(IsInsignificant);
 	stream.Serialize(IsImmune);
 	stream.Serialize(IsSentient);
@@ -743,6 +746,7 @@ void ObjectTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsStealthy);
 	crc(IsSelectable);
 	crc(IsLegalTarget);
+	crc(IsAILegalTarget);
 	crc(IsInsignificant);
 	crc(IsImmune);
 	crc(IsSentient);
