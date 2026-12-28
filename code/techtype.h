@@ -229,6 +229,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		TypeList<int> VoiceAttack;
 		TypeList<int> VoiceDie;
 		TypeList<int> VoiceFeedback;	/// Given when the object is first badly hurt.
+		TypeList<int> VoiceCapture;
+		TypeList<int> VoiceEnter;
+		TypeList<int> VoiceDeploy;
+		TypeList<int> VoiceHarvest;
 
 		/*
 		 * These are the two auxiliary sounds this object type owns. What each one means is

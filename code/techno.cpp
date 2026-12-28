@@ -4467,10 +4467,25 @@ void TechnoClass::Draw_Target_Laser(void) const
 void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination)
 {
 	if (AllowVoice) {
-		if (mission == MISSION_ATTACK) {
-			Response_Attack();
-		} else {
-			Response_Move();
+		switch (mission) {
+			case MISSION_ATTACK:
+				Response_Attack();
+				break;
+			case MISSION_CAPTURE:
+				Response_Capture();
+				break;
+			case MISSION_ENTER:
+				Response_Enter();
+				break;
+			case MISSION_UNLOAD:
+				Response_Deploy();
+				break;
+			case MISSION_HARVEST:
+				Response_Harvest();
+				break;
+			default:
+				Response_Move();
+				break;
 		}
 	}
 
@@ -7556,6 +7571,98 @@ void TechnoClass::Response_Attack(void)
 {
 	if (AllowVoice && TClass->VoiceAttack.Count()) {
 		Sound_Effect((VocType)TClass->VoiceAttack.Pick(NonCriticalRandomNumber));
+	}
+}
+
+
+/***********************************************************************************************
+ * TechnoClass::Response_Capture -- Handles the voice response when given capture order.       *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   This can generate an audio response.                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/29/2026 Created.                                                                       *
+ *=============================================================================================*/
+void TechnoClass::Response_Capture(void)
+{
+	if (AllowVoice) {
+		TypeList<int> const & list = TClass->VoiceCapture.Count() ? TClass->VoiceCapture : TClass->VoiceMove;
+		if (list.Count()) {
+			Sound_Effect((VocType)list.Pick(NonCriticalRandomNumber));
+		}
+	}
+}
+
+
+/***********************************************************************************************
+ * TechnoClass::Response_Enter -- Handles the voice response when given enter order.           *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   This can generate an audio response.                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/29/2026 Created.                                                                       *
+ *=============================================================================================*/
+void TechnoClass::Response_Enter(void)
+{
+	if (AllowVoice) {
+		TypeList<int> const & list = TClass->VoiceEnter.Count() ? TClass->VoiceEnter : TClass->VoiceMove;
+		if (list.Count()) {
+			Sound_Effect((VocType)list.Pick(NonCriticalRandomNumber));
+		}
+	}
+}
+
+
+/***********************************************************************************************
+ * TechnoClass::Response_Deploy -- Handles the voice response when given deploy order.         *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   This can generate an audio response.                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/29/2026 Created.                                                                       *
+ *=============================================================================================*/
+void TechnoClass::Response_Deploy(void)
+{
+	if (AllowVoice) {
+		TypeList<int> const & list = TClass->VoiceDeploy.Count() ? TClass->VoiceDeploy : TClass->VoiceMove;
+		if (list.Count()) {
+			Sound_Effect((VocType)list.Pick(NonCriticalRandomNumber));
+		}
+	}
+}
+
+
+/***********************************************************************************************
+ * TechnoClass::Response_Harvest -- Handles the voice response when given harvest order.       *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   This can generate an audio response.                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/29/2026 Created.                                                                       *
+ *=============================================================================================*/
+void TechnoClass::Response_Harvest(void)
+{
+	if (AllowVoice) {
+		TypeList<int> const & list = TClass->VoiceHarvest.Count() ? TClass->VoiceHarvest : TClass->VoiceMove;
+		if (list.Count()) {
+			Sound_Effect((VocType)list.Pick(NonCriticalRandomNumber));
+		}
 	}
 }
 

@@ -1956,10 +1956,25 @@ bool AircraftClass::Active_Click_With(ActionType action, Cell const & cell, bool
 void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination)
 {
 	if (AllowVoice) {
-		if (mission == MISSION_ATTACK) {
-			Response_Attack();
-		} else {
-			Response_Move();
+		switch (mission) {
+			case MISSION_ATTACK:
+				Response_Attack();
+				break;
+			case MISSION_CAPTURE:
+				Response_Capture();
+				break;
+			case MISSION_ENTER:
+				Response_Enter();
+				break;
+			case MISSION_UNLOAD:
+				Response_Deploy();
+				break;
+			case MISSION_HARVEST:
+				Response_Harvest();
+				break;
+			default:
+				Response_Move();
+				break;
 		}
 	}
 	TargetClass dest(destination);

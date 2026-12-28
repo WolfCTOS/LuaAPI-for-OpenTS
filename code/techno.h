@@ -589,6 +589,10 @@ class TechnoClass :	public RadioClass,
 		virtual void Response_Select(void);
 		virtual void Response_Move(void);
 		virtual void Response_Attack(void);
+		virtual void Response_Capture(void);
+		virtual void Response_Enter(void);
+		virtual void Response_Deploy(void);
+		virtual void Response_Harvest(void);
 		virtual void Player_Assign_Mission(MissionType order, AbstractClass * target=NULL, AbstractClass * destination=NULL);
 		Coord Predict_Target_Coord(void) const;
 

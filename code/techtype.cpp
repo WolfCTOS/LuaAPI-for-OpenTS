@@ -159,6 +159,10 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	VoiceAttack(),
 	VoiceDie(),
 	VoiceFeedback(),
+	VoiceCapture(),
+	VoiceEnter(),
+	VoiceDeploy(),
+	VoiceHarvest(),
 	AuxSound1(VOC_NONE),
 	AuxSound2(VOC_NONE),
 	MaxDebris(0),
@@ -618,6 +622,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		VoiceAttack = ini.Get_VocType_List(ini, IniName, "VoiceAttack", VoiceAttack);
 		VoiceDie = ini.Get_VocType_List(ini, IniName, "VoiceDie", VoiceDie);
 		VoiceFeedback = ini.Get_VocType_List(ini, IniName, "VoiceFeedback", VoiceFeedback);
+		VoiceCapture = ini.Get_VocType_List(ini, IniName, "VoiceCapture", VoiceCapture);
+		VoiceEnter = ini.Get_VocType_List(ini, IniName, "VoiceEnter", VoiceEnter);
+		VoiceDeploy = ini.Get_VocType_List(ini, IniName, "VoiceDeploy", VoiceDeploy);
+		VoiceHarvest = ini.Get_VocType_List(ini, IniName, "VoiceHarvest", VoiceHarvest);
 		AuxSound1 = ini.Get_VocType(Name(), "AuxSound1", AuxSound1);
 		AuxSound2 = ini.Get_VocType(Name(), "AuxSound2", AuxSound2);
 		IsCloakStop = ini.Get_Bool(Name(), "CloakStop", IsCloakStop);
@@ -1044,6 +1052,10 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VoiceAttack);
 	stream.Serialize(VoiceDie);
 	stream.Serialize(VoiceFeedback);
+	stream.Serialize(VoiceCapture);
+	stream.Serialize(VoiceEnter);
+	stream.Serialize(VoiceDeploy);
+	stream.Serialize(VoiceHarvest);
 	stream.Serialize(AuxSound1);
 	stream.Serialize(AuxSound2);
 	stream.Serialize(MZone);
