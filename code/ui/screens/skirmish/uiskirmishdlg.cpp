@@ -205,7 +205,7 @@ void UI_Skirmish_State(UISkirmishState & state)
 	state.Credits = Session.Options.Credits;
 
 	state.AIPlayersMax = 7;
-	state.AIPlayers = Session.Options.AIPlayers > 1 ? Session.Options.AIPlayers : 1;
+	state.AIPlayers = std::clamp(Session.Options.AIPlayers, 0, state.AIPlayersMax);
 
 	state.GameSpeed = 6 - std::clamp(Options.GameSpeed, 0, OptionsClass::MAX_SPEED_SETTING - 1);
 
