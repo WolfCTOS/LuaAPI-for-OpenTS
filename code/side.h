@@ -44,6 +44,7 @@ class SideClass : public AbstractTypeClass
 		virtual void Compute_CRC(CRCEngine &) const override;
 
 		static SideType From_Name(char const * name);
+		static int Player_UI_Color_Index(void);
 
 		virtual bool Read_INI(CCINIClass const & ini) override;
 
@@ -75,6 +76,12 @@ class SideClass : public AbstractTypeClass
          * Color to be used for screen text for this side.
          */
 		RGBClass ScreenTextColor;
+
+		/*
+		 * Color scheme index for interface parts the engine still draws for this side.
+		 * Defaults to 0 (the default UI scheme).
+		 */
+		int UIColor;
 
 		/*
          * Crew per side override values

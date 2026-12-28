@@ -16,8 +16,11 @@
 #include "crc.h"
 #include "findmake.h"
 #include "globals.h"
+#include "house.h"
+#include "houstype.h"
 #include "infatype.h"
 #include "savestream.h"
+#include "scheme.h"
 #include "sun.h"
 #include "tracker.h"
 #include "unittype.h"
@@ -43,6 +46,7 @@ SideClass::SideClass(char const * ininame) :
 	AIBaseDefensePlaceholders(2),
 	IsAIBaseDefensesWithWalls(false),
 	ScreenTextColor(SCREEN_TEXT_DEFAULT_COLOR),
+	UIColor(0),
 	Crew(NULL),
 	Engineer(NULL),
 	Technician(NULL),
@@ -125,6 +129,7 @@ void SideClass::Compute_CRC(CRCEngine & crc) const
 	if (Technician != NULL) crc(Technician->Fetch_ID());
 	if (Disguise != NULL) crc(Disguise->Fetch_ID());
 	crc(SurvivorDivisor);
+	crc(UIColor);
 }
 
 
@@ -149,7 +154,8 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	IsAIBuildsWalls = ini.Get_Bool(Name(), "AIBuildsWalls", IsAIBuildsWalls);
 	AIBaseDefensePlaceholders = ini.Get_Int(Name(), "AIBaseDefensePlaceholders", AIBaseDefensePlaceholders);
 	IsAIBaseDefensesWithWalls = ini.Get_Bool(Name(), "AIBaseDefensesWithWalls", IsAIBaseDefensesWithWalls);
-	ScreenTextColor = ini.Get_RGBClass(Name(), "ScreenTextColor", ScreenTextColor);
+	ScreenTextColor = ini.Get_RGBClass(Name(), "ScreenTextColor", SCREEN_TEXT_DEFAULT_COLOR);
+	UIColor = ini.Get_Scheme_Index(Name(), "UIColor", 0);
 	Crew = TGet_Class(ini, Name(), "Crew", Crew);
 	Engineer = TGet_Class(ini, Name(), "Engineer", Engineer);
 	Technician = TGet_Class(ini, Name(), "Technician", Technician);
@@ -157,6 +163,21 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	SurvivorDivisor = ini.Get_Int(Name(), "SurvivorDivisor", SurvivorDivisor);
 
 	return(true);
+}
+
+
+/// <summary>
+/// Gets the UI color scheme index for the player's side, falling back to the default.
+/// </summary>
+int SideClass::Player_UI_Color_Index(void)
+{
+	if (PlayerPtr != NULL && PlayerPtr->Class->Side != SIDE_NONE) {
+		int index = Sides[PlayerPtr->Class->Side]->UIColor;
+		if (index >= 0 && index < ColorSchemes.Count()) {
+			return(index);
+		}
+	}
+	return(0);
 }
 
 
@@ -187,6 +208,7 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AIBaseDefensePlaceholders);
 	stream.Serialize(IsAIBaseDefensesWithWalls);
 	stream.Serialize(ScreenTextColor);
+	stream.Serialize(UIColor);
 	stream.Serialize(Crew);
 	stream.Serialize(Engineer);
 	stream.Serialize(Technician);
