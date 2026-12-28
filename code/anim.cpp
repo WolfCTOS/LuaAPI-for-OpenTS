@@ -135,7 +135,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	BASECLASS(),
 	Class((AnimTypeClass *)type),
 	Stage(),
-	Draw{.ShapeFlags = flags, .ZAdjust = zadjust},
+	Draw{.ShapeFlags = flags, .ZAdjust = zadjust != 0 ? zadjust : (type != NULL ? type->ZAdjust : 0)},
 	xObject(NULL),
 	OwnerHouse(HOUSE_NONE),
 	YSortAdjust(0),

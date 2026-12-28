@@ -187,7 +187,9 @@ class AnimClass : public ObjectClass
 		void Attach_To_Cell(int zadjust)
 		{
 			IsAttachedToCell = true;
-			Draw.ZAdjust = zadjust;
+			if (zadjust != 0) {
+				Draw.ZAdjust = zadjust;
+			}
 			IsToDeleteOnOverpass = true;
 		}
 

@@ -258,6 +258,12 @@ class AnimTypeClass : public ObjectTypeClass
 		int YDrawOffset;
 
 		/*
+		 * This is the default depth sort offset used when an animation of this type is
+		 * created without an explicit nonzero ZAdjust.
+		 */
+		int ZAdjust;
+
+		/*
 		 * This is the number of frames devoted to each of the eight facings of a burning
 		 * victim's run cycle. The stage to display is worked out from the direction he is
 		 * running, so that the flames appear to face the way he travels.
