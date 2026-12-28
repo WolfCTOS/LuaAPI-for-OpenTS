@@ -316,10 +316,24 @@ class BuildingTypeClass : public TechnoTypeClass
 		ShapeSet const * DeployingAnim;
 
 		/*
+		 * This is the roof-deploying shape data used instead of DeployingAnim when the
+		 * factory unloads a jumpjet unit. If no roof image is configured, no deploying
+		 * art is drawn for that exit (matching original behavior).
+		 */
+		ShapeSet const * RoofDeployingAnim;
+
+		/*
 		 * This is the shape data drawn over a factory's doorway while it unloads, so that
 		 * whatever is passing through appears to be moving through the door.
 		 */
 		ShapeSet const * UnderDoorAnim;
+
+		/*
+		 * This is the roof under-door shape data used instead of UnderDoorAnim when the
+		 * factory unloads a jumpjet unit. If no roof image is configured, no under-door
+		 * art is drawn for that exit (matching original behavior).
+		 */
+		ShapeSet const * UnderRoofDoorAnim;
 
 		/*
 		 * This is the shape data for a factory's door, animated open and shut as the building

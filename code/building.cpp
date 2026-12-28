@@ -775,6 +775,38 @@ bool BuildingClass::Render(Rect & rect, bool forced, bool extras_only) const
 
 
 /// <summary>
+/// Determines whether the unit exiting this factory uses a jumpjet locomotor.
+/// Factory unload draws roof-door art only for jumpjet exits. The exiting object is the
+/// building's radio contact (the same object Draw_Extras draws through the doorway). If
+/// there is no identifiable exiting object, normal door art is used.
+/// </summary>
+/// <param name="building">The factory building that is unloading.</param>
+/// <returns>bool; true when the exiting object is a jumpjet.</returns>
+static bool Is_Jumpjet_Exit(BuildingClass const & building)
+{
+	if (!building.In_Radio_Contact()) {
+		return(false);
+	}
+
+	TechnoClass const * techno = building.Contact_With_Whom();
+	if (techno == NULL || techno->IsInLimbo || techno->RTTI == RTTI_BUILDING) {
+		return(false);
+	}
+
+	if (techno->RTTI == RTTI_INFANTRY) {
+		return(static_cast<InfantryClass const *>(techno)->Is_JumpJet());
+	}
+
+	if (techno->RTTI == RTTI_UNIT || techno->RTTI == RTTI_AIRCRAFT) {
+		FootClass const * foot = static_cast<FootClass const *>(techno);
+		return(foot->Locomotion != nullptr && Locomotion_Class_ID(foot->Locomotion.get()) == ClassID_JumpjetLocomotion);
+	}
+
+	return(false);
+}
+
+
+/// <summary>
 /// Draws the building without laying down a depth of its own.
 /// This is the low level graphic routine used when the structure must be placed over
 /// what has already been rendered. The shape is drawn in two bands -- the upper part
@@ -800,8 +832,14 @@ void BuildingClass::Editor_Draw_It(Point2D const & xdrawpoint, Rect const & xcli
 	if (Mission != MISSION_OPEN || Door.Is_Door_Closed()) {
 
 		if (Mission == MISSION_UNLOAD) {
-			if (Class->DeployingAnim != NULL) {
-				shapefile = Class->DeployingAnim;
+			/*
+			**	Use roof-door art when a jumpjet unit exits. If no roof deploying image
+			**	is configured, draw no door art at all for that exit (original behavior).
+			*/
+			bool const jumpjet_exit = Is_Jumpjet_Exit(*this);
+			ShapeSet const * deploying = jumpjet_exit ? Class->RoofDeployingAnim : Class->DeployingAnim;
+			if (deploying != NULL) {
+				shapefile = deploying;
 			}
 		}
 
@@ -915,9 +953,15 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 		return;
 	}
 
+	bool const jumpjet_exit = (Mission == MISSION_UNLOAD) && Is_Jumpjet_Exit(*this);
 	if (Mission == MISSION_UNLOAD) {
-		if (Class->DeployingAnim != NULL) {
-			shapefile = Class->DeployingAnim;
+		/*
+		**	Use roof-door art when a jumpjet unit exits. If no roof deploying image
+		**	is configured, draw no door art at all for that exit (original behavior).
+		*/
+		ShapeSet const * deploying = jumpjet_exit ? Class->RoofDeployingAnim : Class->DeployingAnim;
+		if (deploying != NULL) {
+			shapefile = deploying;
 			zadjust = 0;
 		}
 	}
@@ -953,8 +997,15 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 		Techno_Draw_Object(Class->BibShape, Shape_Number(), xdrawpoint, xcliprect, DIR_N, 256, -1 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, true, Map[cell].Brightness + Class->ExtraLight);
 	}
 
-	if (Mission == MISSION_UNLOAD && Class->UnderDoorAnim != NULL) {
-		Techno_Draw_Object(Class->UnderDoorAnim, HealthRatio <= Rule->ConditionYellow ? 1 : 0, xdrawpoint, xcliprect, DIR_N, 256, -TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, true, Map[cell].Brightness + Class->ExtraLight);
+	if (Mission == MISSION_UNLOAD) {
+		/*
+		**	Use the roof under-door art for jumpjet exits. If no roof image is
+		**	configured, draw no under-door art at all for that exit (original behavior).
+		*/
+		ShapeSet const * underdoor = jumpjet_exit ? Class->UnderRoofDoorAnim : Class->UnderDoorAnim;
+		if (underdoor != NULL) {
+			Techno_Draw_Object(underdoor, HealthRatio <= Rule->ConditionYellow ? 1 : 0, xdrawpoint, xcliprect, DIR_N, 256, -TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, true, Map[cell].Brightness + Class->ExtraLight);
+		}
 	}
 }
 

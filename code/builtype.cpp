@@ -259,7 +259,9 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	DoorStages(0),
 	Upgrades(0),
 	DeployingAnim(NULL),
+	RoofDeployingAnim(NULL),
 	UnderDoorAnim(NULL),
+	UnderRoofDoorAnim(NULL),
 	DoorAnim(NULL),
 	SpecialZOverlay(NULL),
 	SpecialZOverlayZAdjust(0),
@@ -1036,6 +1038,13 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		DeployingAnim = (ShapeSet const *)MFCD::Retrieve(fullname);
 	}
 
+	ArtINI.Get_String(Graphic_Name(), "RoofDeployingAnim", "", buffer, sizeof(buffer));
+	if (strlen(buffer) != 0) {
+		_makepath(fullname, NULL, NULL, buffer, ".SHP");
+		ObjectTypeClass::Theater_Naming_Convention(fullname, theater);
+		RoofDeployingAnim = (ShapeSet const *)MFCD::Retrieve(fullname);
+	}
+
 	ArtINI.Get_String(Graphic_Name(), "DoorAnim", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
@@ -1048,6 +1057,13 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		ObjectTypeClass::Theater_Naming_Convention(fullname, theater);
 		UnderDoorAnim = (ShapeSet const *)MFCD::Retrieve(fullname);
+	}
+
+	ArtINI.Get_String(Graphic_Name(), "UnderRoofDoorAnim", "", buffer, sizeof(buffer));
+	if (strlen(buffer) != 0) {
+		_makepath(fullname, NULL, NULL, buffer, ".SHP");
+		ObjectTypeClass::Theater_Naming_Convention(fullname, theater);
+		UnderRoofDoorAnim = (ShapeSet const *)MFCD::Retrieve(fullname);
 	}
 
 	ArtINI.Get_String(Graphic_Name(), "SpecialZOverlay", "", buffer, sizeof(buffer));
@@ -1933,7 +1949,9 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimData);
 	stream.Serialize(Upgrades);
 	// DeployingAnim -- artwork, fetched from the mix files again as this loads.
+	// RoofDeployingAnim
 	// UnderDoorAnim
+	// UnderRoofDoorAnim
 	// DoorAnim
 	// SpecialZOverlay
 	stream.Serialize(SpecialZOverlayZAdjust);
