@@ -504,6 +504,12 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool IsGate;
 
 		/*
+		 * If this gate should stay drawn upright for all frames, then this flag will be true.
+		 * This keeps an open bar gate above passing units instead of flattening to the ground.
+		 */
+		bool IsBarGate;
+
+		/*
 		 * If this building is a surface to air missile launcher, then this flag will be true.
 		 * It runs an attack state machine of its own and only holds airborne targets.
 		 */

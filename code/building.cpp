@@ -905,7 +905,7 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 		zdrawpoint -= TacticalMap->Coord_To_Pixel_Absolute(zsizeoffset);
 
 		ZGradientType zgrad = ZGRAD_GROUND;
-		if (shapenum < Class->GateStages / 2) {
+		if (Class->IsBarGate || shapenum < Class->GateStages / 2) {
 			zgrad = ZGRAD_90DEG;
 		}
 

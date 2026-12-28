@@ -293,6 +293,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsHasStupidGuardMode(true),
 	IsBridgeRepairHut(false),
 	IsGate(false),
+	IsBarGate(false),
 	IsSAM(false),
 	IsConstructionYard(false),
 	IsNukeSilo(false),
@@ -1252,6 +1253,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsCanUnitReload = ini.Get_Bool(Name(), "UnitReload", IsCanUnitReload);
 		IsDockUnload = ini.Get_Bool(Name(), "DockUnload", IsDockUnload);
 		IsGate = ini.Get_Bool(Name(), "Gate", IsGate);
+		IsBarGate = ini.Get_Bool(Name(), "BarGate", IsBarGate);
 		IsSAM = ini.Get_Bool(Name(), "SAM", IsSAM);
 		IsConstructionYard = ini.Get_Bool(Name(), "ConstructionYard", IsConstructionYard);
 		IsNukeSilo = ini.Get_Bool(Name(), "NukeSilo", IsNukeSilo);
@@ -1794,6 +1796,7 @@ void BuildingTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsHasStupidGuardMode);
 	crc(IsBridgeRepairHut);
 	crc(IsGate);
+	crc(IsBarGate);
 	crc(IsSAM);
 	crc(IsConstructionYard);
 	crc(IsNukeSilo);
@@ -1967,6 +1970,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHasStupidGuardMode);
 	stream.Serialize(IsBridgeRepairHut);
 	stream.Serialize(IsGate);
+	stream.Serialize(IsBarGate);
 	stream.Serialize(IsSAM);
 	stream.Serialize(IsConstructionYard);
 	stream.Serialize(IsNukeSilo);
