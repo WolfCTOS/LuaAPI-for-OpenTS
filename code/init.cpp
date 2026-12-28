@@ -6149,7 +6149,7 @@ void Prep_For_No_Side(void)
 /// belonging to the new side, along with any expansion voices that apply to it.
 /// </summary>
 /// <param name="side">The side whose speech should be made available.</param>
-/// <returns>bool; Was the speech archive for the side found and mounted?</returns>
+/// <returns>bool; Was the side accepted for speech preparation?</returns>
 bool Prep_Speech_For_Side(SideType side)
 {
 	int id;
@@ -6187,17 +6187,28 @@ bool Prep_Speech_For_Side(SideType side)
 		}
 	}
 
+	/*
+	**	A generic speech archive is shared by all sides. Mount it before the numbered
+	**	side archive so side-specific recordings are searched first when both exist.
+	*/
+	if (CCFileClass("SPEECH.MIX").Is_Available()) {
+		MFCD *mix = new MFCD("SPEECH.MIX", &FastKey);
+		ExpandSpeechMix.Add(mix);
+		DebugString("     Initializing SPEECH.MIX\n");
+	}
+
 	sprintf(name, "SPEECH%02d.MIX", id);
 	DebugString("     Initializing %s\n", name);
 	if (CCFileClass(name).Is_Available()) {
 		SpeechMix = new MFCD(name, &FastKey);
+	} else {
+		DebugString("     Not found\n");
 	}
 
-	if (SpeechMix == NULL) {
-		DebugString("     FAILED!\n");
-		return(false);
-	}
-
+	/*
+	**	A side without a numbered speech archive is still valid. Its recordings may come
+	**	from the generic archive or from loose files.
+	*/
 	return(true);
 }
 
