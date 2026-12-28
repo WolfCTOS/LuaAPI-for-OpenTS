@@ -990,6 +990,35 @@ bool CCINIClass::Put_MZoneType(char const * section, char const * entry, MZoneTy
 }
 
 
+/***********************************************************************************************
+ * ActionType_From_Name -- Resolve an action name through the action registry.                 *
+ *                                                                                             *
+ *    This looks up the named action in the registered action-name table. The comparison is    *
+ *    case insensitive so existing mixed-case names keep their meaning. An unknown or empty    *
+ *    name resolves to ACTION_NONE.                                                            *
+ *                                                                                             *
+ * INPUT:   name -- Action name to resolve.                                                    *
+ *                                                                                             *
+ * OUTPUT:  Returns the matching action type, or ACTION_NONE if the name is not recognized.    *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   --/--/---- CYS : Created.                                                                 *
+ *=============================================================================================*/
+ActionType ActionType_From_Name(char const * name)
+{
+	if (name != NULL && name[0] != '\0') {
+		for (int index = 0; index < ARRAY_SIZE(ActionName); index++) {
+			if (!strcmpi(name, ActionName[index])) {
+				return(ActionType)(index);
+			}
+		}
+	}
+	return(ACTION_NONE);
+}
+
+
 /// <summary>
 /// Fetches a trigger action identifier from the INI database.
 /// </summary>
@@ -1000,12 +1029,7 @@ ActionType CCINIClass::Get_ActionType(char const * section, char const * entry, 
 	char buffer[32];
 
 	Get_String(section, entry, ActionName[defvalue], buffer, sizeof(buffer));
-	for (int index = 0; index < ARRAY_SIZE(ActionName); index++) {
-		if (!strcmpi(buffer, ActionName[index])) {
-			return(ActionType)(index);
-		}
-	}
-	return(ACTION_NONE);
+	return(ActionType_From_Name(buffer));
 }
 
 

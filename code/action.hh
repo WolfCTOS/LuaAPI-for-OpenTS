@@ -80,3 +80,6 @@ enum ActionType {
 
 	ACTION_COUNT
 };
+
+
+ActionType ActionType_From_Name(char const * name);
