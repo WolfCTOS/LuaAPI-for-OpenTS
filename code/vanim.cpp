@@ -263,6 +263,15 @@ void VoxelAnimClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) cons
 /// This routine is used when the scenario is being torn down so that no animations
 /// survive into the next one.
 /// </summary>
+void VoxelAnimClass::Delete_Me(void)
+{
+	if (GameActive && Class != NULL && Class->StopSound != VOC_NONE) {
+		Sound_Effect(Class->StopSound, Coord(Position.X, Position.Y, Position.Z));
+	}
+	BASECLASS::Delete_Me();
+}
+
+
 void VoxelAnimClass::Init_Clear(void)
 {
 	while (VoxelAnims.Count()) {

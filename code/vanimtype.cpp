@@ -54,6 +54,7 @@ VoxelAnimTypeClass::VoxelAnimTypeClass(char const * ininame) :
 	StartSound(VOC_NONE),
 	BounceSound(VOC_NONE),
 	ExpireSound(VOC_NONE),
+	StopSound(VOC_NONE),
 	BounceAnim(NULL),
 	ExpireAnim(NULL),
 	TrailerAnim(NULL),
@@ -140,6 +141,7 @@ bool VoxelAnimTypeClass::Read_INI(CCINIClass const & ini)
 		StartSound = ini.Get_VocType(IniName, "StartSound", StartSound);
 		BounceSound = ini.Get_VocType(IniName, "BounceSound", BounceSound);
 		ExpireSound = ini.Get_VocType(IniName, "ExpireSound", ExpireSound);
+		StopSound = ini.Get_VocType(IniName, "StopSound", StopSound);
 
 		BounceAnim = TGet_Class(ini, IniName, "BounceAnim", BounceAnim);
 		ExpireAnim = TGet_Class(ini, IniName, "ExpireAnim", ExpireAnim);
@@ -292,6 +294,7 @@ void VoxelAnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(StartSound);
 	stream.Serialize(BounceSound);
 	stream.Serialize(ExpireSound);
+	stream.Serialize(StopSound);
 	stream.Serialize(BounceAnim);
 	stream.Serialize(ExpireAnim);
 	stream.Serialize(TrailerAnim);
