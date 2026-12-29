@@ -2027,6 +2027,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 				Set_Default_Mouse(MOUSE_CAN_ATTACK, wsmall);
 				break;
 
+			case ACTION_DAMAGE:
 			case ACTION_SABOTAGE:
 				Set_Default_Mouse(MOUSE_DEMOLITIONS, wsmall);
 				break;

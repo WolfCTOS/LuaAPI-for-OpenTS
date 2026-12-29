@@ -73,7 +73,7 @@ An `IsMobileWar=yes` structure therefore always reaches these rules, and any oth
 | A [`BridgeRepairHut=yes`](/keys/bridgerepairhut/) type | The repair cursor when a bridge near it can be repaired, the refusal cursor otherwise |
 | An allied structure at full [`Strength`](/keys/strength/#scope-aircrafttype) | The refusal cursor |
 | An allied structure below full strength | The repair cursor |
-| A non-allied [`Capturable=yes`](/keys/capturable/) structure whose strength fraction is above [`EngineerCaptureLevel`](/keys/engineercapturelevel/) | The damage action, which has no cursor art |
+| A non-allied [`Capturable=yes`](/keys/capturable/) structure whose strength fraction is above [`EngineerCaptureLevel`](/keys/engineercapturelevel/) | The demolitions cursor, marking the damage entry |
 | A non-allied `Capturable=yes` structure at or below that fraction | The enter cursor |
 
 Full strength means exactly maximum strength, so the repair cursor appears as soon as an allied structure loses one point.
@@ -83,8 +83,10 @@ Two cases get no cursor from these rules: a structure that failed either group a
 The shared rule shows the no-move cursor instead when the soldier cannot walk up to the structure. That happens when no cell next to the structure's footprint is in the soldier's [movement zone](/glossary/#movement-zone), as with a naval yard that no land route reaches.
 
 :::caution[The capture threshold changes only the cursor]
-`EngineerCaptureLevel` chooses between the enter cursor and the damage action. A click on either one, or on the repair cursor, gives the same capture order. When the engineer arrives, the structure's current flags decide what happens, not the cursor the player saw. The damage action has no cursor art, so it shows the ordinary pointer. At `EngineerCaptureLevel=1` the damage action never appears, because a structure's strength fraction never rises above `1`.
+`EngineerCaptureLevel` chooses between the enter cursor and the demolitions cursor. A click on either one, or on the repair cursor, gives the same capture order. When the engineer arrives, the structure's current flags decide what happens, not the cursor the player saw. At `EngineerCaptureLevel=1` the damage entry never appears, because a structure's strength fraction never rises above `1`.
 :::
+
+Over shroud, the damage entry keeps the ordinary pointer.
 
 With fog of war on, an engineer over a cell holding a fogged structure record gets a cursor that ignores ownership, strength and `Capturable`. A bridge repair hut gives the repair or refusal cursor, and any `Repairable=yes` type gives the enter cursor. The click itself does not use this rule: it gives whatever order the cell would give without the fogged record, so it never issues a capture or bridge repair order.
 
@@ -108,8 +110,8 @@ A click on an object gives an order according to the cursor the rules above prod
 
 | Cursor | Order issued |
 | --- | --- |
-| Repair, enter, or the damage action | The [capture mission](/reference/enums/mission/), with the object as the destination |
-| Demolitions | The sabotage mission, with the structure as the destination, when the structure is `Repairable=yes` |
+| Repair, enter, or the engineer damage-entry cursor (the demolitions cursor) | The [capture mission](/reference/enums/mission/), with the object as the destination |
+| Demolitions, from a soldier with `C4=yes` or the `C4` ability | The sabotage mission, with the structure as the destination, when the structure is `Repairable=yes` |
 | Area guard, over a non-allied `Repairable=yes` structure, from a soldier with `C4=yes` or the `C4` ability | The sabotage mission |
 | Refusal | Nothing |
 
