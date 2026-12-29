@@ -67,6 +67,10 @@ float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & 
 // Once per game tick.
 void Sound_Effect_AI(void);
 void Stop_All_Sound_Effects(void);
+// Stops the sounds the scenario started and frees their entries. Movie,
+// interface and EVA audio continue.
+void Stop_Mission_Sounds(void);
+bool Is_Valid_Voc(VocType voc);
 
 // Sounds fixed at a place on the map, kept while the view scrolls over them.
 // A looping one plays whenever its place is in range and travels with a save;

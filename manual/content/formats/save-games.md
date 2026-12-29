@@ -112,7 +112,7 @@ The game state is a fixed sequence of records, written and read in the same orde
 
 The type definitions are stored in the save. A loaded game therefore uses the rules types it was saved with, not those in the current rules files. Artwork is not stored: once a type is restored, its shapes and voxel models are loaded again from the game's files, so a save loaded against changed files shows the current artwork.
 
-The global values include the looping sounds that [Play Sound Effect At](/mapping/actions/taction-play-sound-at/) left at waypoints, each stored as the sound and its location. The sound that was playing is not stored. It starts again once its location is within hearing range after the load.
+The global values include the looping sounds that [Play Sound Effect At](/mapping/actions/taction-play-sound-at/) left at waypoints, each stored as the sound and its location, and the sounds attached to buildings or terrain, each stored as its object and the sound. The sound that was playing is not stored. Loops start again once their place is within hearing range after the load.
 
 When [`CarryScenarioFile`](/formats/opents-ini/#what-a-save-carries) in `OPENTS.INI` asks for it, the scenario record also holds the scenario file itself, name and contents. The record has room for the file either way and is left empty when the file is not included. A [restart or replay](/systems/campaign-progression/#losing-and-restarting) after a load reads this copy, not the file on disk, which a client resuming the save may have replaced. A random map has no file to include.
 

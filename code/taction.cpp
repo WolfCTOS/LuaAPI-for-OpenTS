@@ -49,6 +49,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "_weapon.h"
+#include "ambient.h"
 #include "anim.h"
 #include "savemgr.h"
 #include "blight.h"
@@ -86,6 +87,7 @@
 #include "tagtype.h"
 #include "team.h"
 #include "teamtype.h"
+#include "terrain.h"
 #include "theme.h"
 #include "tracker.h"
 #include "trigger.h"
@@ -1531,13 +1533,28 @@ bool TActionClass::TAction_PLAY_SOUND_RANDOM(HouseClass * , ObjectClass * , Trig
 
 /// <summary>
 /// Plays a sound effect at the trigger's waypoint.
-/// The sound is positioned on the map, so the player hears it only while the view is
-/// somewhere near the waypoint. A looping sound stays at the waypoint, follows the
-/// view in and out of range, and travels with a save.
+/// A building in the waypoint cell takes the sound, or failing that terrain in the
+/// cell; the sound ends when that object is removed. Without either object the sound
+/// stays at the coordinate. A looping sound follows the view in and out of range and
+/// travels with a save.
 /// </summary>
 bool TActionClass::TAction_PLAY_SOUND_AT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Static_Sound(Data.Sound, Scen->Get_Waypoint_Coord(EffectLocation), STATIC_SOUND_TRIGGER);
+	if (!Is_Valid_Voc(Data.Sound)) {
+		return(true);
+	}
+
+	Cell cell = Scen->Get_Waypoint_Cell(EffectLocation);
+	CellClass const * cellptr = &Map[cell];
+	ObjectClass * object = cellptr->Cell_Building();
+	if (object == nullptr) {
+		object = cellptr->Cell_Terrain();
+	}
+	if (object != nullptr) {
+		AmbientSounds.Attach(object, Data.Sound);
+	} else {
+		Static_Sound(Data.Sound, Scen->Get_Waypoint_Coord(EffectLocation), STATIC_SOUND_TRIGGER);
+	}
 	return(true);
 }
 

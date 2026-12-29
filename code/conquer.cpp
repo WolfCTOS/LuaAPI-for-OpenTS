@@ -451,6 +451,7 @@ void Main_Game(int argc, char * argv[])
 
 		Stop_Ingame_Movie();
 		IonStormClass::Stop_Audio();
+		Stop_Mission_Sounds();
 
 		if (ToolTips != NULL) {
 			ToolTips->Activate(false);

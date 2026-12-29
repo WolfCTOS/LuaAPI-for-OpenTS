@@ -21,6 +21,6 @@ Attack=2
 
 Each play of `ENGINE` starts with `START1` or `START2` and then repeats `RUN` until the game stops the sound.
 
-An endless loop placed by the [Play Sound Effect At](/mapping/actions/taction-play-sound-at/) trigger action stops while its waypoint is out of range. It restarts without its attack when the waypoint comes back into range, and after a saved game is loaded.
+An endless loop placed by the [Play Sound Effect At](/mapping/actions/taction-play-sound-at/) trigger action stops while its place is out of range. It restarts without its attack when its place comes back into range, and after a saved game is loaded. An attached loop stops for good when its building or terrain is removed.
 
 The attack and [`Decay=`](/keys/decay/) samples must leave at least one body sample in the list. When they do not, every sample is body and no attack or decay plays.

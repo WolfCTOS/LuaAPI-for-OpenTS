@@ -1217,6 +1217,7 @@ void Do_Win(void)
 
 	Scen->ElapsedTimer.Stop();
 	Stop_Ingame_Movie();
+	Stop_Mission_Sounds();
 
 	Map.Set_Default_Mouse(MOUSE_NORMAL);
 	Hide_Mouse();
@@ -1370,6 +1371,7 @@ void Do_Lose(void)
 
 	Scen->ElapsedTimer.Stop();
 	Stop_Ingame_Movie();
+	Stop_Mission_Sounds();
 
 	Map.Set_Default_Mouse(MOUSE_NORMAL);
 	Hide_Mouse();
@@ -1464,6 +1466,7 @@ void Do_Restart(void)
 
 	Scen->ElapsedTimer.Stop();
 	Stop_Ingame_Movie();
+	Stop_Mission_Sounds();
 
 	/*
 	**	Start a timer going, before we restart the scenario
@@ -1505,6 +1508,7 @@ void Do_Abort(void)
 	Scen->Scenario = 1;
 
 	Stop_Ingame_Movie();
+	Stop_Mission_Sounds();
 	Keyboard->Clear();
 
 	Map.Set_Default_Mouse(MOUSE_NORMAL);

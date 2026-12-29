@@ -472,6 +472,30 @@ void Stop_All_Sound_Effects(void)
 }
 
 
+void Stop_Mission_Sounds(void)
+{
+	for (int i = 0; i < POSITIONAL_MAX; i++) {
+		if (_positional[i].Handle.Is_Valid()) {
+			_positional[i].Handle.Stop();
+		}
+		_positional[i].Handle.Clear();
+	}
+	for (int i = 0; i < STATIC_SOUND_MAX; i++) {
+		StaticSoundItem & item = _statics[i];
+		if (item.Voc != VOC_NONE && (item.Type & STATIC_SOUND_TRIGGER) != 0) {
+			Free_Static(item);
+		}
+	}
+	AmbientSounds.Clear();
+}
+
+
+bool Is_Valid_Voc(VocType voc)
+{
+	return(voc >= VOC_FIRST && voc < Vocs.Count());
+}
+
+
 /// <summary>
 /// Creates the master sound effect list from the rules.
 /// This routine reads the channel budget and the defaults, then fetches every sound named
