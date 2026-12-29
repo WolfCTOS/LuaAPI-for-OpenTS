@@ -376,6 +376,7 @@ class FootClass : public TechnoClass
 		virtual ~FootClass(void) override;
 
 		virtual void Serialize(SaveStreamClass & stream) override;
+		virtual void Post_Load(void) override;
 
 		/*---------------------------------------------------------------------
 		**	Member function prototypes.

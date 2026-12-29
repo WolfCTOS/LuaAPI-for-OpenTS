@@ -42,6 +42,7 @@
 #include "_rtti.h"
 #include "_rules.h"
 #include "_tactica.h"
+#include "airborneobject.h"
 #include "aircraft.h"
 #include "anim.h"
 #include "building.h"
@@ -76,6 +77,7 @@
 #include "mph.hh"
 
 #include <algorithm>
+#include <vector>
 #include <windef.h>
 
 
@@ -291,50 +293,18 @@ void Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 	CellClass * cellptr = &Map[cell];
 
 	if (Map.Get_Height_GL(cell) < coord.Z) {
-		int index;
+		std::vector<FootClass *> airborne;
+		Query_Airborne_Objects(coord, 1, airborne);
 
-		for (index = 0; index < Aircraft.Count(); index++) {
-			AircraftClass * aircraft = Aircraft[index];
-
-			if (aircraft->IsActive) {
-				if (aircraft->IsDown && aircraft->Strength > 0) {
-					distance = coord.Distance_To(aircraft->PositionCoord);
-					if (distance < CELL_LEPTON_W) {
-						objects.Delete(aircraft);
-						objects.Add(aircraft);
-					}
+		for (FootClass * target : airborne) {
+			if (target->IsActive && target->IsDown && target->Strength > 0) {
+				distance = coord.Distance_To(target->PositionCoord);
+				if (distance < CELL_LEPTON_W) {
+					objects.Delete(target);
+					objects.Add(target);
 				}
 			}
 		}
-
-		for (index = 0; index < Infantry.Count(); index++) {
-			InfantryClass * infantry = Infantry[index];
-
-			if (infantry->IsActive && infantry->Class->IsJumpJet) {
-				if (infantry->IsDown && infantry->Strength > 0) {
-					distance = coord.Distance_To(infantry->PositionCoord);
-					if (distance < CELL_LEPTON_W) {
-						objects.Delete(infantry);
-						objects.Add(infantry);
-					}
-				}
-			}
-		}
-
-		for (index = 0; index < Units.Count(); index++) {
-			UnitClass * unit = Units[index];
-
-			if (unit->IsActive && unit->Class->IsJellyfish) {
-				if (unit->IsDown && unit->Strength > 0) {
-					distance = coord.Distance_To(unit->PositionCoord);
-					if (distance < CELL_LEPTON_W) {
-						objects.Delete(unit);
-						objects.Add(unit);
-					}
-				}
-			}
-		}
-
 	}
 
 	CellClass *cptr = cellptr;

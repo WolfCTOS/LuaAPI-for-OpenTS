@@ -77,6 +77,7 @@
 #include "_ui.h"
 #include "_wsproto.h"
 #include "addon.h"
+#include "airborneobject.h"
 #include "aircraft.h"
 #include "aitrig.h"
 #include "anim.h"
@@ -1060,6 +1061,8 @@ void Post_Load_Game(void)
 
 	AnimClass::Post_Load_Game();
 
+	Rebuild_Airborne_Objects();
+
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	Main_Window_Request_Repaint();
 }
@@ -1108,6 +1111,7 @@ void Clear_Scenario(void)
 		}
 	}
 	Delete_All_Objects();
+	AirborneTracker.Clear();
 	Reset_Selection_Filters();
 	Chat_Reset_Filters();
 	for (index = 0; index < IsometricTileTypes.Count(); index++) {

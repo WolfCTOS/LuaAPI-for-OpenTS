@@ -142,6 +142,7 @@
 #include "_tactica.h"
 #include "_uicontrol.h"
 #include "actionline.h"
+#include "airborneobject.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
@@ -216,6 +217,7 @@
 
 #include <algorithm>
 #include <intrin.h>
+#include <vector>
 
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
 bool TechnoClass::ActionLines = true;
@@ -2633,6 +2635,21 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 			}
 		}
 		tentative = tentative->Next;
+	}
+
+	/*
+	**	A carryall that has settled with cargo hovers above its cell instead of
+	**	occupying it. Let ground searches still find it.
+	*/
+	if (tech == NULL) {
+		std::vector<FootClass *> airborne;
+		Query_Airborne_Objects(cell.As_Coord(), 0, airborne);
+		for (FootClass * candidate : airborne) {
+			if (Is_Grounded_Carryall_With_Cargo(candidate)) {
+				tech = candidate;
+				break;
+			}
+		}
 	}
 
 	if (tech == NULL) {

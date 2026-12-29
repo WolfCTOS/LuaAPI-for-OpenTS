@@ -40,6 +40,7 @@
 #include "_rand.h"
 #include "_rtti.h"
 #include "_rules.h"
+#include "airborneobject.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
@@ -1439,6 +1440,7 @@ void FlyLocomotionClass::Take_Off(void)
 		IsLanding = false;
 		IsTakingOff = true;
 		FlightLevel = LinkedTo->TClass->Flight_Level();
+		Refresh_Airborne_Object(LinkedTo);
 
 		if (LinkedTo->HeightAGL == 0) {
 			LinkedTo->PrimaryFacing.Set(LinkedTo->SecondaryFacing.Desired());

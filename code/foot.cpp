@@ -92,6 +92,7 @@
 #include "_tactica.h"
 #include "_uicontrol.h"
 #include "actionline.h"
+#include "airborneobject.h"
 #include "aircraft.h"
 #include "anim.h"
 #include "astar.h"
@@ -219,6 +220,7 @@ FootClass::~FootClass(void)
 		Team->Remove(this);
 	}
 
+	AirborneTracker.Untrack(this);
 	Feet.Delete(this);
 	TeamPtrTracker.Delete(this);
 };
@@ -1485,6 +1487,7 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (TClass->SensorsSight > 0) {
 			Enable_Sensors();
 		}
+		Refresh_Airborne_Object(this);
 		return(true);
 	}
 	return(false);
@@ -3255,6 +3258,8 @@ void FootClass::AI(void)
 			}
 		}
 
+		Refresh_Airborne_Object(this);
+
 		IonBlastYDrawOffset = 0;
 
 		Enter_Object_Nearby();
@@ -3402,6 +3407,7 @@ void FootClass::Draw_It(Point2D const &, Rect const &) const
  *=============================================================================================*/
 bool FootClass::Limbo(void)
 {
+	AirborneTracker.Untrack(this);
 	if (!IsInLimbo) {
 		Cell cell = LastAdjacencyCell;
 		for (FacingType face = FACING_FIRST; face < FACING_COUNT; face++) {
@@ -3527,6 +3533,7 @@ void FootClass::Set_Coord(Coord const & coord)
 		BASECLASS::Set_Coord(coord);
 	}
 	if (IsSensing) Move_Sensors(previous);
+	Refresh_Airborne_Object(this);
 }
 
 
@@ -4713,10 +4720,21 @@ void FootClass::Advance_Waypoint_Path(void)
 /// </summary>
 void FootClass::Delete_Me(void)
 {
+	AirborneTracker.Untrack(this);
 	if (Team != NULL) {
 		Team->Remove(this);
 	}
 	BASECLASS::Delete_Me();
+}
+
+
+/// <summary>
+/// Restores the airborne index entry for this object after it has been loaded.
+/// </summary>
+void FootClass::Post_Load(void)
+{
+	BASECLASS::Post_Load();
+	Refresh_Airborne_Object(this);
 }
 
 

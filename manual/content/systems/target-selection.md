@@ -128,7 +128,7 @@ An object scans for a target only when its current mission calls for a scan. Fiv
 | Mission | Whether to scan, the point to scan from, and which kinds of target are wanted |
 | Object kind | Rewrites those kinds from the object's weapons and role |
 | Scan | Walks rings of cells outward from the scan point, or walks every object on the map |
-| Cell | Offers at most one occupant per cell |
+| Cell | Offers at most one occupant per cell, or a carryall settled on the ground while holding cargo |
 | Candidate | Rejects what may not be attacked, then scores what is left |
 
 The object takes the chosen candidate as its target. Retaliation is a separate path that never scans.

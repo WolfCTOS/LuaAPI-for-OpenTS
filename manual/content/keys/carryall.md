@@ -41,4 +41,6 @@ The carried vehicle is drawn at the carryall's position, underneath the aircraft
 
 A carryall that is loaded, or in radio contact with another object such as a vehicle it is collecting, settles 100 leptons above the ground instead of landing. A cell is 256 leptons wide. The exception is an empty carryall entering a helipad or repair bay, which lands on it. An empty carryall in contact with nothing lands on the ground.
 
+A loaded carryall settled at 100 leptons still counts as a target in its cell for nearby target searches, including enemy scans and allied healing scans. It is also found by [an explosion above the ground](/systems/warheads/#the-airborne-sweep) as if it were airborne, because it hovers above its cell instead of occupying it.
+
 Each time a carryall descends below 300 leptons, it plays the `CARYLAND` animation on the ground beneath it. The animation name is fixed. A type that also sets [`IsDropship=yes`](/keys/isdropship/) plays the dropship's landing animation instead.

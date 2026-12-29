@@ -104,6 +104,7 @@
 #include "_rtti.h"
 #include "_rules.h"
 #include "_tactica.h"
+#include "airborneobject.h"
 #include "alphashp.h"
 #include "anim.h"
 #include "animtype.h"
@@ -2121,6 +2122,9 @@ void ObjectClass::Set_Height_AGL(int height)
 	} else {
 		Position.Z = height + Map.Get_Height_GL(PositionCoord);
 	}
+	if (Is_Foot()) {
+		Refresh_Airborne_Object(static_cast<FootClass *>(this));
+	}
 }
 
 
@@ -2141,6 +2145,9 @@ void ObjectClass::Set_Height(int z)
 		Mark(MARK_DOWN);
 	} else {
 		Position.Z = z;
+	}
+	if (Is_Foot()) {
+		Refresh_Airborne_Object(static_cast<FootClass *>(this));
 	}
 }
 

@@ -13,6 +13,7 @@
 
 #include "_map.h"
 #include "_rules.h"
+#include "airborneobject.h"
 #include "building.h"
 #include "cell.h"
 #include "detmath.h"
@@ -305,6 +306,7 @@ void JumpjetLocomotionClass::Process_Grounded(void)
 		FlightLevel = Rule->JumpjetCruiseHeight;
 		if (!IonStormClass::Is_Ion_Storm_Active()) {
 			CurrentState = ASCENDING;
+			Refresh_Airborne_Object(LinkedTo);
 		}
 	}
 }
@@ -448,6 +450,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 				LinkedTo->Look();
 				CurrentState = GROUNDED;
 				IsLanding = false;
+				Refresh_Airborne_Object(LinkedTo);
 			}
 		}
 		stop = false;

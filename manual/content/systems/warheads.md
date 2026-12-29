@@ -121,17 +121,25 @@ The blast's cell decides whether the sweep collects objects on bridge decks or o
 
 ### The airborne sweep
 
-When the blast is above the ground level at the center of its cell, a second sweep runs. It checks three whole lists of objects, not cells: every aircraft, every infantryman whose type is [`JumpJet=yes`](/keys/jumpjet/), and every vehicle whose type is [`Jellyfish=yes`](/keys/jellyfish/). It collects each one that meets **all of:**
+When the blast is above the ground level at the center of its cell, a second sweep runs. It searches an index of airborne objects in the blast's cell and the eight cells around it instead of checking whole object lists. The index holds every active object on the map whose current locomotor is the fly, jumpjet or levitate locomotor, while any of these is true:
 
-- it is placed on the map;
+- its height above the ground is above zero leptons;
+- it uses the levitate locomotor, which always hovers;
+- it is a carryall holding cargo and settled on the ground, at 100 leptons above it or lower. A loaded carryall hovers above its cell rather than occupying it, so the index and the cell sweep both have to be able to find it.
+
+The sweep collects each indexed object that meets **all of:**
+
+- it is active and placed on the map;
 - it has strength left;
 - it is less than one cell from the blast, measured in three dimensions, so height counts the same as ground distance.
 
-This sweep is the only way a blast reaches a flying object. An aircraft in flight and a jumpjet infantryman in the air are not listed in any cell, so the cell sweep cannot find them however close the blast lands. A shell that explodes one lepton above the ground runs this sweep just as an airburst overhead does. A shot that explodes at ground level does not run it.
+Each object is stored in one cell of the index, so it appears in the results at most once. An object the cell sweep also finds is still collected only once.
+
+This sweep is the only way a blast reaches a flying object. An aircraft in flight and a jumpjet infantryman or vehicle in the air are not listed in any cell, so the cell sweep cannot find them however close the blast lands. A shell that explodes one lepton above the ground runs this sweep just as an airburst overhead does. A shot that explodes at ground level does not run it.
 
 The sweep's conditions have three consequences:
 
-- The sweep does not check whether a candidate is actually in the air. A landed aircraft or a jumpjet infantryman standing on the ground can be found by both sweeps, but it is collected only once.
+- An object on the ground with a fly or jumpjet locomotor at zero height is not indexed by height; it is found by the cell sweep while it occupies a cell. A levitating object and a grounded carryall with cargo are indexed even at low height.
 - The sweep does not leave out the object credited with the blast, so an aircraft can be damaged by a blast credited to it.
 - Each cell of [a wide-area blast](#the-wide-area-blast) goes off exactly at ground level, so a wide-area blast never runs this sweep and never reaches a flying object.
 
