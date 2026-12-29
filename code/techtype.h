@@ -129,6 +129,21 @@ class TechnoTypeClass : public ObjectTypeClass
 		ClassID Locomotor;
 
 		/*
+		 * Per-jumpjet locomotor tuning. When unset, the global JumpjetControls
+		 * rule supplies the value. JumpjetNoWobbles disables the hover wobble
+		 * without affecting any other flight behavior.
+		 */
+		std::optional<int> JumpjetTurnRate;
+		std::optional<int> JumpjetSpeed;
+		std::optional<double> JumpjetClimb;
+		std::optional<int> JumpjetCruiseHeight;
+		std::optional<double> JumpjetAcceleration;
+		std::optional<double> JumpjetWobblesPerSecond;
+		std::optional<int> JumpjetWobbleDeviation;
+		std::optional<int> JumpjetCloakDetectionRadius;
+		bool JumpjetNoWobbles;
+
+		/*
 		 * These are the half extents of this object's voxel model, measured off the artwork
 		 * as it is loaded. The tilting locomotors swing the model about them so that a
 		 * vehicle appears to pivot on the ground it rests on rather than about its center.

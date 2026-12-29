@@ -137,6 +137,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	DebrisTypes(),
 	DebrisMaximums(),
 	Locomotor(ClassID_TeleportLocomotion),
+	JumpjetNoWobbles(false),
 	VoxelCenterY(0),
 	VoxelCenterX(0),
 	Weight(1),
@@ -600,6 +601,32 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 
 		PitchSpeed = ini.Get_Float(Name(), "PitchSpeed", PitchSpeed);
 		Locomotor = ini.Get_ClassID(IniName, "Locomotor", Locomotor);
+
+		if (ini.Is_Present(IniName, "JumpjetTurnRate")) {
+			JumpjetTurnRate = ini.Get_Int(IniName, "JumpjetTurnRate", Rule->JumpjetTurnRate);
+		}
+		if (ini.Is_Present(IniName, "JumpjetSpeed")) {
+			JumpjetSpeed = ini.Get_Int(IniName, "JumpjetSpeed", Rule->JumpjetSpeed);
+		}
+		if (ini.Is_Present(IniName, "JumpjetClimb")) {
+			JumpjetClimb = ini.Get_Float(IniName, "JumpjetClimb", Rule->JumpjetClimb);
+		}
+		if (ini.Is_Present(IniName, "JumpjetCruiseHeight")) {
+			JumpjetCruiseHeight = ini.Get_Int(IniName, "JumpjetCruiseHeight", Rule->JumpjetCruiseHeight);
+		}
+		if (ini.Is_Present(IniName, "JumpjetAcceleration")) {
+			JumpjetAcceleration = ini.Get_Float(IniName, "JumpjetAcceleration", Rule->JumpjetAcceleration);
+		}
+		if (ini.Is_Present(IniName, "JumpjetWobblesPerSecond")) {
+			JumpjetWobblesPerSecond = ini.Get_Float(IniName, "JumpjetWobblesPerSecond", Rule->JumpjetWobblesPerSecond);
+		}
+		if (ini.Is_Present(IniName, "JumpjetWobbleDeviation")) {
+			JumpjetWobbleDeviation = ini.Get_Int(IniName, "JumpjetWobbleDeviation", Rule->JumpjetWobbleDeviation);
+		}
+		if (ini.Is_Present(IniName, "JumpjetCloakDetectionRadius")) {
+			JumpjetCloakDetectionRadius = ini.Get_Int(IniName, "JumpjetCloakDetectionRadius", Rule->JumpjetCloakDetectionRadius);
+		}
+		JumpjetNoWobbles = ini.Get_Bool(IniName, "JumpjetNoWobbles", JumpjetNoWobbles);
 		CloakingSpeed = ini.Get_Int(Name(), "CloakingSpeed", CloakingSpeed);
 		ThreatAvoidanceCoefficient = ini.Get_Float(Name(), "ThreatAvoidanceCoefficient", ThreatAvoidanceCoefficient);
 		SlowdownDistance = ini.Get_Int(Name(), "SlowdownDistance", SlowdownDistance);
@@ -1021,6 +1048,16 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	 */
 	stream.Serialize_Bytes(&Locomotor, sizeof(Locomotor));
 
+	stream.Serialize(JumpjetTurnRate);
+	stream.Serialize(JumpjetSpeed);
+	stream.Serialize(JumpjetClimb);
+	stream.Serialize(JumpjetCruiseHeight);
+	stream.Serialize(JumpjetAcceleration);
+	stream.Serialize(JumpjetWobblesPerSecond);
+	stream.Serialize(JumpjetWobbleDeviation);
+	stream.Serialize(JumpjetCloakDetectionRadius);
+	stream.Serialize(JumpjetNoWobbles);
+
 	stream.Serialize(VoxelCenterY);
 	stream.Serialize(VoxelCenterX);
 	stream.Serialize(Weight);
@@ -1180,6 +1217,23 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	for (int i = 0; i < ARRAY_SIZE(Locomotor.Data4); i++) {
 		crc((char)Locomotor.Data4[i]);
 	}
+	crc(JumpjetTurnRate.has_value());
+	crc(JumpjetTurnRate.value_or(0));
+	crc(JumpjetSpeed.has_value());
+	crc(JumpjetSpeed.value_or(0));
+	crc(JumpjetClimb.has_value());
+	crc(JumpjetClimb.value_or(0.0));
+	crc(JumpjetCruiseHeight.has_value());
+	crc(JumpjetCruiseHeight.value_or(0));
+	crc(JumpjetAcceleration.has_value());
+	crc(JumpjetAcceleration.value_or(0.0));
+	crc(JumpjetWobblesPerSecond.has_value());
+	crc(JumpjetWobblesPerSecond.value_or(0.0));
+	crc(JumpjetWobbleDeviation.has_value());
+	crc(JumpjetWobbleDeviation.value_or(0));
+	crc(JumpjetCloakDetectionRadius.has_value());
+	crc(JumpjetCloakDetectionRadius.value_or(0));
+	crc(JumpjetNoWobbles);
 	crc(Weight);
 	crc(PhysicalSize);
 	crc(InitialMission);
