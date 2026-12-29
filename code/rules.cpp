@@ -54,6 +54,7 @@
 #include "_deploymentconfig.h"
 #include "_palette.h"
 #include "_rules.h"
+#include "_voxel.h"
 #include "_warhead.h"
 #include "_weapon.h"
 #include "addon.h"
@@ -337,6 +338,9 @@ RulesClass::RulesClass(void) :
 	ExtraUnitLight(0),
 	ExtraInfantryLight(0),
 	ExtraAircraftLight(0),
+	VoxelLightAzimuth(0.0f),
+	VoxelLightElevation(45.0f),
+	VoxelShadowOffset(6.0f),
 	IsRevealByHeight(true),
 	IsShroudedSubteranneanMovesAllowed(false),
 	IsShroudGrow(false),
@@ -822,6 +826,8 @@ void RulesClass::Initialize(CCINIClass const & ini)
 			Addition(FSMPRuleINI);
 		}
 	}
+
+	Apply_Voxel_Light();
 }
 
 
@@ -1022,6 +1028,11 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		ExtraInfantryLight = (int)(NORMAL_LIGHT * ini.Get_Float(AUDIOVISUAL, "ExtraInfantryLight", ExtraInfantryLight / NORMAL_LIGHT));
 		ExtraAircraftLight = (int)(NORMAL_LIGHT * ini.Get_Float(AUDIOVISUAL, "ExtraAircraftLight", ExtraAircraftLight / NORMAL_LIGHT) );
 
+		VoxelLightAzimuth = ini.Get_Float(AUDIOVISUAL, "VoxelLightAzimuth", VoxelLightAzimuth);
+		VoxelLightElevation = ini.Get_Float(AUDIOVISUAL, "VoxelLightElevation", VoxelLightElevation);
+		VoxelShadowOffset = ini.Get_Float(AUDIOVISUAL, "VoxelShadowOffset", VoxelShadowOffset);
+		Apply_Voxel_Light();
+
 		EMPulseSparkles = TGet_Class(ini, AUDIOVISUAL, "EMPulseSparkles", EMPulseSparkles);
 		WebbedInfantry = TGet_Class(ini, AUDIOVISUAL, "WebbedInfantry", WebbedInfantry);
 
@@ -1034,6 +1045,18 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Applies the current voxel light direction and shadow offset to the voxel renderer.
+/// </summary>
+void RulesClass::Apply_Voxel_Light(void) const
+{
+	Set_Voxel_Light_Angle(
+		Voxel_Degrees_To_Radians(VoxelLightAzimuth),
+		Voxel_Degrees_To_Radians(VoxelLightElevation),
+		VoxelShadowOffset);
 }
 
 
@@ -2280,6 +2303,7 @@ void RulesClass::Load(SaveStreamClass & stream)
 {
 	stream.Set_Context("RulesClass");
 	Serialize(stream);
+	Apply_Voxel_Light();
 }
 
 
@@ -2719,6 +2743,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExtraUnitLight);
 	stream.Serialize(ExtraInfantryLight);
 	stream.Serialize(ExtraAircraftLight);
+	stream.Serialize(VoxelLightAzimuth);
+	stream.Serialize(VoxelLightElevation);
+	stream.Serialize(VoxelShadowOffset);
 	stream.Serialize(IsComputerParanoid);
 	stream.Serialize(IsCurleyShuffle);
 	stream.Serialize(IsMultiMCV);
@@ -3330,6 +3357,9 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(ExtraUnitLight);
 	crc(ExtraInfantryLight);
 	crc(ExtraAircraftLight);
+	crc(VoxelLightAzimuth);
+	crc(VoxelLightElevation);
+	crc(VoxelShadowOffset);
 	Add_Type(crc, EMPulseSparkles);
 	Add_Type(crc, WebbedInfantry);
 	crc(VeteranFlashTimer);

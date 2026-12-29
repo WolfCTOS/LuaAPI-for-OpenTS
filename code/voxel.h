@@ -39,6 +39,7 @@ static_assert(sizeof(VPLHeaderStruct) == 16, "the VPL header is 16 bytes on disk
 
 Matrix3D Get_Isometric_View_Matrix(void);
 void Init_Voxel_Matrices(void);
+void Init_Voxel_Light_Directions(void);
 
 void Get_Screen_Slope_Matrix(int ramp, Matrix3D & matrix);
 Matrix3D Get_Slope_Matrix(int ramp);

@@ -27129,6 +27129,60 @@ VoxelIndex:
       source: code/vanimtype.cpp
       guard: null
     level: VoxelAnimTypeClass
+VoxelLightAzimuth:
+  key: VoxelLightAzimuth
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: RulesClass
+      member: VoxelLightAzimuth
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+VoxelLightElevation:
+  key: VoxelLightElevation
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '45.0'
+      declared_in: RulesClass
+      member: VoxelLightElevation
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+VoxelShadowOffset:
+  key: VoxelShadowOffset
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '6.0'
+      declared_in: RulesClass
+      member: VoxelShadowOffset
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Wake:
   key: Wake
   scopes:

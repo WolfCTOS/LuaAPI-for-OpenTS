@@ -2438,7 +2438,7 @@ static bool Bootstrap(void)
 
 	UseVoxelCache = true;
 	Set_Voxel_Camera_Angle(DefaultCameraAngle);
-	Set_Voxel_Light_Angle(DefaultLightAngle);
+	Set_Voxel_Light_Angle(0.0f, DefaultLightAngle, 6.0f);
 	VoxelDrawSystem::Enable_Lighting();
 	VoxelDrawSystem::Disable_ZBuffer();
 

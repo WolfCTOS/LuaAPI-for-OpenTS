@@ -119,6 +119,7 @@ class RulesClass
 
 		bool Special_Weapons(CCINIClass const & ini);
 		bool Audio_Visual_Rules(CCINIClass const & ini);
+		void Apply_Voxel_Light(void) const;
 		bool Crate_Rules(CCINIClass const & ini);
 		bool Combat_Damage(CCINIClass const & ini);
 		bool Color_Schemes(CCINIClass const & ini);
@@ -2137,6 +2138,15 @@ class RulesClass
 		int ExtraUnitLight;
 		int ExtraInfantryLight;
 		int ExtraAircraftLight;
+
+		/*
+		 * These set the voxel light direction in degrees and the distance voxel shadows
+		 * are offset from the object. Azimuth rotates the light counter-clockwise from
+		 * south, and elevation raises it from the ground.
+		 */
+		float VoxelLightAzimuth;
+		float VoxelLightElevation;
+		float VoxelShadowOffset;
 
 		/*
 		**	Is the computer paranoid? If so, then it will band together with other computer
