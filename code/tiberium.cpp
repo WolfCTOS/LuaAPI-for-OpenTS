@@ -93,6 +93,33 @@ TiberiumClass::~TiberiumClass(void)
 
 
 /// <summary>
+/// Checks that an overlay run names consecutive Tiberium overlays in the overlay list.
+/// A valid run has at least one flat overlay and, when slopes are used, eight more slope
+/// overlays after them.
+/// </summary>
+static bool Is_Valid_Tiberium_Overlay_Range(OverlayTypeClass const * overlay, int variety, bool use_slopes)
+{
+	if (overlay == NULL || variety < 1) {
+		return(false);
+	}
+
+	int const start = (int)overlay->HeapID;
+	int const count = variety + (use_slopes ? 8 : 0);
+	if (start < 0 || start >= OverlayTypes.Count() || count > OverlayTypes.Count() - start) {
+		return(false);
+	}
+
+	for (int index = start; index < start + count; index++) {
+		OverlayTypeClass const * entry = OverlayTypes[index];
+		if (entry == NULL || (int)entry->HeapID != index || !entry->IsTiberium) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
 /// Fetches this tiberium type's settings from the rules.
 /// This routine reads the spread and growth behavior, the harvest value and power
 /// rating, and the artwork the tiberium is drawn and shattered with.
@@ -144,6 +171,55 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 				FrameCount = 12;
 				Variety = 12;
 				break;
+		}
+
+		if (ini.Is_Present(IniName, "Overlay") || ini.Is_Present(IniName, "Variety") || ini.Is_Present(IniName, "UseSlopes")) {
+			OverlayTypeClass const * new_overlay = Overlay;
+			int new_variety = Variety;
+			bool use_slopes = RampVariety > 0;
+			bool valid = true;
+
+			if (ini.Is_Present(IniName, "Overlay")) {
+				char buffer[128];
+				if (ini.Get_String(IniName, "Overlay", "", buffer, sizeof(buffer)) > 0) {
+					OverlayType overlay_type = OverlayTypeClass::From_Name(buffer);
+					int const overlay_index = (int)overlay_type;
+					if (overlay_index >= OVERLAY_FIRST && overlay_index < OverlayTypes.Count()) {
+						new_overlay = OverlayTypes[overlay_index];
+					} else {
+						DebugString("[%s] Overlay=%s names no overlay; ignored.\n", (char const *)IniName, buffer);
+						valid = false;
+					}
+				} else {
+					DebugString("[%s] Overlay= is empty; ignored.\n", (char const *)IniName);
+					valid = false;
+				}
+			}
+
+			if (ini.Is_Present(IniName, "Variety")) {
+				new_variety = ini.Get_Int(IniName, "Variety", new_variety);
+			} else if (new_variety < 1) {
+				new_variety = 12;
+			}
+
+			if (ini.Is_Present(IniName, "UseSlopes")) {
+				use_slopes = ini.Get_Bool(IniName, "UseSlopes", use_slopes);
+			}
+
+			if (valid) {
+				if (Is_Valid_Tiberium_Overlay_Range(new_overlay, new_variety, use_slopes)) {
+					Overlay = new_overlay;
+					Variety = new_variety;
+					RampVariety = use_slopes ? 8 : 0;
+					FrameCount = MAX_GROWTH_STAGE + 1;
+				} else {
+					DebugString("[%s] Overlay=%s, Variety=%d, UseSlopes=%s is not a valid Tiberium overlay range; ignored.\n",
+						(char const *)IniName,
+						new_overlay != NULL ? (char const *)new_overlay->IniName : "<none>",
+						new_variety,
+						use_slopes ? "yes" : "no");
+				}
+			}
 		}
 
 		return(true);

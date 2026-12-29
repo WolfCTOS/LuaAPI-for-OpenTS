@@ -455,21 +455,23 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 
 			// A slope the set draws nothing on still takes the color of one of its flat overlays.
 			OverlayType index = Tiberium_Overlay_Here(*this, *tiberium);
-			if (index == OVERLAY_NONE) {
+			if (index == OVERLAY_NONE && tiberium->Overlay != NULL && tiberium->Variety > 0) {
 				index = OverlayType(tiberium->Overlay->HeapID + CellID.X * CellID.Y % tiberium->Variety);
 			}
 
-			ShapeSet * shape = (ShapeSet *)OverlayTypes[index]->Get_Image_Data();
-			if (shape != NULL) {
-				RGBClass color = shape->Get_Color(OverlayData);
+			if (index != OVERLAY_NONE && index < OverlayTypes.Count()) {
+				ShapeSet * shape = (ShapeSet *)OverlayTypes[index]->Get_Image_Data();
+				if (shape != NULL) {
+					RGBClass color = shape->Get_Color(OverlayData);
 
-				if ((Overlay >= OVERLAY_TIBERIUM2_01 && Overlay <= OVERLAY_TIBERIUM2_12) ||
-					(Overlay >= OVERLAY_TIBERIUM3_01 && Overlay <= OVERLAY_TIBERIUM3_12)) {
-					color = RGBClass(color.Get_Red(), color.Get_Blue(), color.Get_Green());
+					if ((Overlay >= OVERLAY_TIBERIUM2_01 && Overlay <= OVERLAY_TIBERIUM2_12) ||
+						(Overlay >= OVERLAY_TIBERIUM3_01 && Overlay <= OVERLAY_TIBERIUM3_12)) {
+						color = RGBClass(color.Get_Red(), color.Get_Blue(), color.Get_Green());
+					}
+
+					highcolor = lowcolor = color;
+					return;
 				}
-
-				highcolor = lowcolor = color;
-				return;
 			}
 		}
 	}
@@ -2196,6 +2198,10 @@ void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect,
 /// </summary>
 static OverlayType Tiberium_Overlay_Here(CellClass const & cell, TiberiumClass const & tiberium)
 {
+	if (tiberium.Overlay == NULL || tiberium.Variety < 1) {
+		return(OVERLAY_NONE);
+	}
+
 	int overlay = tiberium.Overlay->HeapID;
 	if (cell.Ramp != RAMP_NONE) {
 		if (cell.Ramp > RAMP_SOUTH || tiberium.RampVariety < 4) {
@@ -2207,6 +2213,9 @@ static OverlayType Tiberium_Overlay_Here(CellClass const & cell, TiberiumClass c
 			+ cell.CellID.X * cell.CellID.Y % (tiberium.RampVariety / 4);
 	} else {
 		overlay += cell.CellID.X * cell.CellID.Y % tiberium.Variety;
+	}
+	if (overlay < 0 || overlay >= OverlayTypes.Count()) {
+		return(OVERLAY_NONE);
 	}
 	return(OverlayType(overlay));
 }
@@ -3455,7 +3464,7 @@ int CellClass::Tiberium_Adjust(bool pregame)
 			**	value per step of that ore type.
 			*/
 			int value = tiberium->CreditValue;
-			if (pregame) {
+			if (pregame && tiberium->Overlay != NULL && tiberium->Variety > 0) {
 				int first = tiberium->Overlay->HeapID;
 				Overlay = (OverlayType)Random_Pick(first, first + tiberium->Variety - 1);
 			}
@@ -3472,7 +3481,8 @@ int CellClass::Tiberium_Adjust(bool pregame)
 				}
 			}
 
-			OverlayData = _adj[count % Tiberiums[tibtype]->FrameCount];
+			int frame_count = Tiberiums[tibtype]->FrameCount > 0 ? Tiberiums[tibtype]->FrameCount : OVERLAYDATA_TIBERIUM_MAX + 1;
+			OverlayData = _adj[count % frame_count];
 			return((OverlayData+1) * value);
 		}
 	}
@@ -6271,6 +6281,9 @@ bool CellClass::Remove_Sensor(HouseClass const * house)
 bool CellClass::Place_Tiberium(TiberiumType tib, int data)
 {
 	TiberiumClass * tiberium = Tiberiums[tib];
+	if (tiberium->Overlay == NULL || tiberium->Variety < 1) {
+		return(false);
+	}
 	if (data < tiberium->FrameCount) {
 		if (Can_Tiberium_Germinate(tiberium)) {
 			if (Ramp != RAMP_NONE) {

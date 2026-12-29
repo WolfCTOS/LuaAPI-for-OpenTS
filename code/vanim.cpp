@@ -28,6 +28,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "ramp.hh"
 #include "rect.h"
 #include "rules.h"
 #include "savestream.h"
@@ -271,6 +272,35 @@ void VoxelAnimClass::Init_Clear(void)
 }
 
 
+/*
+ * Picks the overlay a newly seeded Tiberium cell shows, or OVERLAY_NONE when the type has
+ * no art for the cell's slope or its overlay range falls outside the overlay list.
+ */
+static OverlayType Pick_Tiberium_Seed_Overlay(CellClass const & cell, TiberiumClass const & tiberium)
+{
+	if (tiberium.Overlay == NULL || tiberium.Variety < 1) {
+		return(OVERLAY_NONE);
+	}
+
+	int overlay = tiberium.Overlay->HeapID;
+	if (cell.Ramp != RAMP_NONE) {
+		if (cell.Ramp > RAMP_SOUTH || tiberium.RampVariety < 4) {
+			return(OVERLAY_NONE);
+		}
+
+		overlay += tiberium.Variety
+			+ tiberium.RampVariety / 4 * (cell.Ramp - 1)
+			+ Scen->RandomNumber(0, tiberium.RampVariety / 4 - 1);
+	} else {
+		overlay += Scen->RandomNumber(0, tiberium.Variety - 1);
+	}
+	if (overlay < 0 || overlay >= OverlayTypes.Count()) {
+		return(OVERLAY_NONE);
+	}
+	return(OverlayType(overlay));
+}
+
+
 /// <summary>
 /// Handles the per frame logic for this voxel animation.
 /// This routine ages the animation, emits its trailer effect, and hands the object over
@@ -385,23 +415,20 @@ void VoxelAnimClass::AI(void)
 						CellClass * cellptr = &Map[cell];
 						if (cellptr->Can_Tiberium_Germinate(NULL)) {
 							TiberiumClass * tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
-							int overlay = tiberium->Overlay->HeapID;
-							if (cellptr->Ramp) {
-								overlay += tiberium->Variety + 2 * cellptr->Ramp - 2 + Scen->RandomNumber(0, 1);
-							} else {
-								overlay += Scen->RandomNumber(0, 11);
-							}
-							new OverlayClass(OverlayTypes[overlay], cellptr->CellID, HOUSE_NONE);
-							tiberium->Queue_Growth(cellptr->CellID);
-							cellptr->OverlayData = 0;
+							OverlayType overlay = Pick_Tiberium_Seed_Overlay(*cellptr, *tiberium);
+							if (overlay != OVERLAY_NONE) {
+								new OverlayClass(OverlayTypes[overlay], cellptr->CellID, HOUSE_NONE);
+								tiberium->Queue_Growth(cellptr->CellID);
+								cellptr->OverlayData = 0;
 
-							/*
-							 * Grow the running dirty rectangle to enclose this cell.
-							 */
-							Rect render = cellptr->Overlay_Render_Rect();
-							render.Y -= TacticalRect.Y;
-							dirty = Union(dirty, render);
-							Map.Radar_Background(cellptr->CellID);
+								/*
+								 * Grow the running dirty rectangle to enclose this cell.
+								 */
+								Rect render = cellptr->Overlay_Render_Rect();
+								render.Y -= TacticalRect.Y;
+								dirty = Union(dirty, render);
+								Map.Radar_Background(cellptr->CellID);
+							}
 						}
 						i++;
 					} while (i < FACING_COUNT);
@@ -418,17 +445,14 @@ void VoxelAnimClass::AI(void)
 				CellClass * cellptr = &Map[Get_Bounce_Coord()];
 				if (cellptr->Can_Tiberium_Germinate(NULL)) {
 					TiberiumClass * tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
-					int overlay = tiberium->Overlay->HeapID;
-					if (cellptr->Ramp) {
-						overlay += tiberium->Variety + 2 * cellptr->Ramp - 2 + Scen->RandomNumber(0, 1);
-					} else {
-						overlay += Scen->RandomNumber(0, 11);
+					OverlayType overlay = Pick_Tiberium_Seed_Overlay(*cellptr, *tiberium);
+					if (overlay != OVERLAY_NONE) {
+						new OverlayClass(OverlayTypes[overlay], cellptr->CellID, HOUSE_NONE);
+						tiberium->Queue_Growth(cellptr->CellID);
+						cellptr->OverlayData = 0;
+						cellptr->Overlay_Render_Rect();
+						Map.Radar_Background(cellptr->CellID);
 					}
-					new OverlayClass(OverlayTypes[overlay], cellptr->CellID, HOUSE_NONE);
-					tiberium->Queue_Growth(cellptr->CellID);
-					cellptr->OverlayData = 0;
-					cellptr->Overlay_Render_Rect();
-					Map.Radar_Background(cellptr->CellID);
 				}
 			}
 		}

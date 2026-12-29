@@ -18,6 +18,7 @@ keys:
   - HarvesterLoadRate
   - HarvesterUnit
   - Image
+  - Overlay
   - Power
   - Refinery
   - SiloDamage
@@ -35,7 +36,9 @@ keys:
   - TiberiumProof
   - TiberiumSpreads
   - TiberiumToSpawn
+  - UseSlopes
   - Value
+  - Variety
 related:
   - type: system
     id: produce-cash
@@ -74,14 +77,16 @@ A type's slot decides which storage compartment its harvested Tiberium goes into
 Harvesters, storage buildings and houses each hold four Tiberium compartments, one for each slot from 0 to 3. Once four types are registered, an entry naming a new type is skipped, and the debug log names it.
 :::
 
-[`Image`](/keys/image/#scope-tiberium) selects the type's overlay set. Every set has twelve growth stages, and the set decides whether the type can grow on sloped ground.
+[`Image`](/keys/image/#scope-tiberium) selects a preset overlay set: its first overlay, its flat overlays and its slope overlays. [`Overlay`](/keys/overlay/#scope-tiberium), [`Variety`](/keys/variety/#scope-tiberium) and [`UseSlopes`](/keys/useslopes/#scope-tiberium) override those values, and a type can use them with no `Image`. Every Tiberium type has twelve growth stages and its own [`Value`](/keys/value/#scope-tiberium); the artwork keys change neither.
+
+The engine checks an explicit overlay run before using it. The run must stay inside `[OverlayTypes]`, every overlay in it must have [`Tiberium=yes`](/keys/tiberium/#scope-overlaytype), `Variety` must be at least 1, and `UseSlopes=yes` needs eight slope overlays after the flat ones. A section whose run is invalid keeps the artwork the type already had; [Overlay](/keys/overlay/#scope-tiberium) states the result.
 
 :::note[The large-Tiberium set]
 In the shipped rules, the twelve overlays of the [`Image=2`](/keys/image/#scope-tiberium) set have no shape of their own and show their [`CellAnim`](/keys/cellanim/) instead, so a cell looks the same at every stage. They also set `Land=Rock`, so harvesters cannot collect them. The set has no slope overlays, so a type using it never spreads onto a slope.
 :::
 
 :::danger[Give every registered type an overlay set]
-Set [`Image`](/keys/image/#scope-tiberium) on every type, and give every entry in `[Tiberiums]` an existing section. If a type has no overlay set, the game crashes whenever it identifies a Tiberium overlay of a later slot, or one that belongs to no type. Loading a map that contains such an overlay is enough.
+Set `Image`, or set `Overlay` with enough consecutive overlays marked `Tiberium=yes`, on every type, and give every entry in `[Tiberiums]` an existing section. A type with no overlay set cannot place or draw Tiberium, and no overlay counts as belonging to it.
 :::
 
 ## Cell state
@@ -98,9 +103,9 @@ When a scenario loads, the engine replaces the stage of every Tiberium cell. The
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stage | 0 | 1 | 3 | 4 | 6 | 7 | 8 | 10 | 11 |
 
-A cell shows the frame for its stage from one of its type's overlays. The cell's map position picks that overlay, not the overlay the cell actually holds. Flat cells use the set's flat overlays and sloped cells use its slope overlays. The type's [`Color`](/keys/color/#scope-tiberium) recolors the result.
+A cell shows the frame for its stage from one of its type's overlays. The cell's map position picks that overlay, not the overlay the cell actually holds. Flat cells pick from the type's [`Variety`](/keys/variety/#scope-tiberium) flat overlays and sloped cells from its [`UseSlopes`](/keys/useslopes/#scope-tiberium) slope overlays, when it has them. The type's [`Color`](/keys/color/#scope-tiberium) recolors the result.
 
-Slope overlays exist only for the four simple slopes, and the large-Tiberium set has none. A type on that set never spreads onto a slope, and shows nothing on one where a map or an animation's [`TiberiumSpawnType`](/keys/tiberiumspawntype/) places it. A cell is also not drawn when the chosen overlay has no frame for its stage.
+Slope overlays exist only for the four simple slopes, and a type with `UseSlopes=no` has none. A type with no slope overlays never spreads onto a slope, and shows nothing on one where a map or an animation's [`TiberiumSpawnType`](/keys/tiberiumspawntype/) places it. A cell is also not drawn when the chosen overlay has no frame for its stage.
 
 ## Growth
 

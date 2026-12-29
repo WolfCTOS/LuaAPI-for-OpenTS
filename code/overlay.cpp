@@ -619,6 +619,10 @@ TiberiumType Which_Tiberium_Type(OverlayType overlay)
 			for (int index = 0; index < Tiberiums.Count(); index++) {
 				TiberiumClass const * tiberium = Tiberiums[index];
 
+				if (tiberium->Overlay == NULL || tiberium->Variety < 1) {
+					continue;
+				}
+
 				if (overlay >= tiberium->Overlay->HeapID && overlay < tiberium->Overlay->HeapID + tiberium->Variety) {
 					return(TiberiumType(tiberium->HeapID));
 				}

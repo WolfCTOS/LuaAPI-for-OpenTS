@@ -1,14 +1,14 @@
 ---
 key: Image
 scope: tiberium
-label: Tiberium overlay variant
+label: Tiberium overlay preset
+see_also: ["system:tiberium", "Overlay", "Variety", "UseSlopes"]
 when_omitted:
-  kind: value
-  value: "none"
-  note: The type has no overlay set, which can crash the game.
+  kind: inherited
+  note: The type's existing set from an earlier rules file, or none unless `Overlay` defines a set.
 ---
 
-`Image` selects the overlay set that draws this Tiberium type:
+`Image` selects a preset overlay set that draws this Tiberium type:
 
 | Value | Overlay set |
 | --- | --- |
@@ -18,8 +18,10 @@ when_omitted:
 | `4` | The third Tiberium set |
 | `-1` | None, the same as leaving the key out |
 
-Every set has twelve growth stages. Only the large-Tiberium set has no slope overlays, so a type that uses it never spreads onto a slope and is not drawn on one.
+[`Overlay`](/keys/overlay/#scope-tiberium), [`Variety`](/keys/variety/#scope-tiberium) and [`UseSlopes`](/keys/useslopes/#scope-tiberium) override the first overlay, the number of flat overlays and the slope overlays that `Image` sets. A type can use those keys with no `Image` at all. Every preset has twelve growth stages, and the artwork keys do not change that count or the type's [`Value`](/keys/value/#scope-tiberium).
 
-:::caution[Give every Tiberium type an Image from 1 to 4]
-A Tiberium type with `Image=-1`, or with no `Image`, has no overlay set. The game can crash as soon as any Tiberium is on the map.
+Only the large-Tiberium set has no slope overlays, so a type that uses it never spreads onto a slope and is not drawn on one. [`UseSlopes=yes`](/keys/useslopes/#scope-tiberium) can change that when enough consecutive overlays follow the flat ones.
+
+:::caution[Give every Tiberium type an overlay set]
+Set `Image`, or set `Overlay` with enough consecutive overlays marked `Tiberium=yes`. A type with neither has no overlay set: no overlay belongs to it, and it cannot place or draw Tiberium.
 :::

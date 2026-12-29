@@ -16632,6 +16632,23 @@ Organic:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Overlay:
+  key: Overlay
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TiberiumClass
+      member: buffer
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 Overrides:
   key: Overrides
   scopes:
@@ -26144,6 +26161,23 @@ UseNormalLight:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+UseSlopes:
+  key: UseSlopes
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TiberiumClass
+      member: use_slopes
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 UseSparkParticles:
   key: UseSparkParticles
   scopes:
@@ -26246,6 +26280,23 @@ Value:
       default_candidate: '0'
       declared_in: TiberiumClass
       member: CreditValue
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
+Variety:
+  key: Variety
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TiberiumClass
+      member: new_variety
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
