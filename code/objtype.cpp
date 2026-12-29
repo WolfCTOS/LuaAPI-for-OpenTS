@@ -73,6 +73,7 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	BASECLASS(ininame),
 	MaxSize(0),
 	CrushSound(VOC_NONE),
+	AmbientSound(VOC_NONE),
 	GraphicName(),
 	AlphaGraphicName(),
 	IsTheater(false),
@@ -638,6 +639,7 @@ bool ObjectTypeClass::Read_INI(CCINIClass const & ini)
 		ini.Get_String(IniName, "AlphaImage", AlphaGraphicName);
 
 		CrushSound = ini.Get_VocType(IniName, "CrushSound", CrushSound);
+		AmbientSound = ini.Get_VocType(IniName, "AmbientSound", AmbientSound);
 
 		IsCrushable = ini.Get_Bool(IniName, "Crushable", IsCrushable);
 		IsStealthy = ini.Get_Bool(IniName, "RadarInvisible", IsStealthy);
@@ -712,6 +714,7 @@ void ObjectTypeClass::Serialize(SaveStreamClass & stream)
 	// AuxVoxel2
 	stream.Serialize(MaxSize);
 	stream.Serialize(CrushSound);
+	stream.Serialize(AmbientSound);
 	stream.Serialize(GraphicName);
 	stream.Serialize(AlphaGraphicName);
 	stream.Serialize(IsTheater);

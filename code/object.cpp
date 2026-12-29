@@ -325,6 +325,25 @@ void ObjectClass::AI(void)
 
 
 /// <summary>
+/// Attaches this object's type ambient sound when the object is active in the world and
+/// has no ambient sound attached, so a restored or trigger-attached sound is kept.
+/// </summary>
+void ObjectClass::Attach_Type_Ambient_Sound(void)
+{
+	if (!IsActive || IsInLimbo) {
+		return;
+	}
+	ObjectTypeClass const * objclass = Class_Of();
+	if (objclass == nullptr || objclass->AmbientSound == VOC_NONE) {
+		return;
+	}
+	if (AmbientSounds.Attached(this) == VOC_NONE) {
+		AmbientSounds.Attach(this, objclass->AmbientSound);
+	}
+}
+
+
+/// <summary>
 /// Starts this object falling out of the sky.
 /// This routine is used when an object loses whatever was holding it up. The object is
 /// resubmitted to the map as an airborne one, releasing the cells it was standing on, and is
@@ -1377,6 +1396,7 @@ bool ObjectClass::Unlimbo(Coord const & coord, Dir256 )
 
 			if (Mark(MARK_DOWN)) {
 				if (IsActive) {
+					Attach_Type_Ambient_Sound();
 
 					/*
 					**	Add the object to the appropriate map layer. This layer is used

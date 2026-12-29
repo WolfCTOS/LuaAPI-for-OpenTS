@@ -13,6 +13,7 @@
 
 #include "object.h"
 #include "savestream.h"
+#include "vector.h"
 #include "voc.h"
 
 
@@ -93,6 +94,15 @@ VocType AmbientSoundTable::Attached(ObjectClass const * object) const
 
 void AmbientSoundTable::AI(void)
 {
+	if (Count() < MAX_ENTRIES) {
+		for (int i = 0; i < Objects.Count(); i++) {
+			ObjectClass * object = Objects[i];
+			if (object != nullptr && object->IsActive && !object->IsInLimbo) {
+				object->Attach_Type_Ambient_Sound();
+			}
+		}
+	}
+
 	for (int i = 0; i < MAX_ENTRIES; i++) {
 		EntryClass & entry = Entries[i];
 		if (entry.Object == nullptr) {

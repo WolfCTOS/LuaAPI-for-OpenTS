@@ -266,6 +266,8 @@ class ObjectClass : public AbstractClass
 		*/
 		virtual bool Limbo(void);
 		virtual bool Unlimbo(Coord const & , Dir256 facing = DIR_N);
+		// Attaches the type's ambient sound when no sound is attached to the object.
+		void Attach_Type_Ambient_Sound(void);
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 		virtual void Detach_All(bool all=true);
 		virtual void Record_The_Kill(TechnoClass * );

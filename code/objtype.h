@@ -82,6 +82,12 @@ class ObjectTypeClass : public AbstractTypeClass
 		VocType CrushSound;
 
 		/*
+		 * This is the sound that follows each object of this type while it is active
+		 * in the world. If VOC_NONE, then the object has no ambient sound.
+		 */
+		VocType AmbientSound;
+
+		/*
 		**	This is the base name of the graphic data associated with this object
 		**	type. If the graphic name is a null string, then there is no graphic
 		**	associated with this object type.
