@@ -1,11 +1,12 @@
 ---
 format_id: ui-ini
 title: UI.INI
-summary: Sets how a selected object's order lines, a firing vehicle's sighting laser, control group numbers and health bars are drawn.
+summary: Sets how a selected object's order lines, a firing vehicle's sighting laser, control group numbers and health bars are drawn, and which loading picture each house shows.
 kind: file
 source_files:
   - code/uicontrol.cpp
   - code/init.cpp
+  - code/scenario.cpp
 filenames:
   - UI.INI
 key_scopes:
@@ -26,7 +27,7 @@ related:
     id: configuration-files
 ---
 
-The file is optional and every key has a default, so a file names only what it changes. The order-line, sighting-laser and health-bar keys go in `[Ingame]`, and the control group number keys go in `[Pips]`. The values below are examples.
+The file is optional and every key has a default, so a file names only what it changes. The order-line, sighting-laser and health-bar keys go in `[Ingame]`, the control group number keys go in `[Pips]`, and the loading-screen layouts go in `[LoadingScreens]`. The values below are examples.
 
 ```ini title="UI.INI"
 [Ingame]
@@ -41,6 +42,50 @@ UnitWithPipGroupNumberOffset=-4,-15
 ```
 
 Write a color as three numbers from 0 to 255 for red, green and blue, separated by commas. A color value that does not start with three comma-separated numbers keeps the default. Anything after the third number is ignored. [Action lines](/systems/action-lines/) explains what each line is and when it is drawn.
+
+## Loading screens
+
+`[LoadingScreens]` chooses the picture and progress-text position while a scenario loads. Each entry has this form:
+
+```text
+<house index>,<picture name>,<layout width>,<layout height>[,<singleplayer x>,<singleplayer y>,<multiplayer x>,<multiplayer y>]
+```
+
+| Field | Meaning |
+| --- | --- |
+| House index | The house's position in the `[Houses]` list, counted from `0`: `0` is the first house (GDI in the standard rules), `1` the second (Nod), and so on for every house the rules declare, including mod houses. |
+| Picture name | The PCX file name without `.PCX`, which the game appends. Use a unique key to the left of `=` for each entry; the keys themselves are only names, and entries are read in file order. |
+| Layout width, height | Positive whole numbers. Both must be no greater than the screen's width and height for the entry to qualify. |
+| Singleplayer x, y | Optional position of the progress bars and text in a campaign or skirmish game. Both numbers must be above `0`. |
+| Multiplayer x, y | Optional position in a network game. Both numbers must be above `0`. |
+
+The game considers only entries for the house being played whose layout fits the screen. It uses the entry with the largest layout area; when several entries have that area, it picks one at random with the game's local, non-synchronized random generator. The picture is centered on the screen, and the position is measured from the top-left corner of the layout, so the same entry works at resolutions larger than its layout.
+
+When a position pair is omitted, not whole numbers, or has either number at or below `0`, that mode uses the built-in position for the layout:
+
+| Layout size | Singleplayer | Multiplayer |
+| --- | --- | --- |
+| `640x400` | `436,161` | `566,158` |
+| `640x480` | `436,192` | `566,183` |
+| `800x600` | `546,239` | `711,233` |
+
+Any other layout size uses the `640x400` positions. Write all four position numbers for a non-standard layout.
+
+An entry with fewer than four fields, a house index below `0`, an empty picture name, or a layout width or height that is not a positive whole number is ignored, and the debug log records it. Fields after the eighth are ignored. A configured entry whose PCX file cannot be found is also skipped.
+
+In a campaign game, the scenario file can have its own `[LoadingScreens]` section in the same form. A map entry that matches the house and fits the screen replaces the `UI.INI` choice; when several match, the same largest-area and random tie-break rules apply. Non-campaign games ignore the map's `[LoadingScreens]` section. A launch file's [`CustomLoadScreen`](/formats/spawn-ini/#what-a-player-is-shown) still wins when its file is found.
+
+If no entry for the house qualifies, or none of the qualifying pictures is found, the game uses its built-in loading artwork for the player's side and screen size. The first two sides have their own artwork; other houses use the first side's. The loading-screen choice is presentation only and is not stored in saves or synchronized state.
+
+```ini title="UI.INI"
+[LoadingScreens]
+0=0,LOAD400C,640,400
+1=0,LOAD400D,640,400
+2=0,LOAD600C,800,600,546,239,711,233
+3=1,LOAD400A,640,400
+4=1,LOAD400B,640,400
+5=2,MYHOUSE600,800,600,546,239,711,233
+```
 
 ## Control group numbers
 

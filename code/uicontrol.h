@@ -10,10 +10,14 @@
 
 #pragma once
 
+#include "house.hh"
 #include "point.h"
 #include "rgb.h"
 #include "rtti.hh"
 #include "stimer.h"
+
+#include <string>
+#include <vector>
 
 class CCINIClass;
 
@@ -39,8 +43,29 @@ struct UILineStyleType
 class UIControlsClass
 {
 	public:
+		/*
+		 * One entry of a [LoadingScreens] section: the house it belongs to, the picture name
+		 * without its extension, the reference layout size, and the progress-text positions
+		 * for single-player and multiplayer games.
+		 */
+		struct LoadingScreenType
+		{
+			HousesType House = HOUSE_NONE;
+			std::string Filename;
+			Point2D Size = Point2D(0, 0);
+			Point2D SingleplayerPos = Point2D(0, 0);
+			Point2D MultiplayerPos = Point2D(0, 0);
+		};
+
+		using LoadingScreenList = std::vector<LoadingScreenType>;
+
 		bool Read_INI(CCINIClass const & ini);
 		bool Read_INI_File(char const * filename, bool reset);
+
+		static void Read_Loading_Screens(CCINIClass const & ini, LoadingScreenList & entries);
+		static std::vector<LoadingScreenType const *> Find_Loading_Screens(LoadingScreenList const & entries, HousesType house, Point2D const & screen_size);
+		static void Default_Loading_Screen_Positions(Point2D const & layout_size, Point2D & singleplayer, Point2D & multiplayer);
+		static std::string Loading_Screen_Filename(std::string const & name);
 
 		UILineStyleType Movement_Line_Style(void) const;
 		UILineStyleType Target_Line_Style(void) const;
@@ -87,4 +112,6 @@ class UIControlsClass
 
 		Point2D InfantryHealthBarPos = Point2D(-5, -24);
 		Point2D UnitHealthBarPos = Point2D(-15, -25);
+
+		LoadingScreenList LoadingScreens;
 };

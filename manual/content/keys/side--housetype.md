@@ -26,7 +26,7 @@ The side of the country the local player plays decides:
 - which side archives the game mounts, as [Theater, side and speech archives](/formats/mix/#theater-side-and-speech-archives) lists; a side without its own archives uses the first side's;
 - which side's voices play, unless a mission sets [`SpeechSide=`](/keys/speechside/);
 - which music tracks are offered, when a track is restricted with its own [`Side=`](/keys/side/#scope-themes);
-- in skirmish and multiplayer games, which pair of loading pictures appears: the second side's for a country on the second side, the first side's otherwise;
+- in skirmish and multiplayer games, which pair of built-in loading pictures appears when no [`[LoadingScreens]`](/formats/ui-ini/#loading-screens) entry in `UI.INI` matches the player's house: the second side's pictures for a country on the second side, the first side's otherwise;
 - on the campaign score screen, which side's casualty bars show the player's losses: the first side's bars when the player's country is on the first side, the second side's bars otherwise.
 
 For the archives and voices, a player's country with no side counts as the first side. Such a player is offered no side-restricted track and sees the second side's casualty bars.

@@ -169,6 +169,8 @@
 #include "tutorial.h"
 #include "ui/screens/diplomacy/uidiplomacy.h"
 #include "ui/uishell.h"
+#include "_uicontrol.h"
+#include "uicontrol.h"
 #include "uitooltip.h"
 #include "unit.h"
 #include "unittype.h"
@@ -196,7 +198,7 @@ static void Create_Units(bool official);
 static Cell const Clip_Scatter(Cell const & cell, int maxdist);
 static Cell const Clip_Move(Cell const & cell, FacingType facing, int dist);
 static void Multiplayer_Last_Minute_Fixups(bool official = true);
-static char const * Pick_Load_Background_Name(Point2D & text_pos);
+static char const * Pick_Load_Background_Name(CCINIClass const * scenario_ini, Point2D & text_pos);
 static int Load_Scenario_File(CCINIClass & ini, char const * name, bool withdigest);
 
 
@@ -733,7 +735,7 @@ bool Read_Scenario(char const * fname)
 		}
 
 		Point2D prog_bar_pos;
-		char const * background = Pick_Load_Background_Name(prog_bar_pos);
+		char const * background = Pick_Load_Background_Name(file_read ? &requested : NULL, prog_bar_pos);
 		char const * source = Apply_Custom_Load_Screen(background, prog_bar_pos);
 		DebugString("Loading screen %s%s%s%s\n", background, source != NULL ? " (" : "", source != NULL ? source : "", source != NULL ? ")" : "");
 		Progress.Initialize(100, players);
@@ -1607,15 +1609,104 @@ SideType Side_For_Player(void)
 }
 
 
+static int Campaign_Load_Screen_Side(CampaignClass const * campaign)
+{
+	int side = campaign->CDNumber;
+
+	if (side > 1) {
+		side = (strstr(campaign->ScenarioName, "GDI") != 0) ? 0 : 1;
+	}
+
+	if (side < 0 || side > 1) {
+		side = 0;
+	}
+
+	return(side);
+}
+
+
+static HousesType Load_Screen_House(void)
+{
+	if (Session.Type == GAME_NORMAL) {
+		if (Scen->Campaign != CAMPAIGN_NONE && Campaigns[Scen->Campaign] != NULL) {
+			return(Campaign_Load_Screen_Side(Campaigns[Scen->Campaign]) == 1 ? HOUSE_BAD : HOUSE_GOOD);
+		}
+
+		if (Session.PlayerHouse >= HOUSE_FIRST && Session.PlayerHouse < HouseTypes.Count()) {
+			return(Session.PlayerHouse);
+		}
+		return(HOUSE_GOOD);
+	}
+
+	if (Session.PlayerHouse >= HOUSE_FIRST && Session.PlayerHouse < HouseTypes.Count()) {
+		return(Session.PlayerHouse);
+	}
+	return(HOUSE_GOOD);
+}
+
+
+static int Fallback_Load_Screen_Side(void)
+{
+	int player = 0;
+
+	if (Session.Type == GAME_NORMAL) {
+		if (Scen->Campaign != CAMPAIGN_NONE && Campaigns[Scen->Campaign] != NULL) {
+			player = Campaign_Load_Screen_Side(Campaigns[Scen->Campaign]);
+		}
+	} else if (Session.PlayerHouse >= HOUSE_FIRST && Session.PlayerHouse < HouseTypes.Count()) {
+		player = HouseTypes[Session.PlayerHouse]->Side;
+	}
+
+	// Only two sides have built-in loading art, so any other side is shown the first side's.
+	if (player < 0 || player > 1) {
+		player = 0;
+	}
+
+	return(player);
+}
+
+
+static UIControlsClass::LoadingScreenType const * Pick_Loading_Screen_Entry(
+	UIControlsClass::LoadingScreenList const & entries,
+	HousesType house,
+	Point2D const & screen_size)
+{
+	std::vector<UIControlsClass::LoadingScreenType const *> matches =
+		UIControlsClass::Find_Loading_Screens(entries, house, screen_size);
+	if (matches.empty()) {
+		return(NULL);
+	}
+
+	std::vector<UIControlsClass::LoadingScreenType const *> available;
+	for (UIControlsClass::LoadingScreenType const * entry : matches) {
+		std::string filename = UIControlsClass::Loading_Screen_Filename(entry->Filename);
+		if (CCFileClass(filename.c_str()).Is_Available()) {
+			available.push_back(entry);
+		} else {
+			DebugString("The load screen %s is missing.\n", filename.c_str());
+		}
+	}
+
+	if (available.empty()) {
+		return(NULL);
+	}
+
+	// Loading is presentation only, so tie-breaking must not draw from the synchronized random.
+	return(available[Sim_Random_Pick(0, static_cast<int>(available.size()) - 1)]);
+}
+
+
 /// <summary>
 /// Fetches the artwork to display while a scenario loads.
-/// The picture is chosen to suit the player's side and the current screen resolution, and
-/// one of the pair available is taken at random so that the loading screen is not always
-/// the same one.
+/// A campaign map's [LoadingScreens] section wins over the [LoadingScreens] entries from
+/// UI.INI, which win over the built-in artwork. Configured entries use the largest layout that
+/// fits the screen, with ties broken by local randomness. Without an entry the player's side
+/// and screen resolution pick the built-in artwork and one of its pair is taken at random.
 /// </summary>
+/// <param name="scenario_ini">The scenario file, if it was read.</param>
 /// <param name="pos">Filled in with the position the loading text belongs at.</param>
 /// <returns>Returns with the filename of the backdrop picture to display.</returns>
-char const * Pick_Load_Background_Name(Point2D & pos)
+char const * Pick_Load_Background_Name(CCINIClass const * scenario_ini, Point2D & pos)
 {
 	static char _backgrounds[12][13] = {
 		"LOAD400C.PCX",
@@ -1631,30 +1722,34 @@ char const * Pick_Load_Background_Name(Point2D & pos)
 		"LOAD600A.PCX",
 		"LOAD600B.PCX"
 	};
+	static char _configured[_MAX_PATH];
 
-	int player = 0;
+	Point2D const screen_size(VisibleRect.Width, VisibleRect.Height);
+	bool const is_singleplayer = (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH);
+	HousesType const house = Load_Screen_House();
 
-	if (Session.Type == GAME_NORMAL) {
-		if (Scen->Campaign != CAMPAIGN_NONE) {
-			CampaignClass * campaign = Campaigns[Scen->Campaign];
-			player = campaign->CDNumber;
+	UIControlsClass::LoadingScreenType const * entry = NULL;
 
-			if (player > 1) {
-				player = 0;
-				if (strstr(campaign->ScenarioName, "GDI") == 0) {
-					player = 1;
-				}
-			}
-		}
-	} else if (Session.PlayerHouse >= HOUSE_FIRST && Session.PlayerHouse < HouseTypes.Count()) {
-		player = HouseTypes[Session.PlayerHouse]->Side;
+	// Only a campaign map can override the house entries from UI.INI.
+	if (Session.Type == GAME_NORMAL && Scen->Campaign != CAMPAIGN_NONE && scenario_ini != NULL) {
+		UIControlsClass::LoadingScreenList map_screens;
+		UIControlsClass::Read_Loading_Screens(*scenario_ini, map_screens);
+		entry = Pick_Loading_Screen_Entry(map_screens, house, screen_size);
 	}
 
-	// Only two sides have loading art, so any other side is shown the first side's.
-	if (player < 0 || player > 1) {
-		player = 0;
+	if (entry == NULL) {
+		entry = Pick_Loading_Screen_Entry(UIControls.LoadingScreens, house, screen_size);
 	}
 
+	if (entry != NULL) {
+		std::string filename = UIControlsClass::Loading_Screen_Filename(entry->Filename);
+		std::snprintf(_configured, sizeof(_configured), "%s", filename.c_str());
+		pos = is_singleplayer ? entry->SingleplayerPos : entry->MultiplayerPos;
+		pos += Point2D((screen_size.X - entry->Size.X) / 2, (screen_size.Y - entry->Size.Y) / 2);
+		return(_configured);
+	}
+
+	int player = Fallback_Load_Screen_Side();
 	int choice = (player << 1) + Sim_Random_Pick(0, 1);
 
 	if (VisibleRect.Width == 640) {

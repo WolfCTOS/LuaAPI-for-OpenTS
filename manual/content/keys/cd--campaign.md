@@ -12,8 +12,8 @@ when_omitted:
 
 Only a campaign whose value is below `2`, `-1` included, can open with an introduction movie before its first mission's briefing, and the value picks which movie. [Campaign progression](/systems/campaign-progression/#the-campaign-level-number) gives the movie file names, the fallback when a file is missing, and the other conditions the movie waits for.
 
-A campaign mission's loading screen shows GDI artwork for `0` and Nod artwork for `1`. Each side has two pictures for each screen size, and one of the two is picked at random on every load. A negative value, `-1` included, gets the GDI artwork.
+A campaign mission's built-in loading screen shows GDI artwork for `0` and Nod artwork for `1`. Each side has two pictures for each screen size, and one of the two is picked at random on every load. A negative value, `-1` included, gets the GDI artwork.
 
 For a value above `1`, the campaign's [`Scenario`](/keys/scenario/#scope-campaign) value decides instead. If it contains `GDI` anywhere, folder names included and in any letter case, the loading screen shows GDI artwork for every mission of the campaign; otherwise it shows Nod artwork.
 
-A launch file's [`CustomLoadScreen`](/formats/spawn-ini/#what-a-player-is-shown) replaces this artwork whatever this value is, as long as the named picture is found.
+These values also select the house whose [`[LoadingScreens]`](/formats/ui-ini/#loading-screens) entries in `UI.INI` apply, and a campaign map's own `[LoadingScreens]` section can replace that choice. A launch file's [`CustomLoadScreen`](/formats/spawn-ini/#what-a-player-is-shown) replaces the chosen picture whatever this value is, as long as the named picture is found.

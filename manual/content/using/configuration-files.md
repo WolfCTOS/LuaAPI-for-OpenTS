@@ -25,7 +25,7 @@ The game reads its configuration from these files:
 
 - `SUN.INI` stores the player's options.
 - [`KEYBOARD.INI`](/formats/keyboard-ini/) assigns keys to command names.
-- [`UI.INI`](/formats/ui-ini/), which a mod or deployment may ship, sets how order lines, the sighting laser, control group numbers and health bars are drawn.
+- [`UI.INI`](/formats/ui-ini/), which a mod or deployment may ship, sets how order lines, the sighting laser, control group numbers and health bars are drawn, and which loading screens each house shows.
 - Rules, art, sound, theme, and scenario files supply game and mod data.
 
 A mod written for Vinifera needs a few edits to these files; [Porting a Vinifera mod](/using/porting-vinifera-mods/) lists them. [Porting Red Alert 2 settings](/using/porting-red-alert-2-settings/) lists the edits for settings copied from Red Alert 2 or Yuri's Revenge.

@@ -42,6 +42,7 @@ The tables list features that OpenTS implements differently from Vinifera or wil
 | `UnitGroupNumberOffset` and the seven other control group number keys under `[Ingame]` | Move them to `[Pips]`. See [Control group numbers](/formats/ui-ini/#control-group-numbers). |
 | `InfantryHealthBarPos` and `UnitHealthBarPos` under `[Ingame]` | Swap the two numbers. Vinifera reads the vertical offset first; see [Health bar positions](/formats/ui-ini/#health-bar-positions). If the file leaves out `UnitHealthBarPos`, set `UnitHealthBarPos=-16,-25` to match Vinifera's default. |
 | A `UIOVERRIDES.INI` file | OpenTS does not read it, and it reads only one copy of `UI.INI`. Put a complete `UI.INI`, with the override keys added, in the side's archive, and ship no loose `UI.INI`, which would be used instead. See [When the file is read](/formats/ui-ini/#when-the-file-is-read). |
+| A house beyond the first two that relies on Vinifera's generated loading-screen name | Add an explicit `[LoadingScreens]` entry for that house. Vinifera generates a letter-pair name for later houses; OpenTS uses its built-in GDI/Nod artwork when no entry matches. See [Loading screens](/formats/ui-ini/#loading-screens). |
 
 ## rules.ini
 
