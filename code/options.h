@@ -35,6 +35,7 @@
 #include "keyboard.h"
 
 #include "diff.hh"
+#include "sidebartabs.h"
 
 class OptionsClass {
 	public:
@@ -115,6 +116,12 @@ class OptionsClass {
 		 * undoing any already done.
 		 */
 		bool SidebarSorting;
+
+		/*
+		 * The player's local sidebar layout choice, overriding the rules' SidebarMode.
+		 * SIDEBAR_MODE_DEFAULT leaves the rules' choice in effect.
+		 */
+		SidebarModeType SidebarMode;
 
 		/*
 		 * If selected objects are to draw a line to their target, then this flag will be true.

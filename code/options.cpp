@@ -124,6 +124,7 @@ OptionsClass::OptionsClass(void) :
 	IsSidebarOnRight(true),
 	SidebarCameoText(true),
 	SidebarSorting(true),
+	SidebarMode(SIDEBAR_MODE_DEFAULT),
 	ActionLines(true),
 	ToolTips(true),
 	AltToRally(false),
@@ -402,6 +403,13 @@ void OptionsClass::Load_Settings(void)
 	SidebarSorting = ConfigINI.Get_Bool("Options", "SidebarSorting", SidebarSorting);
 	DebugString("Sidebar Sorting is %s\n", SidebarSorting == true ? "ON" : "OFF");
 
+	if (ConfigINI.Is_Present("Options", "SidebarMode")) {
+		SidebarMode = Sidebar_Mode_From_Name(ConfigINI.Get_String("Options", "SidebarMode"));
+	} else {
+		SidebarMode = SIDEBAR_MODE_DEFAULT;
+	}
+	DebugString("Sidebar Mode is %s\n", SidebarMode == SIDEBAR_MODE_DEFAULT ? "Default" : Sidebar_Mode_Name(SidebarMode));
+
 	ActionLines = ConfigINI.Get_Bool("Options", "UnitActionLines", ActionLines);
 	DebugString("ActionLines are %s\n", ActionLines == true ? "ON" : "OFF");
 
@@ -489,6 +497,9 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Int("Options", "DetailLevel", DetailLevel);
 	ConfigINI.Put_Bool("Options", "SidebarCameoText", SidebarCameoText);
 	ConfigINI.Put_Bool("Options", "SidebarSorting", SidebarSorting);
+	if (SidebarMode != SIDEBAR_MODE_DEFAULT) {
+		ConfigINI.Put_String("Options", "SidebarMode", Sidebar_Mode_Name(SidebarMode));
+	}
 	ConfigINI.Put_Bool("Options", "UnitActionLines", ActionLines);
 	ConfigINI.Put_Bool("Options", "ToolTips", ToolTips);
 	ConfigINI.Put_Bool("Options", "AltToRally", AltToRally);

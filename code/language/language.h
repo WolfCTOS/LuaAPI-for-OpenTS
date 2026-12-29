@@ -1172,6 +1172,10 @@
 #define TXT_INCREASE_GAME_SPEED_DESC    1724
 #define TXT_DECREASE_GAME_SPEED			1725
 #define TXT_DECREASE_GAME_SPEED_DESC	1726
+#define TXT_SIDEBAR_TAB_STRUCTURE      1727
+#define TXT_SIDEBAR_TAB_INFANTRY       1728
+#define TXT_SIDEBAR_TAB_UNIT           1729
+#define TXT_SIDEBAR_TAB_SPECIAL        1730
 
 // Next default values for new objects
 //

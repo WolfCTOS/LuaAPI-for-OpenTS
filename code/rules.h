@@ -37,6 +37,7 @@
 #include "mission.h"
 #include "powerup.h"
 #include "prodqueue.h"
+#include "sidebartabs.h"
 
 #include "anim.hh"
 #include "crate.hh"
@@ -2156,6 +2157,12 @@ class RulesClass
 		 * per faction needs once an MCV comes out of a captured factory.
 		 */
 		bool IsMultiMCV;
+
+		/*
+		 * Which sidebar layout a new game uses: Classic or Tabbed. A player's local
+		 * SidebarMode setting in sun.ini overrides it.
+		 */
+		SidebarModeType SidebarMode;
 
 		/*
 		 * If true, the sidebar also rechecks prerequisites and tech level, cancelling production

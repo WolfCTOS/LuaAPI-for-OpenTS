@@ -1091,6 +1091,10 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_SIDEBAR_TAB_STRUCTURE "Structure"
+    TXT_SIDEBAR_TAB_INFANTRY "Infantry"
+    TXT_SIDEBAR_TAB_UNIT    "Unit"
+    TXT_SIDEBAR_TAB_SPECIAL "Special"
 END
 
 #endif    // English (U.S.) resources

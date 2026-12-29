@@ -241,6 +241,7 @@ RulesClass::RulesClass(void) :
 	IsComputerParanoid(true),
 	IsCurleyShuffle(false),
 	IsMultiMCV(false),
+	SidebarMode(SIDEBAR_MODE_CLASSIC),
 	IsRecheckPrerequisites(false),
 	IsBlendedFog(true),
 	IsCompEasyBonus(true),
@@ -1298,6 +1299,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		Crew = TGet_Class(ini, GENERAL, "Crew", Crew);
 		IsCurleyShuffle = ini.Get_Bool(GENERAL, "CurleyShuffle", IsCurleyShuffle);
 		IsMultiMCV = ini.Get_Bool(GENERAL, "MultiMCV", IsMultiMCV);
+		SidebarMode = Sidebar_Mode_From_Name(ini.Get_String(GENERAL, "SidebarMode"));
 		IsRecheckPrerequisites = ini.Get_Bool(GENERAL, "RecheckPrerequisites", IsRecheckPrerequisites);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
 		TeamDelays = ini.Get_IntList(GENERAL, "TeamDelays", TeamDelays);

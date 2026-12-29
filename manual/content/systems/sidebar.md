@@ -1,6 +1,6 @@
 ---
 title: Sidebar and build queue
-summary: "Lists what the player can build as two strips of cameos, shows each order's progress on its cameo, and turns clicks into production orders."
+summary: "Lists what the player can build as cameo strips or four category tabs, shows each order's progress on its cameo, and turns clicks into production orders."
 category: interface-controls
 keys:
   - Cameo
@@ -11,6 +11,7 @@ keys:
   - RecheckPrerequisites
   - ScoldSound
   - SidebarCameoText
+  - SidebarMode
   - SidebarSorting
   - SortCameoAsBaseDefense
 related:
@@ -26,7 +27,7 @@ related:
     id: diplomacy
 ---
 
-The sidebar is the fixed-width panel along the right edge of the screen. From the top down it holds the credit readout, the radar pane, four mode buttons, and two strips of cameos with the power bar running down their left side. The panel stays up for the whole match. An observer gets the panel with both strips empty.
+The sidebar is the fixed-width panel along the right edge of the screen. From the top down it holds the credit readout, the radar pane, four mode buttons, and either two strips of cameos or a tabbed cameo strip, with the power bar running down the left side. The panel stays up for the whole match. An observer gets the panel with its strips or tabs empty.
 
 ## What the strips list
 
@@ -34,7 +35,26 @@ A cameo appears on a strip when one of the player's structures offers its type. 
 
 Each such structure offers a whole category at once: every type in the list its [`Factory=`](/keys/factory/) names (`[BuildingTypes]`, `[VehicleTypes]`, `[InfantryTypes]` or `[AircraftTypes]`). A type reaches the strip only if [the house may build it](/systems/production/#what-a-house-may-build) and some structure the house owns could produce it. The build limit is the one exception: a type the house already owns as many of as a positive [`BuildLimit=`](/keys/buildlimit/) allows still reaches the strip, darkened. A type already on the strip is not added again.
 
-The left strip holds structures. The right strip holds everything else: vehicles, infantry, aircraft and [superweapon cameos](/systems/superweapons/#the-sidebar-cameo).
+In the Classic layout, the left strip holds structures. The right strip holds everything else: vehicles, infantry, aircraft and [superweapon cameos](/systems/superweapons/#the-sidebar-cameo). The Tabbed layout shows the same entries under four categories instead.
+
+## Tabbed layout
+
+The sidebar has two layouts. Classic, the default, is the two side-by-side strips described on this page. Tabbed puts four tabs above one strip. `SidebarMode=Tabbed` under `[General]` in `rules.ini` makes Tabbed the mod default, and `SidebarMode=Classic` or `SidebarMode=Tabbed` under `[Options]` in `sun.ini` overrides it for that player. A value other than `Classic` or `Tabbed`, in either file, selects Classic. Both names ignore case.
+
+Each tab holds one category:
+
+| Tab | Entries |
+| --- | --- |
+| Structure | Every structure, including base defenses, walls and gates |
+| Infantry | Every infantry type |
+| Unit | Every vehicle type |
+| Special | Every aircraft type and every superweapon cameo |
+
+Each category has its own scroll position. A position is kept within the tab's list, so removing cameos cannot leave a tab scrolled past its end. A tab with no entries is disabled and cannot be opened. When the active tab becomes empty, the first nonempty tab in the order Structure, Infantry, Unit, Special becomes active. When all four are empty, no tab is active.
+
+A tab is marked when a building or super weapon in it becomes ready, and the mark never changes which tab is open. The Structure tab is marked when a structure finishes construction, and the Special tab when a superweapon becomes usable. Opening the tab clears its mark. The same ready state does not raise a new mark; only the next change to ready marks the tab again. A tab that is already open is not marked while it is open.
+
+The Classic and Tabbed layouts use the same entries and run the same production. Clicking, cancelling, suspending, resuming, queueing and placing a cameo in either layout sends the same orders and gives the same refunds. After a saved game loads, the tabs, their scroll positions and their marks are rebuilt from the loaded strips, and the active tab is the first nonempty category. The saved sidebar and production fields are unchanged.
 
 ### The order of the strips
 
@@ -154,7 +174,7 @@ The cameo of the outstanding structure order still answers: a left click resumes
 
 The two arrows below each strip scroll that strip alone. A left click moves it one row and a right click moves it a screenful. Clicking an arrow that has nowhere left to go plays [`ScoldSound`](/keys/scoldsound/).
 
-Twelve commands do the same from the keyboard. Each motion has three commands: one moves both strips, and the other two move one strip each.
+Twelve commands do the same from the keyboard. Each motion has three commands: one moves both strips, and the other two move one strip each. In the Tabbed layout only the open tab is shown, so the arrows and all twelve commands move the open tab.
 
 | Motion | Both strips | Structures only | Everything else only |
 | --- | --- | --- | --- |
@@ -205,7 +225,7 @@ The four buttons above the strips toggle the same modes as [Repair Mode](/comman
 
 ## What is fixed in the engine
 
-No setting changes the panel's layout. Its width, the number of strips, their positions, the size of a cameo slot and the 225-entry capacity are fixed in the engine. So are the one-row scroll step, the timing of the power bar's blink, and the timing of the radar animation.
+The panel's width, the Classic strips' positions, the Tabbed tabs' positions, the size of a cameo slot and the 225-entry capacity are fixed in the engine. The only layout choice is [`SidebarMode`](/keys/sidebarmode/), which selects Classic or Tabbed. The one-row scroll step, the timing of the power bar's blink, and the timing of the radar animation are fixed too.
 
 The panel always sits on the right edge of the screen. Neither `sun.ini` nor the rules can move it.
 

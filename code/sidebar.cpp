@@ -311,6 +311,7 @@ SidebarClass::SBGadgetClass::SBGadgetClass(void) :
  *=============================================================================================*/
 SidebarClass::SidebarClass(void) :
 	BASECLASS(),
+	TabState(),
 	IsCameoText(false),
 	IsSidebarActive(false),
 	IsToRedrawCredits(false),
@@ -400,8 +401,15 @@ void SidebarClass::Init_Clear(void)
 	IsUpgradeActive = false;
 	IsDemolishActive = false;
 
+	TabState.Reset();
 	Column[0].Init_Clear();
 	Column[1].Init_Clear();
+	for (int column = 0; column < COLUMNS; column++) {
+		Column[column].FilterTab = SIDEBAR_TAB_NONE;
+		Column[column].IsShown = false;
+		Column[column].Set_Shown(true);
+	}
+	Set_Strip_Positions();
 
 	Activate(false);
 }
@@ -484,6 +492,8 @@ void SidebarClass::Init_IO(void)
 		Waypoint.ReflectButtonState = true;
 
 		Waypoint.Enable();
+
+		Set_Strip_Positions();
 
 		Column[0].Init_IO(0);
 		Column[1].Init_IO(1);
@@ -570,13 +580,308 @@ void SidebarClass::Init_For_House(void)
  *=============================================================================================*/
 void SidebarClass::Reload_Sidebar(void)
 {
-	Column[0].X = COLUMN_ONE_X;
-	Column[0].Y = COLUMN_ONE_Y;
-	Column[0].ObjectRect = Rect(Column[0].X, Column[0].Y, StripClass::OBJECT_WIDTH, (StripClass::OBJECT_HEIGHT) * Max_Visible());
+	Set_Strip_Positions();
+}
 
-	Column[1].X = COLUMN_TWO_X;
-	Column[1].Y = COLUMN_ONE_Y;
-	Column[1].ObjectRect = Rect(Column[1].X, Column[1].Y, StripClass::OBJECT_WIDTH, (StripClass::OBJECT_HEIGHT) * Max_Visible());
+
+/// <summary>
+/// Reports whether the Tabbed sidebar layout is in effect.
+/// The player's local sun.ini choice wins when it is set; otherwise the rules' [General]
+/// SidebarMode decides. Without a rules object, the layout is Classic.
+/// </summary>
+bool SidebarClass::Is_Tabbed(void) const
+{
+	if (Rule == NULL) {
+		return(false);
+	}
+	if (Options.SidebarMode != SIDEBAR_MODE_DEFAULT) {
+		return(Options.SidebarMode == SIDEBAR_MODE_TABBED);
+	}
+	return(Rule->SidebarMode == SIDEBAR_MODE_TABBED);
+}
+
+
+int SidebarClass::Active_Column(void) const
+{
+	SidebarTabType active = SidebarTabType(TabState.Active());
+	if (!SidebarTabStateClass::Is_Tab(active)) {
+		return(-1);
+	}
+	return(Sidebar_Tab_Column(active));
+}
+
+
+/// <summary>
+/// Counts the entries of one tab across both strips.
+/// </summary>
+int SidebarClass::Tab_Count(int tab) const
+{
+	int count = 0;
+	for (int column = 0; column < COLUMNS; column++) {
+		StripClass const & strip = Column[column];
+		for (int index = 0; index < strip.BuildableCount; index++) {
+			if (Sidebar_Tab_For_Type(strip.Buildables[index].BuildableType) == tab) {
+				count++;
+			}
+		}
+	}
+	return(count);
+}
+
+
+/// <summary>
+/// Places the strips for the current layout.
+/// Classic keeps the two strips side by side. Tabbed puts the one visible strip in the first
+/// strip's column, below the tab row, so the same slot controls serve every tab.
+/// </summary>
+void SidebarClass::Set_Strip_Positions(void)
+{
+	bool tabbed = Is_Tabbed();
+	Column[0].X = COLUMN_ONE_X;
+	Column[1].X = tabbed ? COLUMN_ONE_X : COLUMN_TWO_X;
+	Column[0].Y = COLUMN_ONE_Y + (tabbed ? TAB_HEIGHT : 0);
+	Column[1].Y = Column[0].Y;
+
+	for (int column = 0; column < COLUMNS; column++) {
+		Column[column].ObjectRect = Rect(Column[column].X, Column[column].Y, StripClass::OBJECT_WIDTH, (StripClass::OBJECT_HEIGHT) * Max_Visible());
+	}
+}
+
+
+/// <summary>
+/// Copies the current buildable counts into the local tab state.
+/// </summary>
+void SidebarClass::Refresh_Tab_Counts(void)
+{
+	for (int tab = SIDEBAR_TAB_STRUCTURE; tab < SIDEBAR_TAB_COUNT; tab++) {
+		TabState.Set_Count(tab, Tab_Count(tab));
+	}
+	TabState.Set_Max_Visible(Map.Max_Visible());
+}
+
+
+/// <summary>
+/// Reports whether a strip entry is ready in the sense that marks its tab: a completed
+/// building or a super weapon that can be used. Other kinds never mark a tab.
+/// </summary>
+bool SidebarClass::Is_Buildable_Ready(StripClass::BuildType const & entry) const
+{
+	if (entry.BuildableType == RTTI_SPECIAL) {
+		if (PlayerPtr == NULL) {
+			return(false);
+		}
+		int const id = entry.BuildableID;
+		if ((unsigned)id >= (unsigned)PlayerPtr->SuperWeapon.Count()) {
+			return(false);
+		}
+		return(PlayerPtr->SuperWeapon[id]->Can_Place());
+	}
+	if (entry.BuildableType == RTTI_BUILDINGTYPE || entry.BuildableType == RTTI_BUILDING) {
+		return(entry.Factory != NULL && entry.Factory->Has_Completed());
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Advances the per-entry ready state and marks every non-active tab in which a building or
+/// super weapon has just become ready. Returns true when a mark was added.
+/// </summary>
+bool SidebarClass::Update_Ready_Marks(void)
+{
+	bool marked = false;
+
+	for (int column = 0; column < COLUMNS; column++) {
+		StripClass & strip = Column[column];
+		for (int index = 0; index < strip.BuildableCount; index++) {
+			StripClass::BuildType & entry = strip.Buildables[index];
+			SidebarTabType tab = Sidebar_Tab_For_Type(entry.BuildableType);
+			if (tab != SIDEBAR_TAB_STRUCTURE && tab != SIDEBAR_TAB_SPECIAL) {
+				continue;
+			}
+			bool ready = Is_Buildable_Ready(entry);
+			if (ready && !entry.WasReady && !TabState.Is_Marked(tab)) {
+				if (tab != SidebarTabType(TabState.Active())) {
+					TabState.Notify_Ready(tab);
+					marked = true;
+				}
+			}
+			entry.WasReady = ready;
+		}
+	}
+	return(marked);
+}
+
+
+/// <summary>
+/// Applies the active tab to the strips: visibility, filter, and scroll position.
+/// Returns true when anything visible changed and the sidebar must redraw.
+/// </summary>
+bool SidebarClass::Apply_Strip_Layout(void)
+{
+	bool changed = false;
+	SidebarTabType active = SidebarTabType(TabState.Active());
+
+	for (int column = 0; column < COLUMNS; column++) {
+		StripClass & strip = Column[column];
+		SidebarTabType filter = SIDEBAR_TAB_NONE;
+		bool shown = false;
+
+		if (active != SIDEBAR_TAB_NONE) {
+			if (column == 0) {
+				filter = SIDEBAR_TAB_STRUCTURE;
+				shown = active == SIDEBAR_TAB_STRUCTURE;
+			} else {
+				filter = active;
+				shown = active != SIDEBAR_TAB_STRUCTURE;
+			}
+		}
+
+		if (strip.FilterTab != filter) {
+			strip.FilterTab = filter;
+			strip.IsToRedraw = true;
+			strip.IsScrolling = false;
+			strip.IsScrollingDown = false;
+			strip.Slid = 0;
+			strip.Scroller = 0;
+			changed = true;
+		}
+		if (strip.IsShown != shown) {
+			strip.Set_Shown(shown);
+			changed = true;
+		}
+	}
+
+	if (active != SIDEBAR_TAB_NONE) {
+		int const owner = Sidebar_Tab_Column(active);
+		int const wanted = TabState.Scroll_Position(active);
+		if (Column[owner].TopIndex != wanted) {
+			Column[owner].TopIndex = wanted;
+			Column[owner].IsToRedraw = true;
+			changed = true;
+		}
+	} else {
+		for (int column = 0; column < COLUMNS; column++) {
+			if (Column[column].TopIndex != 0) {
+				Column[column].TopIndex = 0;
+				Column[column].IsToRedraw = true;
+				changed = true;
+			}
+		}
+	}
+
+	return(changed);
+}
+
+
+/// <summary>
+/// Syncs the local tab state with the strips and the rules' or player's layout setting.
+/// Empty tabs are disabled, the active tab follows the first nonempty one when its own
+/// category empties, and ready marks are raised without changing the active tab.
+/// </summary>
+void SidebarClass::Update_Tabbed_State(void)
+{
+	if (!Is_Tabbed()) {
+		bool changed = false;
+		for (int column = 0; column < COLUMNS; column++) {
+			if (Column[column].FilterTab != SIDEBAR_TAB_NONE) {
+				Column[column].FilterTab = SIDEBAR_TAB_NONE;
+				Column[column].IsToRedraw = true;
+				changed = true;
+			}
+			if (!Column[column].IsShown) {
+				Column[column].Set_Shown(true);
+				changed = true;
+			}
+		}
+		if (Column[0].X != COLUMN_ONE_X || Column[1].X != COLUMN_TWO_X || Column[0].Y != COLUMN_ONE_Y || Column[1].Y != COLUMN_ONE_Y) {
+			Set_Strip_Positions();
+			changed = true;
+		}
+		if (changed) {
+			IsToRedraw = true;
+		}
+		return;
+	}
+
+	int const previous_active = TabState.Active();
+	TabState.Set_Scroll_Position(SIDEBAR_TAB_STRUCTURE, Column[0].TopIndex);
+	if (previous_active != SIDEBAR_TAB_NONE && previous_active != SIDEBAR_TAB_STRUCTURE) {
+		TabState.Set_Scroll_Position(previous_active, Column[1].TopIndex);
+	}
+
+	Refresh_Tab_Counts();
+	bool changed = TabState.Update_Active();
+	changed |= Update_Ready_Marks();
+	changed |= Apply_Strip_Layout();
+
+	if (changed) {
+		IsToRedraw = true;
+		Flag_To_Redraw();
+	}
+}
+
+
+/// <summary>
+/// Switches to a nonempty tab. An empty tab is ignored.
+/// The previously open tab keeps its scroll position, and the newly opened tab's mark is cleared.
+/// </summary>
+bool SidebarClass::Select_Tab(int tab)
+{
+	if (!Is_Tabbed() || !SidebarTabStateClass::Is_Tab(tab)) {
+		return(false);
+	}
+
+	int const previous_active = TabState.Active();
+	if (previous_active != SIDEBAR_TAB_NONE) {
+		int const owner = Sidebar_Tab_Column(SidebarTabType(previous_active));
+		TabState.Set_Scroll_Position(previous_active, Column[owner].TopIndex);
+	}
+
+	Refresh_Tab_Counts();
+	if (TabState.Is_Empty(tab)) {
+		return(false);
+	}
+
+	bool const had_mark = TabState.Is_Marked(tab);
+	bool const moved = TabState.Select_Tab(tab);
+	bool changed = moved || had_mark;
+	changed |= Apply_Strip_Layout();
+	if (changed) {
+		IsToRedraw = true;
+		Column[0].IsToRedraw = true;
+		Column[1].IsToRedraw = true;
+		Flag_To_Redraw();
+	}
+	return(moved || had_mark);
+}
+
+
+/// <summary>
+/// Rebuilds the local tab, scroll and mark state from the loaded strips.
+/// Called after a saved game has been restored, so no new save fields are needed.
+/// </summary>
+void SidebarClass::Rebuild_Sidebar_Tabs(void)
+{
+	bool const tabbed = Is_Tabbed();
+
+	TabState.Reset();
+	for (int column = 0; column < COLUMNS; column++) {
+		StripClass & strip = Column[column];
+		strip.IsScrolling = false;
+		strip.IsScrollingDown = false;
+		strip.Slid = 0;
+		strip.Scroller = 0;
+		if (tabbed) {
+			strip.TopIndex = 0;
+		}
+		for (int index = 0; index < strip.BuildableCount; index++) {
+			strip.Buildables[index].WasReady = Is_Buildable_Ready(strip.Buildables[index]);
+		}
+	}
+
+	Set_Strip_Positions();
+	Update_Tabbed_State();
 }
 
 
@@ -818,6 +1123,7 @@ bool SidebarClass::Add(RTTIType type, int id)
 		if (Column[column].Add(type, id)) {
 			Activate(1);
 			IsToRedraw = true;
+			Update_Tabbed_State();
 			Flag_To_Redraw();
 			return(true);
 		}
@@ -850,6 +1156,13 @@ bool SidebarClass::Scroll(bool up, int column)
 {
 	if (UIShell.Screen_Shown()) {
 		return(false);
+	}
+
+	if (Is_Tabbed() && column != -1) {
+		column = Active_Column();
+		if (column < 0) {
+			return(false);
+		}
 	}
 
 	if (column == -1) {
@@ -893,6 +1206,13 @@ bool SidebarClass::Scroll(bool up, int column)
 /// <returns>bool; Did any paging occur?</returns>
 bool SidebarClass::Page(bool up, int column)
 {
+	if (Is_Tabbed() && column != -1) {
+		column = Active_Column();
+		if (column < 0) {
+			return(false);
+		}
+	}
+
 	if (column == -1) {
 		bool scr = false;
 		if (Column[0].Page(up)) {
@@ -980,6 +1300,9 @@ void SidebarClass::Draw_It(bool complete)
 		Upgrade.Draw_Me(true);
 		Power.Draw_Me(true);
 		Waypoint.Draw_Me(true);
+		if (Is_Tabbed()) {
+			Draw_Tabs();
+		}
 		IsToBlitSidebar = true;
 	}
 
@@ -1016,6 +1339,59 @@ void SidebarClass::Draw_It(bool complete)
 	LogicalSurface = old;
 
 	BEnd(BENCH_SIDEBAR);
+}
+
+
+/// <summary>
+/// Draws the four tab headers above the cameo strip.
+/// The active tab is highlighted, empty tabs are dimmed, and a marked tab carries a small
+/// indicator until it is opened.
+/// </summary>
+void SidebarClass::Draw_Tabs(void)
+{
+	static int const labels[SIDEBAR_TAB_COUNT] = {
+		TXT_SIDEBAR_TAB_STRUCTURE,
+		TXT_SIDEBAR_TAB_INFANTRY,
+		TXT_SIDEBAR_TAB_UNIT,
+		TXT_SIDEBAR_TAB_SPECIAL
+	};
+
+	Rect cliprect = SidebarRect;
+	cliprect.X = 0;
+
+	int const tab_width = SIDE_WIDTH / SIDEBAR_TAB_COUNT;
+	int const top = SidebarRect.Y + COLUMN_ONE_Y;
+
+	for (int tab = SIDEBAR_TAB_STRUCTURE; tab < SIDEBAR_TAB_COUNT; tab++) {
+		bool const empty = TabState.Is_Empty(tab);
+		bool const active = TabState.Is_Active(tab);
+		bool const marked = TabState.Is_Marked(tab);
+		ColorScheme * scheme = Fetch_Scheme_By_Name(empty ? "DarkGrey" : (active ? "LightBlue" : "LightGrey"));
+		if (scheme == NULL) {
+			scheme = Fetch_Scheme_By_Name("Grey");
+		}
+
+		Rect rect(tab * tab_width, top, tab_width - 1, TAB_HEIGHT - 1);
+		int fill = 0;
+		int border = 0;
+		if (scheme != NULL && SidebarDrawer != NULL) {
+			fill = SidebarDrawer->Convert_Pixel(scheme->Background);
+			border = SidebarDrawer->Convert_Pixel(active ? scheme->Highlight : scheme->Shadow);
+		}
+		SidebarSurface->Fill_Rect(rect, fill);
+		SidebarSurface->Draw_Rect(rect, border);
+
+		Fancy_Text_Print(Fetch_String(labels[tab]), *SidebarSurface, cliprect,
+			Point2D(tab * tab_width + tab_width / 2, COLUMN_ONE_Y + 5), scheme, TBLACK,
+			TextPrintType(TPF_CENTER | TPF_FULLSHADOW | TPF_6POINT));
+
+		if (marked && SidebarDrawer != NULL) {
+			Rect mark(tab * tab_width + tab_width - 6, top + 2, 4, 4);
+			SidebarSurface->Fill_Rect(mark, SidebarDrawer->Convert_Pixel(YELLOW));
+		}
+	}
+
+	IsToBlitSidebar = true;
 }
 
 
@@ -1094,10 +1470,23 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		Activate(1);	// Force the sidebar always on in Win95 mode
 	}
 
+	if (Is_Tabbed() && IsSidebarActive && input == KN_LMOUSE) {
+		int const tab_width = SIDE_WIDTH / SIDEBAR_TAB_COUNT;
+		int const tab_x = xy.X - SidebarRect.X;
+		int const tab_y = xy.Y - (SidebarRect.Y + COLUMN_ONE_Y);
+		if (tab_x >= 0 && tab_x < SIDE_WIDTH && tab_y >= 0 && tab_y < TAB_HEIGHT) {
+			int const tab = tab_x / tab_width;
+			Select_Tab(tab);
+			input = KN_NONE;
+		}
+	}
+
 	if (!Debug_Map) {
 		Column[0].AI(input, xy_rel);
 		Column[1].AI(input, xy_rel);
 	}
+
+	Update_Tabbed_State();
 
 	if (IsSidebarActive) {
 
@@ -1180,6 +1569,9 @@ void SidebarClass::Recalc(void)
 	if (redraw) {
 		IsToRedraw = true;
 		Flag_To_Redraw();
+	}
+	if (Is_Tabbed()) {
+		Update_Tabbed_State();
 	}
 }
 
@@ -1303,12 +1695,15 @@ SidebarClass::StripClass::StripClass(InitClass const &) :
 	Scroller(0),
 	Slid(0),
 	LastSlid(0),
-	BuildableCount(0)
+	BuildableCount(0),
+	FilterTab(SIDEBAR_TAB_NONE),
+	IsShown(true)
 {
 	for (int index = 0; index < MAX_BUILDABLES; index++) {
 		Buildables[index].BuildableID = 0;
 		Buildables[index].BuildableType = RTTI_NONE;
 		Buildables[index].Factory = NULL;
+		Buildables[index].WasReady = false;
 	}
 }
 
@@ -1388,6 +1783,93 @@ void SidebarClass::StripClass::Init_Clear(void)
 		Buildables[index].BuildableID = 0;
 		Buildables[index].BuildableType = RTTI_NONE;
 		Buildables[index].Factory = NULL;
+		Buildables[index].WasReady = false;
+	}
+}
+
+
+/// <summary>
+/// Reports whether an entry of this strip belongs to the strip's current display filter.
+/// </summary>
+bool SidebarClass::StripClass::Matches_Filter(RTTIType type) const
+{
+	return(FilterTab == SIDEBAR_TAB_NONE || Sidebar_Tab_For_Type(type) == FilterTab);
+}
+
+
+/// <summary>
+/// Counts the strip's entries that pass its display filter.
+/// </summary>
+int SidebarClass::StripClass::Visible_Count(void) const
+{
+	if (FilterTab == SIDEBAR_TAB_NONE) {
+		return(BuildableCount);
+	}
+
+	int count = 0;
+	for (int index = 0; index < BuildableCount; index++) {
+		if (Matches_Filter(Buildables[index].BuildableType)) {
+			count++;
+		}
+	}
+	return(count);
+}
+
+
+/// <summary>
+/// Translates a displayed row index into an index into Buildables.
+/// Returns -1 when the displayed row is past the visible entries.
+/// </summary>
+int SidebarClass::StripClass::Storage_Index(int visible_index) const
+{
+	if (visible_index < 0) {
+		return(-1);
+	}
+	if (FilterTab == SIDEBAR_TAB_NONE) {
+		return(visible_index < BuildableCount ? visible_index : -1);
+	}
+
+	int seen = 0;
+	for (int index = 0; index < BuildableCount; index++) {
+		if (Matches_Filter(Buildables[index].BuildableType)) {
+			if (seen == visible_index) {
+				return(index);
+			}
+			seen++;
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Shows or hides this strip.
+/// A hidden strip's controls are disabled so its overlapping slot buttons cannot take input
+/// from the shown strip.
+/// </summary>
+void SidebarClass::StripClass::Set_Shown(bool shown)
+{
+	if (IsShown == shown) {
+		return;
+	}
+
+	IsShown = shown;
+	IsToRedraw = true;
+
+	int const visible = Map.Max_Visible();
+	for (int index = 0; index < visible; index++) {
+		if (shown) {
+			SelectButton[ID][index].Enable();
+		} else {
+			SelectButton[ID][index].Disable();
+		}
+	}
+	if (shown) {
+		UpButton[ID].Enable();
+		DownButton[ID].Enable();
+	} else {
+		UpButton[ID].Disable();
+		DownButton[ID].Disable();
 	}
 }
 
@@ -1520,6 +2002,8 @@ bool SidebarClass::StripClass::Add(RTTIType type, int id)
 		}
 		Buildables[BuildableCount].BuildableType = type;
 		Buildables[BuildableCount].BuildableID = id;
+		Buildables[BuildableCount].Factory = NULL;
+		Buildables[BuildableCount].WasReady = false;
 		BuildableCount++;
 		IsToRedraw = true;
 		IsToSort = true;
@@ -1549,11 +2033,14 @@ bool SidebarClass::StripClass::Add(RTTIType type, int id)
  *=============================================================================================*/
 bool SidebarClass::StripClass::Scroll(bool up)
 {
+	if (!IsShown) {
+		return(false);
+	}
 	if (up) {
 		if (!TopIndex) return(false);
 		Scroller--;
 	} else {
-		if (TopIndex+Map.Max_Visible() >= BuildableCount) return(false);
+		if (TopIndex+Map.Max_Visible() >= Visible_Count()) return(false);
 		Scroller++;
 	}
 	return(true);
@@ -1570,11 +2057,14 @@ bool SidebarClass::StripClass::Scroll(bool up)
 /// <returns>bool; Was the side strip started to page in the desired direction?</returns>
 bool SidebarClass::StripClass::Page(bool up)
 {
+	if (!IsShown) {
+		return(false);
+	}
 	if (up) {
 		if (!TopIndex) return(false);
 		Scroller-=Map.Max_Visible();
 	} else {
-		if (TopIndex+Map.Max_Visible() >= BuildableCount) return(false);
+		if (TopIndex+Map.Max_Visible() >= Visible_Count()) return(false);
 		Scroller+=Map.Max_Visible();
 	}
 	return(true);
@@ -1673,7 +2163,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 	**	logic handler. This might result in up or down scrolling.
 	*/
 	if (!IsScrolling && Scroller) {
-		if (BuildableCount <= Map.Max_Visible()) {
+		if (Visible_Count() <= Map.Max_Visible()) {
 			Scroller = 0;
 		} else {
 
@@ -1694,7 +2184,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 				}
 
 			} else {
-				if (TopIndex+Map.Max_Visible() >= BuildableCount) {
+				if (TopIndex+Map.Max_Visible() >= Visible_Count()) {
 					Scroller = 0;
 				} else {
 					Scroller--;
@@ -1788,12 +2278,12 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 {
 	static std::string text = "";
 
-	int i = id + TopIndex;
+	int const index = Storage_Index(id + TopIndex);
 
 	if (GameActive) {
-		if (i < BuildableCount) {
-			if (Buildables[i].BuildableType == RTTI_SPECIAL) {
-				auto superweapon = SuperWeaponTypes[Buildables[i].BuildableID];
+		if (index >= 0) {
+			if (Buildables[index].BuildableType == RTTI_SPECIAL) {
+				auto superweapon = SuperWeaponTypes[Buildables[index].BuildableID];
 
 				if (superweapon->Description.empty()) {
 					return(superweapon->Full_Name());
@@ -1804,7 +2294,7 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 				return(text.c_str());
 			}
 
-			TechnoTypeClass const * choice = Fetch_Techno_Type(Buildables[i].BuildableType, Buildables[i].BuildableID);
+			TechnoTypeClass const * choice = Fetch_Techno_Type(Buildables[index].BuildableType, Buildables[index].BuildableID);
 			if (choice == NULL) {
 				return(NULL);
 			}
@@ -1846,6 +2336,11 @@ char const * SidebarClass::StripClass::Help_Text(int id)
  *=============================================================================================*/
 void SidebarClass::StripClass::Draw_It(bool complete)
 {
+	if (!IsShown) {
+		IsToRedraw = false;
+		return;
+	}
+
 	if (IsToRedraw || complete) {
 		IsToRedraw = false;
 		IsToBlitSidebar = true;
@@ -1862,12 +2357,14 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 		**	Loop through all the buildable objects that are visible in the strip and render
 		**	them. Their Y offset may be adjusted if the strip is in the process of scrolling.
 		*/
+		int const visible_count = Visible_Count();
 		for (int i = 0; i < Map.Max_Visible() + (IsScrolling ? 1 : 0); i++) {
 			ShapeSet const * shapefile = NULL;
 
-			int index = i+TopIndex;
+			int const displayed = i + TopIndex;
+			int const index = displayed < visible_count ? Storage_Index(displayed) : -1;
 			int x = X;
-			int y = COLUMN_ONE_Y + i * OBJECT_HEIGHT;
+			int y = Y + i * OBJECT_HEIGHT;
 
 			bool production = false;
 			bool completed = false;
@@ -1891,7 +2388,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 			**	Fetch the shape number for the object type located at this current working
 			**	slot. This shape pointer is used to draw the underlying graphic there.
 			*/
-			if (index < BuildableCount) {
+			if (index >= 0) {
 				SuperWeaponType spc = SUPER_NONE;
 
 				if (Buildables[index].BuildableType != RTTI_SPECIAL) {
@@ -2096,8 +2593,9 @@ bool SidebarClass::StripClass::Recalc(void)
 	BuildType * unshifted = new BuildType[max_visible];
 
 	for (int i = 0; i < max_visible; i++) {
-		if (i + TopIndex < BuildableCount) {
-			unshifted[i] = Buildables[i + TopIndex];
+		int const source = Storage_Index(i + TopIndex);
+		if (source >= 0) {
+			unshifted[i] = Buildables[source];
 		}
 	}
 
@@ -2146,6 +2644,7 @@ bool SidebarClass::StripClass::Recalc(void)
 			redraw = true;
 			scroll = true;
 			Buildables[BuildableCount-1].Factory = NULL;
+			Buildables[BuildableCount-1].WasReady = false;
 			IsToRedraw = true;
 			BuildableCount--;
 			index--;
@@ -2175,8 +2674,14 @@ bool SidebarClass::StripClass::Recalc(void)
 		}
 
 		if (got_old && got_new) {
-			TopIndex = newpos - oldpos;
-			TopIndex = std::max(0, std::min(TopIndex, BuildableCount - max_visible));
+			int display_pos = 0;
+			for (int i = 0; i < newpos; i++) {
+				if (Matches_Filter(Buildables[i].BuildableType)) {
+					display_pos++;
+				}
+			}
+			TopIndex = display_pos - oldpos;
+			TopIndex = std::max(0, std::min(TopIndex, Visible_Count() - max_visible));
 		} else {
 			TopIndex = 0;
 		}
@@ -2200,7 +2705,16 @@ void SidebarClass::StripClass::Sort(void)
 		return;
 	}
 
-	BuildType const anchor = Buildables[std::max(0, std::min(TopIndex, BuildableCount - 1))];
+	BuildType anchor;
+	bool has_anchor = false;
+	int const visible_count = Visible_Count();
+	if (visible_count > 0) {
+		int const anchor_index = Storage_Index(std::max(0, std::min(TopIndex, visible_count - 1)));
+		if (anchor_index >= 0) {
+			anchor = Buildables[anchor_index];
+			has_anchor = true;
+		}
+	}
 
 	CameoSortType sorted[MAX_BUILDABLES];
 	for (int index = 0; index < BuildableCount; index++) {
@@ -2225,15 +2739,21 @@ void SidebarClass::StripClass::Sort(void)
 	}
 
 	// A strip resting at its top stays there rather than following what was on that row.
-	if (TopIndex > 0) {
+	if (TopIndex > 0 && has_anchor) {
 		for (int index = 0; index < BuildableCount; index++) {
 			if (Buildables[index] == anchor) {
-				TopIndex = index;
+				int display_pos = 0;
+				for (int before = 0; before < index; before++) {
+					if (Matches_Filter(Buildables[before].BuildableType)) {
+						display_pos++;
+					}
+				}
+				TopIndex = display_pos;
 				break;
 			}
 		}
 	}
-	TopIndex = std::max(0, std::min(TopIndex, BuildableCount - Map.Max_Visible()));
+	TopIndex = std::max(0, std::min(TopIndex, Visible_Count() - Map.Max_Visible()));
 
 	// A tooltip on screen holds a copy of its text and outlives the cameo it describes.
 	if (ToolTips != NULL) {
@@ -2317,18 +2837,26 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 	if (Strip == NULL) {
 		return(1);
 	}
+	if (!Strip->IsShown) {
+		return(false);
+	}
 
-	int index = Strip->TopIndex + Index;
-	RTTIType otype = Strip->Buildables[index].BuildableType;
-	int oid = Strip->Buildables[index].BuildableID;
-	FactoryClass * factory = Strip->Buildables[index].Factory;
+	int const index = Strip->Storage_Index(Strip->TopIndex + Index);
+	RTTIType otype = RTTI_NONE;
+	int oid = 0;
+	FactoryClass * factory = NULL;
+	if (index >= 0) {
+		otype = Strip->Buildables[index].BuildableType;
+		oid = Strip->Buildables[index].BuildableID;
+		factory = Strip->Buildables[index].Factory;
+	}
 
 	TechnoTypeClass const * choice = NULL;
 	SuperWeaponType spc = SUPER_NONE;
 
 	Map.Override_Mouse_Shape(MOUSE_NORMAL);
 
-	if (index < Strip->BuildableCount) {
+	if (index >= 0) {
 		if (otype != RTTI_SPECIAL) {
 			choice = Fetch_Techno_Type(otype, oid);
 		} else {
@@ -2580,6 +3108,7 @@ bool SidebarClass::StripClass::Factory_Link(FactoryClass * factory, RTTIType typ
 	for (int index = 0; index < BuildableCount; index++) {
 		if (Buildables[index].BuildableType == type && Buildables[index].BuildableID == id) {
 			Buildables[index].Factory = factory;
+			Buildables[index].WasReady = false;
 			IsBuilding = true;
 			/*
 			**	Flag that all the icons on this strip need to be redrawn
@@ -2641,6 +3170,7 @@ bool SidebarClass::StripClass::Abandon_Production(FactoryClass const * factory)
 		if (Buildables[index].Factory == factory) {
 			((FactoryClass *)factory)->Abandon();
 			Buildables[index].Factory = NULL;
+			Buildables[index].WasReady = false;
 			abandon = true;
 		} else {
 			if (Buildables[index].Factory != NULL) {
@@ -2685,6 +3215,8 @@ void SidebarClass::Reposition_Sidebar(void)
 	SidebarRect.Width = SIDE_WIDTH;
 	SidebarRect.Height = TacticalRect.Height + TacticalRect.Y - SIDE_Y;
 
+	Set_Strip_Positions();
+
 	BASECLASS::Reposition_Sidebar();
 
 	if (!Has_Frame_Shapes()) {
@@ -2726,7 +3258,7 @@ void SidebarClass::Reposition_Sidebar(void)
 				ToolTips->Remove((j | (index << 8)) + GADGET_CAMEO);
 			}
 		}
-		int arrowy = SidebarRect.Y + Map.Max_Visible() * StripClass::OBJECT_HEIGHT + StripClass::UP_Y_OFFSET;
+		int arrowy = SidebarRect.Y + Column[0].Y + Map.Max_Visible() * StripClass::OBJECT_HEIGHT + StripClass::UP_Y_OFFSET - COLUMN_ONE_Y;
 
 		for (int col = 0; col < COLUMNS; col++) {
 
@@ -2800,6 +3332,9 @@ const char * SidebarClass::Help_Text(int id)
 	if (text == NULL) {
 		id = id - GADGET_CAMEO;
 		int index = id >> 8;
+		if (Is_Tabbed()) {
+			index = Active_Column();
+		}
 		if (index < COLUMNS && index >= 0) {
 			text = Column[index].Help_Text(id % 256U);
 		}
@@ -2933,6 +3468,7 @@ void SidebarClass::Serialize(SaveStreamClass & stream)
 
 	// IsForceCompleteRedraw -- likewise redraw flags.
 	// IsToRedrawCredits
+	// TabState -- local tab selection, per-tab scroll and ready marks, rebuilt after load.
 	// Repair -- the sidebar buttons and their blit flag, all set up again by Init_IO.
 	// Upgrade
 	// Power
@@ -2978,6 +3514,9 @@ void SidebarClass::StripClass::Serialize(SaveStreamClass & stream)
 	}
 
 	/*
+	 * not saved: FilterTab, IsShown -- local Tabbed layout state, applied from the sidebar's
+	 * tab state.
+	 *
 	 * not saved: LogoShapes, ClockShapes, RechargeClockShapes, DarkenShapes, UpButton,
 	 * DownButton, SelectButton -- cameo artwork and the strip's buttons, all set up again by
 	 * One_Time, Init_For_House and Init_IO.

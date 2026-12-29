@@ -39,6 +39,7 @@
 #include "stage.h"
 
 #include "rtti.hh"
+#include "sidebartabs.h"
 #include "super.hh"
 
 
@@ -74,7 +75,8 @@ class SidebarClass : public PowerClass
 
 			GADGET_CAMEO=1000,				/// Tooltip ID of the first cameo slot.
 
-			COLUMNS=2						// Number of side strips on sidebar.
+			COLUMNS=2,						// Number of side strips on sidebar.
+			TAB_HEIGHT=20,					// Height of the tab row above the cameo strips.
 		};
 
 		static ShapeSet const * SidebarShape;
@@ -129,6 +131,10 @@ class SidebarClass : public PowerClass
 
 		void Blit_Sidebar(bool complete);
 
+		bool Is_Tabbed(void) const;
+		bool Select_Tab(int tab);
+		void Rebuild_Sidebar_Tabs(void);
+
 		/*
 		**	Each side strip is managed by this class. It handles all strip specific
 		**	actions.
@@ -173,6 +179,10 @@ class SidebarClass : public PowerClass
 				void Flag_To_Redraw(void);
 				bool Factory_Link(FactoryClass * factory, RTTIType type, int id);
 				ShapeSet const * Get_Special_Cameo(SuperWeaponType type);
+				bool Matches_Filter(RTTIType type) const;
+				int Visible_Count(void) const;
+				int Storage_Index(int visible_index) const;
+				void Set_Shown(bool shown);
 
 				/*
 				**	Working numbers used when rendering and processing the side strip.
@@ -305,12 +315,14 @@ class SidebarClass : public PowerClass
 					BuildType(void) :
 						BuildableID(0),
 						BuildableType(RTTI_NONE),
-						Factory(NULL)
+						Factory(NULL),
+						WasReady(false)
 					{}
 					BuildType(int id, RTTIType type, FactoryClass *factory=NULL) :
 						BuildableID(id),
 						BuildableType(type),
-						Factory(factory)
+						Factory(factory),
+						WasReady(false)
 					{}
 
 					bool operator==(const BuildType & other) const {
@@ -333,8 +345,13 @@ class SidebarClass : public PowerClass
 					int BuildableID;
 					RTTIType BuildableType;
 					FactoryClass * Factory;								// Production manager.
+					bool WasReady;									// Ready state seen on the previous update; not saved.
 				};
 				BuildType Buildables[MAX_BUILDABLES];
+
+				// Filters this strip's display to one tab. SIDEBAR_TAB_NONE shows every entry.
+				SidebarTabType FilterTab;
+				bool IsShown;
 
 				/*
 				**	Pointer to the shape data for small versions of the logos. These are used as
@@ -355,6 +372,8 @@ class SidebarClass : public PowerClass
 				static SelectClass SelectButton[COLUMNS][MAX_SLOTS];
 
 		} Column[COLUMNS];
+
+		SidebarTabStateClass TabState;
 
 		/*
 		 * If the player has asked for cameo text, then this flag will be true. With it
@@ -420,6 +439,16 @@ class SidebarClass : public PowerClass
 		bool Activate_Upgrade(int control);
 		bool Activate_Demolish(int control);
 		int Which_Column(RTTIType type);
+
+		void Set_Strip_Positions(void);
+		void Refresh_Tab_Counts(void);
+		void Update_Tabbed_State(void);
+		bool Update_Ready_Marks(void);
+		bool Apply_Strip_Layout(void);
+		void Draw_Tabs(void);
+		int Tab_Count(int tab) const;
+		int Active_Column(void) const;
+		bool Is_Buildable_Ready(StripClass::BuildType const & entry) const;
 
 		bool IsRepairActive;
 		bool IsUpgradeActive;
