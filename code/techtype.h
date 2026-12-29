@@ -676,6 +676,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsNoAutoFire;
 
 		/*
+		 * If this object is allowed to retaliate when it takes damage, then this flag will be
+		 * true. When false, Is_Allowed_To_Retaliate refuses outright.
+		 */
+		bool CanRetaliate;
+
+		/*
 		**	Some units are equipped with a rotating radar dish. These units have special
 		**	animation processing. The rotating radar dish is similar to a turret, but
 		**	always rotates and does not affect combat.

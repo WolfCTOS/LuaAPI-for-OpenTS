@@ -7228,6 +7228,8 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
  *=============================================================================================*/
 bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTypeClass const * warhead) const
 {
+	if (!TClass->CanRetaliate) return(false);
+
 	if (House->Is_Human_Player() && TarCom != NULL) return(false);
 
 	bool has_navqueue = Is_Foot() && ((FootClass const *)this)->NavCom != NULL;

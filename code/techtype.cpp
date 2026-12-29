@@ -192,6 +192,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsUnbuildable(false),
 	IsRadarVisible(false),
 	IsNoAutoFire(false),
+	CanRetaliate(true),
 	IsRadarEquipped(false),
 	IsRegulated(false),
 	IsManualReload(false),
@@ -678,6 +679,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		IsMechanic = ini.Get_Bool(Name(), "Mechanic", IsMechanic);
 		IsOmniHealer = ini.Get_Bool(Name(), "OmniHealer", IsOmniHealer);
 		IsNoAutoFire = ini.Get_Bool(Name(), "NoAutoFire", IsNoAutoFire);
+		CanRetaliate = ini.Get_Bool(Name(), "CanRetaliate", CanRetaliate);
 		ROT = ini.Get_Int(Name(), "ROT", ROT);
 		MaxPassengers = ini.Get_Int(Name(), "Passengers", MaxPassengers);
 		Size = ini.Get_Int(Name(), "Size", Size);
@@ -1124,6 +1126,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOmniHealer);
 	stream.Serialize(IsExploding);
 	stream.Serialize(IsNoAutoFire);
+	stream.Serialize(CanRetaliate);
 	stream.Serialize(IsRadarEquipped);
 	stream.Serialize(IsRegulated);
 	stream.Serialize(IsManualReload);
@@ -1277,6 +1280,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(IsOmniHealer);
 	crc(IsExploding);
 	crc(IsNoAutoFire);
+	crc(CanRetaliate);
 	crc(IsRadarEquipped);
 	crc(IsRegulated);
 	crc(IsManualReload);
