@@ -585,8 +585,16 @@ void AnimDrawClass::Draw(AnimDrawContext const & context, Point2D const & point,
 					drawpoint.Y -= frameheight;
 				}
 			} else if (type->IsFlat) {
+				if (type->IsShadow && !type->IsFlamingGuy && !context.IsBouncing && shapefile->Get_Count() >= 2 && (shapefile->Get_Count() % 2) == 0) {
+					int shadow_frame = shapenum + (shapefile->Get_Count() / 2);
+					Draw_Shape(*LogicalSurface, *convert, shapefile, shadow_frame, Point2D(point.X, point.Y + type->YDrawOffset), cliprect, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), NULL, ZAdjust + type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(context.Height) - 3, ZGRAD_GROUND, brightness);
+				}
 				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, Point2D(point.X, point.Y + type->YDrawOffset), cliprect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, ZAdjust + type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(context.Height) - 2, ZGRAD_GROUND, brightness);
 			} else {
+				if (type->IsShadow && !type->IsFlamingGuy && !context.IsBouncing && shapefile->Get_Count() >= 2 && (shapefile->Get_Count() % 2) == 0) {
+					int shadow_frame = shapenum + (shapefile->Get_Count() / 2);
+					Draw_Shape(*LogicalSurface, *convert, shapefile, shadow_frame, Point2D(point.X, point.Y + type->YDrawOffset), cliprect, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), NULL, ZAdjust + type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(context.Height) - 3, ZGRAD_GROUND, brightness);
+				}
 				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, Point2D(point.X, point.Y + type->YDrawOffset), cliprect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, ZAdjust + type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(context.Height) - 2, ZGRAD_90DEG, brightness);
 			}
 

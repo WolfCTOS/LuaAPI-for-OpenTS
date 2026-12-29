@@ -422,6 +422,13 @@ class AnimTypeClass : public ObjectTypeClass
 		 */
 		bool IsShouldFogRemove;
 
+		/*
+		 * If this animation carries paired shadow frames, then this flag will be true. The
+		 * second half of the SHP holds one shadow frame for each animation frame in the first
+		 * half. The shadow is drawn darkened on the normal and flat drawing paths.
+		 */
+		bool IsShadow;
+
 		//---------------------------------------------------------------------------
 		AnimTypeClass(char const * ininame = NULL);
 		virtual ~AnimTypeClass(void) override;

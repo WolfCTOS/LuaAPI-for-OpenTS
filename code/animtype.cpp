@@ -151,7 +151,8 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	IsSticky(false),
 	IsPingPong(false),
 	IsReverse(false),
-	IsShouldFogRemove(true)
+	IsShouldFogRemove(true),
+	IsShadow(false)
 {
 	Create_ID();
 	IsSentient = true;
@@ -320,8 +321,12 @@ void AnimTypeClass::Measure_Image(ShapeSet const * shape)
 {
 	int biggest_size = 0;
 	int biggest_frame = 0;
+	int frame_count = (shape != NULL) ? shape->Get_Count() : 0;
+	if (IsShadow && frame_count >= 2 && (frame_count % 2) == 0) {
+		frame_count /= 2;
+	}
 
-	for (int frame = 0; shape != NULL && frame < shape->Get_Count(); frame++) {
+	for (int frame = 0; frame < frame_count; frame++) {
 		Rect rect = shape->Get_Rect(frame);
 		if (rect.Size() > biggest_size) {
 			biggest_frame = frame;
@@ -406,6 +411,7 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 
 		Sound = ArtINI.Get_VocType(Name(), "Report", Sound);
 		IsAltPalette = ArtINI.Get_Bool(Name(), "AltPalette", IsAltPalette);
+		IsShadow = ini.Get_Bool(Name(), "Shadow", IsShadow);
 		IsFlat = ini.Get_Bool(Name(), "Flat", IsFlat);
 		IsFlameThrower = ini.Get_Bool(Name(), "Flamer", IsFlameThrower);
 		IsNormalized = ini.Get_Bool(Name(), "Normalized", IsNormalized);
@@ -587,6 +593,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPingPong);
 	stream.Serialize(IsReverse);
 	stream.Serialize(IsShouldFogRemove);
+	stream.Serialize(IsShadow);
 }
 
 
@@ -605,7 +612,11 @@ AnimSequence AnimTypeClass::Sequence(void) const
 {
 	AnimSequence seq;
 	ShapeSet const * shape = (ShapeSet const *)Get_Image_Data();
-	seq.Stages = (Stages == 0 || Stages == -1) ? ((shape != NULL) ? shape->Get_Count() : 0) : Stages;
+	int frame_count = (shape != NULL) ? shape->Get_Count() : 0;
+	if (IsShadow && frame_count >= 2 && (frame_count % 2) == 0) {
+		frame_count /= 2;
+	}
+	seq.Stages = (Stages == 0 || Stages == -1) ? frame_count : Stages;
 	seq.LoopEnd = (LoopEnd == 0 || LoopEnd == -1) ? seq.Stages : LoopEnd;
 	seq.Start = Start;
 	seq.LoopStart = LoopStart;
@@ -685,6 +696,7 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsSticky);
 	crc(IsPingPong);
 	crc(IsReverse);
+	crc(IsShadow);
 }
 
 
