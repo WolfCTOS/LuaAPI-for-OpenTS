@@ -774,11 +774,18 @@ void AnimClass::AI(void)
 
 				Rect updaterect(0, 0, 0, 0);
 				if (Class->IsTiberium && !bridge) {
+					TiberiumClass const * tiberium = NULL;
+					if (Class->TiberiumSpawnType != NULL) {
+						TiberiumType tibtype = Which_Tiberium_Type(Class->TiberiumSpawnType->HeapID);
+						if (tibtype != TIBERIUM_NONE) {
+							tiberium = Tiberiums[tibtype];
+						}
+					}
 					for (int x = -Class->TiberiumSpreadRadius; x <= Class->TiberiumSpreadRadius; x++) {
 						for (int y = -Class->TiberiumSpreadRadius; y <= Class->TiberiumSpreadRadius; y++) {
 							if ((int)std::sqrt((double)x * (double)x + (double)y * (double)y) <= Class->TiberiumSpreadRadius) {
 								CellClass * cellptr = &Map[Adjacent_Cell(Cell(coord), FacingType(x))];
-								if (cellptr->Can_Tiberium_Germinate(NULL) && Class->TiberiumSpawnType != NULL) {
+								if (cellptr->Can_Tiberium_Germinate(tiberium) && Class->TiberiumSpawnType != NULL) {
 									new OverlayClass(OverlayTypes[Class->TiberiumSpawnType->HeapID + Random_Pick(0, 3)], cellptr->Fetch_CellID());
 									cellptr->OverlayData = Random_Pick(0, 2);
 									Rect overlayrect = cellptr->Overlay_Render_Rect();

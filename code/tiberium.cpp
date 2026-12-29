@@ -391,7 +391,7 @@ void TiberiumClass::Spread_AI(void)
 			 */
 			for (FacingType facing = FACING_N; facing < FACING_COUNT; facing++) {
 				CellClass & adjacent = cellptr->Adjacent_Cell(facing);
-				if (adjacent.Can_Tiberium_Germinate(NULL)) {
+				if (adjacent.Can_Tiberium_Germinate(this)) {
 					possible_spreads++;
 				}
 			}

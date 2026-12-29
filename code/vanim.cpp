@@ -379,12 +379,13 @@ void VoxelAnimClass::AI(void)
 				 * impact, accumulating each affected cell into the dirty rectangle.
 				 */
 				if (Class->IsTiberium && !is_above_bridge) {
+					TiberiumType tibtype = Which_Tiberium_Type(OVERLAY_TIBERIUM2_01);
+					TiberiumClass * tiberium = (tibtype != TIBERIUM_NONE) ? Tiberiums[tibtype] : NULL;
 					int i = FACING_FIRST;
 					do {
 						Cell cell = Adjacent_Cell(impact.As_Cell(), (FacingType)i);
 						CellClass * cellptr = &Map[cell];
-						if (cellptr->Can_Tiberium_Germinate(NULL)) {
-							TiberiumClass * tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
+						if (tiberium != NULL && cellptr->Can_Tiberium_Germinate(tiberium)) {
 							int overlay = tiberium->Overlay->HeapID;
 							if (cellptr->Ramp) {
 								overlay += tiberium->Variety + 2 * cellptr->Ramp - 2 + Scen->RandomNumber(0, 1);
@@ -416,8 +417,9 @@ void VoxelAnimClass::AI(void)
 			 */
 			} else if (Class->IsTiberium && !is_above_bridge) {
 				CellClass * cellptr = &Map[Get_Bounce_Coord()];
-				if (cellptr->Can_Tiberium_Germinate(NULL)) {
-					TiberiumClass * tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
+				TiberiumType tibtype = Which_Tiberium_Type(OVERLAY_TIBERIUM2_01);
+				TiberiumClass * tiberium = (tibtype != TIBERIUM_NONE) ? Tiberiums[tibtype] : NULL;
+				if (tiberium != NULL && cellptr->Can_Tiberium_Germinate(tiberium)) {
 					int overlay = tiberium->Overlay->HeapID;
 					if (cellptr->Ramp) {
 						overlay += tiberium->Variety + 2 * cellptr->Ramp - 2 + Scen->RandomNumber(0, 1);

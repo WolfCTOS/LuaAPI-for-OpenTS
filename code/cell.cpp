@@ -4425,7 +4425,12 @@ bool CellClass::Can_Tiberium_Germinate(TiberiumClass const * tiberium) const
 
 	if (Ramp > RAMP_SOUTH || (Ramp != RAMP_NONE && tiberium != NULL && tiberium->RampVariety == 0)) return(false);
 
-	if (ITType >= ISOTILE_FIRST && ITType < IsometricTileTypes.Count() && !IsometricTileTypes[ITType]->IsAllowTiberium) return(false);
+	if (ITType >= ISOTILE_FIRST && ITType < IsometricTileTypes.Count()) {
+		IsometricTileTypeClass const * isotype = IsometricTileTypes[ITType];
+		if (!isotype->IsAllowTiberium) return(false);
+		// A check that names no type is refused when the tile set restricts types.
+		if (isotype->AllowedTiberiums.Count() > 0 && (tiberium == NULL || !isotype->AllowedTiberiums.Is_In_List(tiberium))) return(false);
+	}
 
 	return(true);
 }

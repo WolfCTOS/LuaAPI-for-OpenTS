@@ -16,6 +16,7 @@
 
 #include "objtype.h"
 #include "rgb.h"
+#include "typelist.h"
 #include "vector.h"
 
 #include "anim.hh"
@@ -25,6 +26,7 @@
 #include <string>
 
 class LightConvertClass;
+class TiberiumClass;
 class Surface;
 class ShapeSet;
 
@@ -376,6 +378,12 @@ class IsometricTileTypeClass : public ObjectTypeClass
 		 * stays barren however much Tiberium surrounds it.
 		 */
 		bool IsAllowTiberium;
+
+		/*
+		 * This is the list of Tiberium types that may grow on cells using this tile set.
+		 * When empty, no Tiberium type restriction is applied beyond the normal placement checks.
+		 */
+		TypeList<TiberiumClass const *> AllowedTiberiums;
 
 		/*
 		 * This is the number of cells on the map that use this tile type, counted once the map

@@ -4,6 +4,7 @@ summary: "Tiberium grows and spreads across map cells, and harvesters carry it t
 category: buildings-economy
 keys:
   - AllowTiberium
+  - AllowedTiberiums
   - Buildable
   - ChainReaction
   - Color
@@ -153,15 +154,14 @@ A neighbor accepts growth when all of the following hold, tested in this order:
 5. its land type is [`Buildable=yes`](/keys/buildable/);
 6. it has no overlay, so veins, walls, crates and existing Tiberium all block it;
 7. it is flat or on one of the four simple slopes, and it is flat if the type's overlay set has no slope overlays;
-8. its tile set is [`AllowTiberium=yes`](/keys/allowtiberium/).
+8. its tile set is [`AllowTiberium=yes`](/keys/allowtiberium/);
+9. the tile set's [`AllowedTiberiums`](/keys/allowedtiberiums/) list is empty or includes the spreading cell's Tiberium type.
 
 The four simple slopes each raise two adjacent corners of the cell. Corner, steep and double slopes never accept Tiberium, and any Tiberium a map places on one is removed as the map loads.
 
 Only a cell that has a neighbor accepting growth spends budget. A cell with none, or one that fails the spread tests, leaves the queue without spending any.
 
 A cell that had more than one free neighbor goes straight back to the front of the queue, so it usually seeds again in the same pass. A cell that seeds its last free neighbor is not queued to spread again until the queue is rebuilt, even if a neighbor is later cleared. The spread queue is rebuilt at the same times as the growth queue.
-
-A type whose set has no slope overlays can waste its passes. When the engine counts a cell's free neighbors, it counts a sloped neighbor as free for every type, but seeding then refuses the slope for this type. A cell whose only free neighbors are sloped spends budget and seeds nothing. With two or more such neighbors it returns to the front of the queue each time, so it can use up the whole pass.
 
 ## Harvesting
 

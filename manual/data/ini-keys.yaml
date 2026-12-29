@@ -1882,6 +1882,24 @@ AllowableUnits:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+AllowedTiberiums:
+  key: AllowedTiberiums
+  scopes:
+  - applies_to:
+    - tile controls
+    file: theater control file
+    section:
+      kind: identifier
+      source: tile-set
+    value_type: typelist
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: IsometricTileTypeClass
+      member: _AllowedTiberiums
+      source: code/isotype.cpp
+      guard: null
+    level: IsometricTileTypeClass
 AllowedToStartInMultiplayer:
   key: AllowedToStartInMultiplayer
   scopes:
