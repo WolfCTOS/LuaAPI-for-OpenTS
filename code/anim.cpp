@@ -845,6 +845,12 @@ void AnimClass::AI(void)
 			}
 		}
 
+		if (Class->IsHideIfNoTiberium && !Draw.IsInvisible) {
+			if (Map[Center_Coord()].Tiberium_Value() <= 0) {
+				Draw.IsInvisible = true;
+			}
+		}
+
 		/*
 		**	This is necessary because there is no recording of animations on the map
 		**	and thus the animation cannot be intelligently flagged for redraw. Most

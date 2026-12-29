@@ -422,6 +422,12 @@ class AnimTypeClass : public ObjectTypeClass
 		 */
 		bool IsShouldFogRemove;
 
+		/*
+		 * If this animation should become invisible once the cell it occupies has no
+		 * tiberium value, then this flag will be true. Once hidden it stays hidden.
+		 */
+		bool IsHideIfNoTiberium;
+
 		//---------------------------------------------------------------------------
 		AnimTypeClass(char const * ininame = NULL);
 		virtual ~AnimTypeClass(void) override;

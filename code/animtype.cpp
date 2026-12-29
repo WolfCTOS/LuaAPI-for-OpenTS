@@ -151,7 +151,8 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	IsSticky(false),
 	IsPingPong(false),
 	IsReverse(false),
-	IsShouldFogRemove(true)
+	IsShouldFogRemove(true),
+	IsHideIfNoTiberium(false)
 {
 	Create_ID();
 	IsSentient = true;
@@ -463,6 +464,7 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 
 		IsAnimatedTiberium = ini.Get_Bool(Name(), "IsAnimatedTiberium", IsAnimatedTiberium);
 		IsShouldFogRemove = ini.Get_Bool(Name(), "ShouldFogRemove", IsShouldFogRemove);
+		IsHideIfNoTiberium = ini.Get_Bool(Name(), "HideIfNoTiberium", IsHideIfNoTiberium);
 		IsFlamingGuy = ini.Get_Bool(Name(), "IsFlamingGuy", IsFlamingGuy);
 		RunningFrames = ini.Get_Int(Name(), "RunningFrames", RunningFrames);
 		YDrawOffset = ini.Get_Int(Name(), "YDrawOffset", YDrawOffset);
@@ -587,6 +589,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPingPong);
 	stream.Serialize(IsReverse);
 	stream.Serialize(IsShouldFogRemove);
+	stream.Serialize(IsHideIfNoTiberium);
 }
 
 
