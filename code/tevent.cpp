@@ -318,7 +318,12 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 	if (Event == TEVENT_PLAYER_ENTERED || Event == TEVENT_CROSS_HORIZONTAL || Event == TEVENT_CROSS_VERTICAL || Event == TEVENT_ENTERS_ZONE) {
 		if (event != Event) return(false);
 		if (!object) return(false);
-		if (Data.House != HOUSE_NONE) {
+		if (Data.House == HOUSE_ANY_HUMAN) {
+			HouseClass const * owner = object->Owner_HouseClass();
+			if (owner == NULL || !owner->Is_Human_Player()) return(false);
+		} else if (Data.House != HOUSE_NONE) {
+			// Other negative values match nothing, and are never passed to the house lookup.
+			if (Data.House < HOUSE_FIRST) return(false);
 			HouseClass * owner = House_From_HousesType(Data.House);
 			if (owner == NULL || object->Owner() != owner->HeapID) return(false);
 		}

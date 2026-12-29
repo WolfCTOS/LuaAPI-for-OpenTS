@@ -97,6 +97,17 @@ All ten exempt events are temporal. Four of them are fully exempt: Build Buildin
 
 The other six also require the check to name them, so they behave like any other temporal event. They are cell entry, the two line crossings, zone entry, the proximity event and the attacked-by-house event.
 
+## Event house values
+
+[Entered by...](/mapping/events/tevent-player-entered/), [Crosses Horizontal Line...](/mapping/events/tevent-cross-horizontal/), [Crosses Vertical Line...](/mapping/events/tevent-cross-vertical/) and [Zone Entry by...](/mapping/events/tevent-enters-zone/) name a house in their fourth `[Events]` field.
+
+| Value | What the event accepts |
+| --- | --- |
+| A house number | An object owned by that house or spawn house. A house that is not in the game, or a start position that nobody holds, matches nothing. |
+| `-1` | An object of any house. |
+| `-4` | An object whose owner is a human player's house. In a campaign, that is the house named by `[Basic] Player=` and any house marked [`PlayerControl=yes`](/keys/playercontrol/). Outside a campaign, it is any house a person plays, including an observer's house. An observer's house owns no objects, so it cannot satisfy these events. |
+| Any other negative value | Nothing, so the event is never satisfied. |
+
 ## Where a tag is sprung
 
 Four parts of the game spring tags, each on a different schedule:

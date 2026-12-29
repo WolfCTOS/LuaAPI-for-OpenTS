@@ -21,6 +21,7 @@
 **	personality and strengths.
 */
 enum HousesType {
+	HOUSE_ANY_HUMAN=-4,
 	HOUSE_NONE=-1,
 
 	HOUSE_GOOD,					// Global Defense Initiative
