@@ -32,13 +32,14 @@ struct TheaterSeedType
 	char ImageLetter;
 	bool IsArctic;
 	bool IsIceGrowth;
+	bool IsGenerateVeinholesInRMG;
 	float LowRadarBrightness;
 	float HighRadarBrightness;
 };
 
 static TheaterSeedType const _Seeds[] = {
-	{"TEMPERATE", "TEMPERAT", "ISOTEMP", "TEM", "MMT", 'T', false, false, 1.0f, 1.6f},
-	{"SNOW",      "SNOW",     "ISOSNOW", "SNO", "MMS", 'A', true,  true,  0.8f, 1.1f},
+	{"TEMPERATE", "TEMPERAT", "ISOTEMP", "TEM", "MMT", 'T', false, false, true,  1.0f, 1.6f},
+	{"SNOW",      "SNOW",     "ISOSNOW", "SNO", "MMS", 'A', true,  true,  false, 0.8f, 1.1f},
 };
 
 
@@ -58,6 +59,7 @@ TheaterClass::TheaterClass(char const * name, bool listed) :
 	ImageLetter('\0'),
 	IsArctic(false),
 	IsIceGrowth(false),
+	IsGenerateVeinholesInRMG(true),
 	LowRadarBrightness(1.0f),
 	HighRadarBrightness(1.6f)
 {
@@ -70,6 +72,7 @@ TheaterClass::TheaterClass(char const * name, bool listed) :
 			ImageLetter = seed.ImageLetter;
 			IsArctic = seed.IsArctic;
 			IsIceGrowth = seed.IsIceGrowth;
+			IsGenerateVeinholesInRMG = seed.IsGenerateVeinholesInRMG;
 			LowRadarBrightness = seed.LowRadarBrightness;
 			HighRadarBrightness = seed.HighRadarBrightness;
 			break;
@@ -179,6 +182,7 @@ bool TheaterClass::Read_INI(CCINIClass const & ini)
 
 	IsArctic = ini.Get_Bool(Name(), "IsArctic", IsArctic);
 	IsIceGrowth = ini.Get_Bool(Name(), "IsIceGrowthEnabled", IsIceGrowth);
+	IsGenerateVeinholesInRMG = ini.Get_Bool(Name(), "IsGenerateVeinholesInRMG", !IsArctic);
 	LowRadarBrightness = (float)ini.Get_Float(Name(), "LowRadarBrightness", LowRadarBrightness);
 	HighRadarBrightness = (float)ini.Get_Float(Name(), "HighRadarBrightness", HighRadarBrightness);
 	return(true);

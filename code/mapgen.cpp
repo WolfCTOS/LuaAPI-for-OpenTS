@@ -4325,7 +4325,7 @@ ScenarioState MapGeneratorClass::Generate_Random_Map(bool full_init, CCINIClass 
 	Generate_Lights();
 
 	DebugString("RMG: Adding veinholes\n");
-	if (!TheaterClass::As_Reference(Scen->Theater).IsArctic) {
+	if (TheaterClass::As_Reference(Scen->Theater).IsGenerateVeinholesInRMG) {
 		Generate_Veinholes();
 	}
 

@@ -12894,6 +12894,23 @@ IsFlammable:
       source: code/terrtype.cpp
       guard: null
     level: TerrainTypeClass
+IsGenerateVeinholesInRMG:
+  key: IsGenerateVeinholesInRMG
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TheaterClass
+      member: IsGenerateVeinholesInRMG
+      source: code/theater.cpp
+      guard: null
+    level: TheaterClass
 IsIceGrowthEnabled:
   key: IsIceGrowthEnabled
   scopes:

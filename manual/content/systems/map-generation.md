@@ -135,7 +135,7 @@ The passes run in the order below. Each reads only the settings listed beside it
 | Regions, cliffs and ramps | `RegionSize`, `Accessibility`, `Biome` |
 | Start points and the layout spread | `NumPlayers`, `TiberiumLayout` |
 | Floodlights | `Time`, `UseTransitions`, `NumPlayers` |
-| Veinholes | `VeinholeMonsters`, `Biome` |
+| Veinholes | `VeinholeMonsters`, `Biome`, `IsGenerateVeinholesInRMG` |
 | Tiberium | `Tiberium`, `NumPlayers`, `UseBlueTiberium`, `TiberiumWildlife` |
 | Settlements | `UrbanPresence`, `Biome` |
 | Hills | `Ruggedness` |
@@ -151,7 +151,7 @@ Many passes and branches run only under a condition, and most of those condition
 | Ice smoothing | The biome is tundra |
 | Region splitting, the source of a generated map's cliffs | The biome is **not** tundra |
 | Floodlights | `Time` is dusk or night, or `UseTransitions=yes` |
-| Veinholes | The theater is not arctic, so never on tundra or taiga |
+| Veinholes | The theater's [`IsGenerateVeinholesInRMG`](/keys/isgenerateveinholesinrmg/) is `yes`; with the key omitted, never on tundra or taiga |
 | Creatures in a tiberium field | The Firestorm addon is present, and the field is not a start-point field |
 | Urban areas | The biome is temperate, desert or mutated |
 | Rural settlements | The biome is tundra or taiga |
@@ -208,7 +208,7 @@ The floodlight pass rings each start point with `GALITE` structures, eight cells
 
 ### Veinholes
 
-The veinhole pass tries to place [`VeinholeMonsters`](/keys/veinholemonsters/) monsters. It makes at most 200 attempts in total, so a crowded map gets fewer. Each attempt picks a random clear cell and accepts it only when all of these hold, tested in this order:
+The veinhole pass runs only when the theater's [`IsGenerateVeinholesInRMG`](/keys/isgenerateveinholesinrmg/) is `yes`; otherwise the map gets no veinholes. When it runs, it tries to place [`VeinholeMonsters`](/keys/veinholemonsters/) monsters. It makes at most 200 attempts in total, so a crowded map gets fewer. Each attempt picks a random clear cell and accepts it only when all of these hold, tested in this order:
 
 1. The five-by-five block centered on the cell, plus a one-cell margin around it, lies within the playable area.
 2. **All of:**

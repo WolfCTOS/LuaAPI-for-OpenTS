@@ -66,6 +66,13 @@ class TheaterClass
 		bool IsIceGrowth;
 
 		/*
+		 * The random map generator plants veinholes only when this is set. When the theater
+		 * section omits it, the value follows IsArctic: set for non-arctic theaters and clear
+		 * for arctic ones.
+		 */
+		bool IsGenerateVeinholesInRMG;
+
+		/*
 		 * How far a cell's two terrain colors are scaled on the radar, at ground level and at
 		 * the top of the height range, with the cell interpolated between them by its height.
 		 */
