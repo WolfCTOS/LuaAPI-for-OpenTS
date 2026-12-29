@@ -191,6 +191,38 @@ class WeaponTypeClass : public AbstractTypeClass
 		RGBClass LaserOuterSpread;
 
 		/*
+		 * These are the colors of the three lines of an electric bolt. Color1 is drawn last, over
+		 * the other two.
+		 */
+		RGBClass ElectricBoltColor1;
+		RGBClass ElectricBoltColor2;
+		RGBClass ElectricBoltColor3;
+
+		/*
+		 * This is how many segment blocks make up each line of an electric bolt. Values are
+		 * limited to 0 through 32; zero draws one straight segment.
+		 */
+		int ElectricBoltSegmentCount;
+
+		/*
+		 * This is the number of game frames an electric bolt stays drawn for. Values are limited
+		 * to 0 through 60; zero draws nothing.
+		 */
+		int ElectricBoltLifetime;
+
+		/*
+		 * This is how many times the three lines of an electric bolt are drawn over each other.
+		 * Values are limited to 1 through 8.
+		 */
+		int ElectricBoltIterations;
+
+		/*
+		 * This is the scale of the sideways displacement of an electric bolt's lines. Values are
+		 * limited to 0.0 through 8.0; zero draws straight lines.
+		 */
+		float ElectricBoltDeviation;
+
+		/*
 		 * If this weapon attacks with a stream of fire particles rather than a projectile,
 		 * then this flag will be true. The firer must stand still to use it, and cannot fire
 		 * again until the particle system it spawned has burned itself out.
@@ -274,6 +306,13 @@ class WeaponTypeClass : public AbstractTypeClass
 		 * colors and lifetime of that beam are given by the Laser fields above.
 		 */
 		bool IsLaser;
+
+		/*
+		 * If this weapon draws a jagged electric bolt instead of a laser beam, then this flag will
+		 * be true. The bolt is only a drawing effect; the projectile, ammunition and damage stay
+		 * unchanged.
+		 */
+		bool IsElectricBolt;
 
 		/*
 		 * If this weapon cannot be fired during an ion storm, then this flag will be true.

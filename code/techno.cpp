@@ -162,6 +162,7 @@
 #include "dialog.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "electricbolt.h"
 #include "fog.h"
 #include "globals.h"
 #include "goptions.h"
@@ -4065,6 +4066,47 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 
 
 /// <summary>
+/// Starts the drawing-only electric bolt from the firing point to the target.
+/// The projectile, ammunition and damage of the weapon are handled by the normal firing code.
+/// </summary>
+void TechnoClass::Electric_Bolt_Zap(AbstractClass * target, int which, WeaponTypeClass const * weapon, Coord const & source_coord)
+{
+	Coord source;
+	Coord dest;
+	int zadjust = 0;
+
+	if (source_coord != COORD_NONE) {
+		source = source_coord;
+	} else {
+		source = Fire_Coord(which);
+		if (source.Y != Render_Coord().Y) {
+			Point2D p1 = TacticalMap->Coord_To_Pixel_Absolute(source);
+			Point2D p2 = TacticalMap->Coord_To_Pixel_Absolute(Render_Coord());
+			zadjust = p1.Y - p2.Y;
+		}
+	}
+
+	ObjectClass *optr = target->As_ObjectClass();
+	if (optr != NULL) {
+		dest = optr->Target_Coord();
+	} else {
+		dest = target->Center_Coord();
+	}
+
+	new ElectricBoltDrawClass(
+		source, dest, zadjust,
+		weapon->ElectricBoltColor1,
+		weapon->ElectricBoltColor2,
+		weapon->ElectricBoltColor3,
+		weapon->ElectricBoltSegmentCount,
+		weapon->ElectricBoltLifetime,
+		weapon->ElectricBoltIterations,
+		weapon->ElectricBoltDeviation
+	);
+}
+
+
+/// <summary>
 /// Fetches the barrel elevation needed to hit a target.
 /// This routine is used when aiming a weapon that lobs its shot, solving the ballistic arc
 /// to where the target is predicted to be by the time the shot arrives. When no arc will
@@ -4376,19 +4418,26 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 				}
 
 				/*
-				 * Laser zap animation.
+				 * Electric bolt or laser zap animation.
 				 */
-				if (weapon->IsLaser) {
+				if (weapon->IsElectricBolt || weapon->IsLaser) {
 					BuildingClass * building = dynamic_cast<BuildingClass *>(this);
-					Laser_Zap(target, which, PrimaryWeapon != NULL ? PrimaryWeapon : weapon, COORD_NONE);
-					if (building != NULL) {
-						building->BuildingStage.Set_Stage(0);
-						building->BuildingStage.Set_Rate(0);
+					if (weapon->IsElectricBolt) {
+						Electric_Bolt_Zap(target, which, weapon, COORD_NONE);
+					} else {
+						Laser_Zap(target, which, PrimaryWeapon != NULL ? PrimaryWeapon : weapon, COORD_NONE);
 					}
-					if (Ammo <= 1 && RTTI == RTTI_BUILDING) {
-						BuildingClass * discharge = dynamic_cast<BuildingClass *>(this);
-						if (discharge != NULL) {
-							discharge->Discharge_Turret();
+					if (weapon->IsLaser) {
+						if (building != NULL) {
+							building->IsCharging = false;
+							building->BuildingStage.Set_Stage(0);
+							building->BuildingStage.Set_Rate(0);
+						}
+						if (Ammo <= 1 && RTTI == RTTI_BUILDING) {
+							BuildingClass * discharge = dynamic_cast<BuildingClass *>(this);
+							if (discharge != NULL) {
+								discharge->Discharge_Turret();
+							}
 						}
 					}
 				}

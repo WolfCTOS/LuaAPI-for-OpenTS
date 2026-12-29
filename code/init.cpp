@@ -108,6 +108,7 @@
 #include "dialog.h"
 #include "dsurface.h"
 #include "egos.h"
+#include "electricbolt.h"
 #include "empulse.h"
 #include "enviro.h"
 #include "except.h"
@@ -5787,6 +5788,7 @@ void Delete_All_Objects(void)
 	Process_Deferred_Deletion();
 
 	LaserDrawClass::All_Clear();
+	ElectricBoltDrawClass::All_Clear();
 	IonBlastClass::Delete_All();
 	MoveFlashClass::Clear_All();
 

@@ -8174,6 +8174,125 @@ Duration:
       source: code/vanimtype.cpp
       guard: null
     level: VoxelAnimTypeClass
+EBoltColor1:
+  key: EBoltColor1
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: generated
+    _provenance:
+      default_candidate: 255,255,255
+      declared_in: WeaponTypeClass
+      member: ElectricBoltColor1
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+EBoltColor2:
+  key: EBoltColor2
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: generated
+    _provenance:
+      default_candidate: 82,81,255
+      declared_in: WeaponTypeClass
+      member: ElectricBoltColor2
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+EBoltColor3:
+  key: EBoltColor3
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: generated
+    _provenance:
+      default_candidate: 82,81,255
+      declared_in: WeaponTypeClass
+      member: ElectricBoltColor3
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+EBoltDeviation:
+  key: EBoltDeviation
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ElectricBoltDeviation
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+EBoltIterations:
+  key: EBoltIterations
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ElectricBoltIterations
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+EBoltLifetime:
+  key: EBoltLifetime
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ElectricBoltLifetime
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+EBoltSegmentCount:
+  key: EBoltSegmentCount
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ElectricBoltSegmentCount
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 EMEffect:
   key: EMEffect
   scopes:
@@ -12860,6 +12979,23 @@ IsDropship:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+IsElectricBolt:
+  key: IsElectricBolt
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WeaponTypeClass
+      member: IsElectricBolt
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 IsFlamingGuy:
   key: IsFlamingGuy
   scopes:

@@ -48,6 +48,7 @@
 #include "animtype.h"
 #include "bullettype.h"
 #include "combat.h"
+#include "electricbolt.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
@@ -84,6 +85,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsCamera(false),
 	IsElectric(false),
 	IsLaser(false),
+	IsElectricBolt(false),
 	IsIonSensitive(false),
 	Burst(1),
 	Bullet(NULL),
@@ -99,6 +101,13 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	LaserInnerColor(0, 0, 0),
 	LaserOuterColor(0, 0, 0),
 	LaserOuterSpread(0, 0, 0),
+	ElectricBoltColor1(255, 255, 255),
+	ElectricBoltColor2(82, 81, 255),
+	ElectricBoltColor3(82, 81, 255),
+	ElectricBoltSegmentCount(ELECTRIC_BOLT_DEFAULT_SEGMENT_COUNT),
+	ElectricBoltLifetime(ELECTRIC_BOLT_DEFAULT_LIFETIME),
+	ElectricBoltIterations(ELECTRIC_BOLT_DEFAULT_ITERATIONS),
+	ElectricBoltDeviation(ELECTRIC_BOLT_DEFAULT_DEVIATION),
 	UseFireParticles(false),
 	UseSparkParticles(false),
 	IsRailgun(false),
@@ -207,6 +216,18 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		LaserOuterSpread = ini.Get_RGBClass(IniName, "LaserOuterSpread", LaserOuterSpread);
 		LaserDuration = ini.Get_Int(IniName, "LaserDuration", LaserDuration);
 		IsBigLaser = ini.Get_Bool(IniName, "IsBigLaser", IsBigLaser);
+		IsElectricBolt = ini.Get_Bool(IniName, "IsElectricBolt", IsElectricBolt);
+		ElectricBoltColor1 = ini.Get_RGBClass(IniName, "EBoltColor1", ElectricBoltColor1);
+		ElectricBoltColor2 = ini.Get_RGBClass(IniName, "EBoltColor2", ElectricBoltColor2);
+		ElectricBoltColor3 = ini.Get_RGBClass(IniName, "EBoltColor3", ElectricBoltColor3);
+		ElectricBoltSegmentCount = ini.Get_Int(IniName, "EBoltSegmentCount", ElectricBoltSegmentCount);
+		ElectricBoltSegmentCount = Clamp_Electric_Bolt_Segment_Count(ElectricBoltSegmentCount);
+		ElectricBoltLifetime = ini.Get_Int(IniName, "EBoltLifetime", ElectricBoltLifetime);
+		ElectricBoltLifetime = Clamp_Electric_Bolt_Lifetime(ElectricBoltLifetime);
+		ElectricBoltIterations = ini.Get_Int(IniName, "EBoltIterations", ElectricBoltIterations);
+		ElectricBoltIterations = Clamp_Electric_Bolt_Iterations(ElectricBoltIterations);
+		ElectricBoltDeviation = ini.Get_Float(IniName, "EBoltDeviation", ElectricBoltDeviation);
+		ElectricBoltDeviation = Clamp_Electric_Bolt_Deviation(ElectricBoltDeviation);
 
 		IsBright = ini.Get_Bool(IniName, "Bright", IsBright);
 		IsIonSensitive = ini.Get_Bool(IniName, "IonSensitive", IsIonSensitive);
@@ -366,6 +387,20 @@ void WeaponTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsCamera);
 	crc(IsElectric);
 	crc(IsLaser);
+	crc(ElectricBoltColor1.Get_Red());
+	crc(ElectricBoltColor1.Get_Green());
+	crc(ElectricBoltColor1.Get_Blue());
+	crc(ElectricBoltColor2.Get_Red());
+	crc(ElectricBoltColor2.Get_Green());
+	crc(ElectricBoltColor2.Get_Blue());
+	crc(ElectricBoltColor3.Get_Red());
+	crc(ElectricBoltColor3.Get_Green());
+	crc(ElectricBoltColor3.Get_Blue());
+	crc(ElectricBoltSegmentCount);
+	crc(ElectricBoltLifetime);
+	crc(ElectricBoltIterations);
+	crc(ElectricBoltDeviation);
+	crc(IsElectricBolt);
 	crc(IsIonSensitive);
 	crc(IsSuicide);
 	crc(IsDeleteOnSuicide);
@@ -418,6 +453,14 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCamera);
 	stream.Serialize(IsElectric);
 	stream.Serialize(IsLaser);
+	stream.Serialize(ElectricBoltColor1);
+	stream.Serialize(ElectricBoltColor2);
+	stream.Serialize(ElectricBoltColor3);
+	stream.Serialize(ElectricBoltSegmentCount);
+	stream.Serialize(ElectricBoltLifetime);
+	stream.Serialize(ElectricBoltIterations);
+	stream.Serialize(ElectricBoltDeviation);
+	stream.Serialize(IsElectricBolt);
 	stream.Serialize(IsIonSensitive);
 	stream.Serialize(IsSuicide);
 	stream.Serialize(IsDeleteOnSuicide);

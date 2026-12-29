@@ -1,13 +1,15 @@
 ---
 key: IsLaser
 summary: Draws a beam from the muzzle to the target as the weapon fires.
-see_also: ["LaserInnerColor", "LaserOuterColor", "LaserOuterSpread", "LaserDuration", "IsBigLaser", "Charges"]
+see_also: ["LaserInnerColor", "LaserOuterColor", "LaserOuterSpread", "LaserDuration", "IsBigLaser", "IsElectricBolt", "Charges"]
 when_omitted:
   kind: value
   value: "no"
 ---
 
 `IsLaser=yes` draws a beam from the muzzle to the target each time the weapon fires. The beam is only a visual effect. The weapon still fires its projectile, and the projectile deals all the damage when it detonates.
+
+A weapon with [`IsElectricBolt=yes`](/keys/iselectricbolt/) draws a jagged electric bolt instead of this beam; if both keys are set, the bolt is drawn and the beam and its screen glow are not.
 
 ```ini title="rules.ini"
 [MyObeliskRay] ; example WeaponType

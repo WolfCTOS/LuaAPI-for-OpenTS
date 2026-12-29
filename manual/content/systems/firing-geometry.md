@@ -13,9 +13,17 @@ keys:
   - BurstDelay2
   - BurstDelay3
   - Charges
+  - EBoltColor1
+  - EBoltColor2
+  - EBoltColor3
+  - EBoltDeviation
+  - EBoltIterations
+  - EBoltLifetime
+  - EBoltSegmentCount
   - Elite
   - FiringSyncFrame1
   - IsBigLaser
+  - IsElectricBolt
   - IsLaser
   - IsRailgun
   - IsSonic
@@ -107,7 +115,7 @@ One shot runs the steps below in order. A step that ends the shot skips every la
 11. The weapon's [`Report`](/keys/report/) sound plays at the mounting. When the projectile is [`Dropping=yes`](/keys/dropping/), it plays at the firer's center.
 12. The firing animation from the weapon's [`Anim`](/keys/anim/) list appears at the muzzle. It is attached to a firing vehicle, infantry or aircraft and moves with it. On a structure it stays where it appeared and is drawn with a depth adjustment.
 13. An `IsSonic=yes` weapon creates its sonic wave, from the muzzle to the target.
-14. An `IsLaser=yes` weapon draws its beam, from the muzzle to the target. On a structure, the beam also resets the turret's charge animation to its first frame. The structure then discharges its turret unless it has more than one round of [`Ammo`](/keys/ammo/) left, so every structure with the default unlimited `Ammo` discharges. [`Charges`](/keys/charges/) covers what that means for a charging weapon.
+14. An `IsLaser=yes` weapon draws its beam, from the muzzle to the target. An `IsElectricBolt=yes` weapon instead draws an electric bolt from the muzzle to the target, whether or not `IsLaser` is also set. On a structure, an `IsLaser=yes` shot also resets the turret's charge animation to its first frame, even when `IsElectricBolt=yes` has replaced the beam with a bolt. The structure then discharges its turret unless it has more than one round of [`Ammo`](/keys/ammo/) left, so every structure with the default unlimited `Ammo` discharges. [`Charges`](/keys/charges/) covers what that means for a charging weapon.
 15. A round of ammunition is spent.
 16. If the target is an object a human player owns, the firer reveals the area within two cells of itself to that player when it stands in that player's shroud or fog, or when it belongs to another house and that player has not yet discovered it. That player's own aircraft are exempt from the shroud and fog test. A shot at the ground reveals nothing. In a campaign, any player-controlled house counts as a human player here, and the tests use the player's own shroud, fog and discoveries.
 
@@ -121,7 +129,7 @@ Every shot uses two points on the firer, and they move differently as the gun ai
 
 The **mounting** is where the projectile is created and the point its aim is calculated from. It is the firing slot's offset turned to the gun heading, with [`TurretOffset`](/keys/turretoffset/) added to the forward distance. It ignores the barrel, so it stays in place while the gun elevates.
 
-The **muzzle** is where the firing animation, the laser beam, the sonic wave and the weapon particle effects appear. It starts from the same offset, rises by the slot's barrel thickness, then extends by the barrel length along the elevated barrel.
+The **muzzle** is where the firing animation, the laser beam or electric bolt, the sonic wave and the weapon particle effects appear. It starts from the same offset, rises by the slot's barrel thickness, then extends by the barrel length along the elevated barrel.
 
 The gun heading, and whether the points tilt with the body, depend on the kind of firer:
 
@@ -154,11 +162,11 @@ The burst counter runs from `0` up to one less than the weapon's [`Burst`](/keys
 Step 10 advances the burst counter partway through the shot, so the parts of one shot are placed with two different counter values:
 
 - **This shot's counter:** the projectile, the report sound, and the fire, spark and railgun effects.
-- **The next shot's counter:** the firing animation, the sonic wave and the laser beam.
+- **The next shot's counter:** the firing animation, the sonic wave, the laser beam and the electric bolt.
 
 The two groups appear on opposite sides of the gun when one counter value is odd and the other even. With an even `Burst` that is every shot. With an odd `Burst` it is every shot except the last of each burst.
 
-A structure with a voxel barrel works the other way, because its muzzle uses the previous counter value, which cancels the advance. There the firing animation, sonic wave and laser beam appear at the projectile's barrel, while the fire, spark and railgun effects appear at the previous shot's barrel.
+A structure with a voxel barrel works the other way, because its muzzle uses the previous counter value, which cancels the advance. There the firing animation, sonic wave, laser beam and electric bolt appear at the projectile's barrel, while the fire, spark and railgun effects appear at the previous shot's barrel.
 
 A weapon is affected only if its `Burst` is above `1` and its lateral offset is not zero. `PrimaryFirePixelOffset` places every part at one point.
 :::
@@ -176,10 +184,19 @@ Several parts of a shot take their settings from the first slot, not from the sl
 | The railgun beam, its [`AmbientDamage`](/keys/ambientdamage/), warhead and [`AttachedParticleSystem`](/keys/attachedparticlesystem/) | The muzzle | The firing slot |
 | The sonic wave's `AmbientDamage` and warhead | The firing slot's muzzle when created, then the first slot's muzzle | The first slot |
 | The laser beam's [`LaserInnerColor`](/keys/laserinnercolor/), [`LaserOuterColor`](/keys/laseroutercolor/), [`LaserOuterSpread`](/keys/laserouterspread/), [`LaserDuration`](/keys/laserduration/) and [`IsBigLaser`](/keys/isbiglaser/) | The firing slot's muzzle | The first slot |
+| The electric bolt's [`EBoltColor1`](/keys/eboltcolor1/), [`EBoltColor2`](/keys/eboltcolor2/), [`EBoltColor3`](/keys/eboltcolor3/), [`EBoltSegmentCount`](/keys/eboltsegmentcount/), [`EBoltLifetime`](/keys/eboltlifetime/), [`EBoltIterations`](/keys/eboltiterations/) and [`EBoltDeviation`](/keys/eboltdeviation/) | The firing slot's muzzle | The firing slot |
 | The barrel elevation, including the high arc from `Lobber` | Not placed | The first slot |
 | The reload delay | Not placed | The firing slot |
 
 A sonic wave starts at the muzzle of the slot that fired it. From the next frame it is redrawn from the first slot's muzzle. If the two slots have different offsets, a second-slot sonic wave therefore jumps one frame after it is fired. A [`UseFireParticles=yes`](/keys/usefireparticles/) stream also moves to the first slot's muzzle, but only on frames when the firer has a target and is still turning. [Particle systems](/systems/particle-systems/#what-each-system-behavior-reads) covers how it follows the firer.
+
+## Electric bolts
+
+An [`IsElectricBolt=yes`](/keys/iselectricbolt/) weapon draws a jagged bolt of three colored lines from the firing slot's muzzle to the target in place of a laser beam. It has no screen glow. The bolt is a drawing effect only: the shot still launches its projectile, spends a round and deals its damage normally. [`IsLaser`](/keys/islaser/) is not required, and when both flags are set the bolt is drawn and the laser is not.
+
+Each drawn frame builds each of the three strands as a polyline from the muzzle to the target. [`EBoltSegmentCount`](/keys/eboltsegmentcount/) sets the number of segments, from `0` to `32` with a default of `8`; `0` or `1` draws one straight segment. Each interior point is displaced independently on each axis by up to `floor(EBoltDeviation * distance * 23 / 256)` leptons, where `distance` is the distance from the muzzle to the target in leptons. [`EBoltDeviation`](/keys/eboltdeviation/) is limited to `0` through `8` and defaults to `1.0`; `0` draws straight lines. [`EBoltIterations`](/keys/eboltiterations/) repeats the three strands from `1` to `8` times, defaulting to `1`. [`EBoltColor1`](/keys/eboltcolor1/), [`EBoltColor2`](/keys/eboltcolor2/) and [`EBoltColor3`](/keys/eboltcolor3/) color the strands: color 2 is drawn first, then color 3, then color 1 on top. The interior displacement draws from the presentation random generator, not the synchronized simulation generator.
+
+The bolt stays at the coordinates it was created with and is removed after [`EBoltLifetime`](/keys/eboltlifetime/) game frames, from `0` to `60` with a default of `17`. A lifetime of `0` draws nothing. When fog of war is on and both the start and the target are fogged, the bolt draws nothing, and that hidden draw consumes no presentation random numbers. Drawing the bolt repeatedly does not advance its lifetime; its age advances once per game logic frame.
 
 ## Effects that hold the weapon shut
 
