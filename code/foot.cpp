@@ -93,6 +93,7 @@
 #include "_uicontrol.h"
 #include "actionline.h"
 #include "aircraft.h"
+#include "globals.h"
 #include "anim.h"
 #include "astar.h"
 #include "bench.h"
@@ -1728,7 +1729,26 @@ bool FootClass::Active_Click_With(ActionType action, ObjectClass * object, bool 
 		case ACTION_ATTACK_SUPPORT: {
 				WeaponDataStruct const * wdata = Get_Class_Weapon_Data(0);
 				bool heals = (wdata != 0 && wdata->Weapon != 0 && wdata->Weapon->Attack < 0);
-				Player_Assign_Mission(heals ? MISSION_GUARD_AREA : MISSION_GUARD, this, NULL);
+				if (heals) {
+					TechnoClass * best = NULL;
+					int best_dist = 0;
+					for (int i = 0; i < CurrentObject.Count(); i++) {
+						TechnoClass * candidate = dynamic_cast<TechnoClass *>(CurrentObject[i]);
+						if (candidate == NULL || candidate == this) continue;
+						if (candidate->House != House) continue;
+						if (candidate->RTTI == RTTI_BUILDING) continue;
+						if (candidate->Combat_Damage() <= 0) continue;
+
+						int dist = Distance(candidate);
+						if (best == NULL || dist < best_dist) {
+							best = candidate;
+							best_dist = dist;
+						}
+					}
+					Player_Assign_Mission(MISSION_GUARD_AREA, best != NULL ? (AbstractClass *)best : (AbstractClass *)this, NULL);
+				} else {
+					Player_Assign_Mission(MISSION_GUARD, this, NULL);
+				}
 			}
 			return(true);
 
