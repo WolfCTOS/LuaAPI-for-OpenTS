@@ -2021,6 +2021,21 @@ class RulesClass
 		LEPTON CrushDistance;
 
 		/*
+		**	Maximum distance from the guarded object before an area-guarding unit
+		**	will follow it when it has no active target.
+		**	Non-positive means use the legacy distance (0.75 * threat range).
+		*/
+		LEPTON EscortRange;
+
+		/*
+		**	Maximum distance from the guarded object at which an area-guarding unit
+		**	will keep engaging its target. Beyond this distance the unit abandons
+		**	the target and returns to the guarded object.
+		**	Non-positive means do not abandon a target solely due to escort distance.
+		*/
+		LEPTON AbandonTargetEscortRange;
+
+		/*
 		**	For area effect crate bonus items will affect all objects within this radius.
 		*/
 		LEPTON CrateRadius;

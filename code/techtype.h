@@ -252,6 +252,19 @@ class TechnoTypeClass : public ObjectTypeClass
 		*/
 		LEPTON ThreatRange;
 
+		/*
+		**	Area-guard follow distance for this type (cells in INI, leptons stored).
+		**	Non-positive uses the global EscortRange / legacy follow distance.
+		*/
+		LEPTON EscortRange;
+
+		/*
+		**	Distance at which an area-guarding object of this type abandons its target
+		**	and returns to the guarded object. Non-positive uses the global
+		**	AbandonTargetEscortRange / legacy no-abandon behavior.
+		*/
+		LEPTON AbandonTargetEscortRange;
+
 		// The team member with the highest rating leads its team.
 		int LeadershipRating;
 

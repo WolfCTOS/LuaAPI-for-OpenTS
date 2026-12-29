@@ -1389,14 +1389,31 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 
 	/*
 	**	Make sure that the unit has not strayed too far from the home position.
-	**	If it has, then race back to it.
+	**	If it has, then race back to it.  A positive per-type value overrides the
+	**	global rule value.  When no escort range is configured, keep the legacy
+	**	follow distance.  When no abandonment range is configured, do not abandon
+	**	an active target solely because of escort distance.
 	*/
-	int maxrange = (int)(Threat_Range(1) * 0.75);
-
 	if (ArchiveTarget != NULL) {
-		if (!IsFiring && NavCom == NULL && Distance(ArchiveTarget) > maxrange) {
-			Assign_Target(NULL);
-			Assign_Destination(ArchiveTarget);
+		LEPTON escort_range = TClass->EscortRange > 0 ? TClass->EscortRange : Rule->EscortRange;
+		LEPTON abandon_range = TClass->AbandonTargetEscortRange > 0 ? TClass->AbandonTargetEscortRange : Rule->AbandonTargetEscortRange;
+
+		if (TarCom != NULL) {
+			if (abandon_range > 0 && !IsFiring && NavCom == NULL && Distance(ArchiveTarget) > abandon_range) {
+				Assign_Target(NULL);
+				Assign_Destination(ArchiveTarget);
+			}
+		} else {
+			if (escort_range > 0) {
+				if (!IsFiring && NavCom == NULL && Distance(ArchiveTarget) > escort_range) {
+					Assign_Destination(ArchiveTarget);
+				}
+			} else {
+				int maxrange = (int)(Threat_Range(1) * 0.75);
+				if (!IsFiring && NavCom == NULL && Distance(ArchiveTarget) > maxrange) {
+					Assign_Destination(ArchiveTarget);
+				}
+			}
 		}
 
 		if (TarCom == NULL) {

@@ -291,6 +291,8 @@ RulesClass::RulesClass(void) :
 	CloseEnoughDistance(5 * CELL_LEPTON / 2),
 	StrayDistance(2 * CELL_LEPTON),
 	CrushDistance(3 * CELL_LEPTON / 2),
+	EscortRange(0),
+	AbandonTargetEscortRange(0),
 	CrateRadius(5 * CELL_LEPTON / 2),
 	HomingScatter(2 * CELL_LEPTON),
 	BallisticScatter(CELL_LEPTON),
@@ -1373,6 +1375,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		SelfHealCap = ini.Get_Float(GENERAL, "SelfHealCap", SelfHealCap);
 		StrayDistance = ini.Get_Lepton(GENERAL, "Stray", StrayDistance);
 		CloseEnoughDistance = ini.Get_Lepton(GENERAL, "CloseEnough", CloseEnoughDistance);
+		EscortRange = ini.Get_Lepton(GENERAL, "EscortRange", EscortRange);
+		AbandonTargetEscortRange = ini.Get_Lepton(GENERAL, "AbandonTargetEscortRange", AbandonTargetEscortRange);
 		IsBlendedFog = ini.Get_Bool(GENERAL, "BlendedFog", IsBlendedFog);
 		AttackingAircraftSightRange = ini.Get_Int(GENERAL, "AttackingAircraftSightRange", AttackingAircraftSightRange);
 		LeptonsPerSightIncrease = ini.Get_Int(GENERAL, "LeptonsPerSightIncrease", LeptonsPerSightIncrease);
@@ -2770,6 +2774,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Ground);
 	stream.Serialize(CratePowerups);
 	stream.Serialize(MissionControl);
+	stream.Serialize(EscortRange);
+	stream.Serialize(AbandonTargetEscortRange);
 }
 
 
@@ -3122,6 +3128,8 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(SelfHealCap);
 	crc(StrayDistance);
 	crc(CloseEnoughDistance);
+	crc(EscortRange);
+	crc(AbandonTargetEscortRange);
 	crc(IsBlendedFog);
 	checkpoint("[General] through IsBlendedFog");
 	crc(AttackingAircraftSightRange);
