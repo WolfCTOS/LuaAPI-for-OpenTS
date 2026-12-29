@@ -246,6 +246,8 @@ static void Play_Intro(bool sequenced=false);
 static void Init_Color_Remaps(void);
 static void Init_Heaps(void);
 static bool Init_Expansion_Files(void);
+static bool Add_Expansion_Mix(char const * name, bool cached, bool loose_only);
+static bool Add_CC_Expansion_Mix(const char *name);
 static bool Init_One_Time_Systems(void);
 static bool Init_Fonts(void);
 static bool Init_Bootstrap_Mixfiles(void);
@@ -1860,7 +1862,6 @@ static bool Init_Expansion_Files(void)
 #ifdef _DEMO
 	HANDLE handle;
 	WIN32_FIND_DATA ff;
-	MFCD * ptr;
 
 	/*
 	**	Before all else, cache any additional mixfiles.
@@ -1869,11 +1870,7 @@ static bool Init_Expansion_Files(void)
 
 	while (handle != INVALID_HANDLE_VALUE) {
 		if ((ff.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_TEMPORARY)) == 0) {
-
-			ptr = new MFCD(ff.cFileName, &FastKey);
-
-			ExpandMix.Add(ptr);
-			ptr->Cache();
+			Add_CC_Expansion_Mix(ff.cFileName);
 		}
 
 		if (FindNextFile(handle, &ff) == false) {
@@ -1889,10 +1886,7 @@ static bool Init_Expansion_Files(void)
 
 	while (handle != INVALID_HANDLE_VALUE) {
 		if ((ff.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_TEMPORARY)) == 0) {
-
-			ptr = new MFCD(ff.cFileName, &FastKey);
-
-			ExpandMix.Add(ptr);
+			Add_Expansion_Mix(ff.cFileName, false, false);
 		}
 
 		if (FindNextFile(handle, &ff) == false) {
@@ -2035,6 +2029,64 @@ static bool Init_Fonts(void)
 
 
 /// <summary>
+/// Returns whether an archive with the given name is already mounted in the expansion list.
+/// </summary>
+/// <param name="name">The filename of the mixfile to look for.</param>
+/// <returns>bool; Is the mixfile already mounted?</returns>
+static bool Is_Expansion_Mix_Mounted(char const * name)
+{
+	for (int index = 0; index < ExpandMix.Count(); index++) {
+		if (ExpandMix[index]->Filename == NULL) {
+			continue;
+		}
+
+		char filename[_MAX_FNAME];
+		char extension[_MAX_EXT];
+		_splitpath(ExpandMix[index]->Filename, NULL, NULL, filename, extension);
+
+		char mounted[_MAX_FNAME + _MAX_EXT];
+		_makepath(mounted, NULL, NULL, filename, extension);
+		if (stricmp(mounted, name) == 0) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Mounts a named expansion mixfile once if it is present.
+/// An archive already mounted under that name keeps its existing place in the search order.
+/// </summary>
+/// <param name="name">The filename of the mixfile to mount.</param>
+/// <param name="cached">Should the mixfile's contents be cached in RAM?</param>
+/// <param name="loose_only">Must the mixfile be a loose file rather than a member of another archive?</param>
+/// <returns>bool; Was the mixfile found and mounted?</returns>
+static bool Add_Expansion_Mix(char const * name, bool cached, bool loose_only)
+{
+	if (Is_Expansion_Mix_Mounted(name)) {
+		return(false);
+	}
+
+	bool const available = loose_only
+		? CDFileClass(name).Is_Available()
+		: CCFileClass(name).Is_Available();
+	if (!available) {
+		return(false);
+	}
+
+	MFCD * expand = new MFCD(name, &FastKey);
+
+	ExpandMix.Add(expand);
+	DebugStringNoPrefix(" %s", name);
+	if (cached) {
+		expand->Cache();
+	}
+	return(true);
+}
+
+
+/// <summary>
 /// Mounts a named expansion mixfile straight off the disk.
 /// The archive must be a loose file. Unlike its cached counterpart, this routine will not
 /// find one that is buried inside another mixfile.
@@ -2043,14 +2095,7 @@ static bool Init_Fonts(void)
 /// <returns>bool; Was the mixfile found and mounted?</returns>
 static bool Add_Raw_Expansion_Mix(const char *name)
 {
-	if (RawFileClass(name).Is_Available()) {
-		MFCD * expand = new MFCD(name, &FastKey);
-
-		ExpandMix.Add(expand);
-		DebugStringNoPrefix(" %s", name);
-		return(true);
-	}
-	return(false);
+	return(Add_Expansion_Mix(name, false, true));
 }
 
 
@@ -2063,50 +2108,35 @@ static bool Add_Raw_Expansion_Mix(const char *name)
 /// <returns>bool; Was the mixfile found and mounted?</returns>
 static bool Add_CC_Expansion_Mix(const char *name)
 {
-	if (CCFileClass(name).Is_Available()) {
-		MFCD * expand = new MFCD(name, &FastKey);
-
-		ExpandMix.Add(expand);
-		DebugStringNoPrefix(" %s", name);
-		expand->Cache();
-		return(true);
-	}
-	return(false);
+	return(Add_Expansion_Mix(name, true, false));
 }
 
 
 /// <summary>
 /// Mounts the numbered expansion mixfiles.
-/// This routine brings in the loose expansion archives and the cached ones, which is how
-/// added content gets to override what the game ships with.
+/// This routine brings in the loose expansion archives, the cached ones and the local
+/// expansion archives, which is how added content gets to override what the game ships with.
 /// </summary>
 static void Init_Expand_Mixfiles(void)
 {
-	int index;
 	char name[64];
-	MFCD * expand;
 
-	for (index = 99; index >= 0; index--) {
+	for (int index = 99; index >= 0; index--) {
 		sprintf(name, "EXPAND%02d.MIX", index);
 		// Searched for as a loose file wherever the game's files are kept, but never
 		// inside another archive.
-		if (CDFileClass(name).Is_Available()) {
-			expand = new MFCD(name, &FastKey);
-
-			ExpandMix.Add(expand);
-			DebugStringNoPrefix(" %s", name);
-		}
+		Add_Raw_Expansion_Mix(name);
 	}
 
-	for (index = 99; index >= 0; index--) {
+	for (int index = 99; index >= 0; index--) {
 		sprintf(name, "ECACHE%02d.MIX", index);
-		if (CCFileClass(name).Is_Available()) {
-			expand = new MFCD(name, &FastKey);
+		Add_CC_Expansion_Mix(name);
+	}
 
-			ExpandMix.Add(expand);
-			DebugStringNoPrefix(" %s", name);
-			expand->Cache();
-		}
+	for (int index = 99; index >= 0; index--) {
+		sprintf(name, "ELOCAL%02d.MIX", index);
+		// Searched after the cached expansion archives and before TIBSUN.MIX, CACHE.MIX and LOCAL.MIX.
+		Add_Expansion_Mix(name, false, false);
 	}
 }
 
@@ -2118,26 +2148,10 @@ static void Init_Expand_Mixfiles(void)
 /// </summary>
 static void Init_Patch_Mixfiles(void)
 {
-	MFCD * expand;
-
 	// As with the expansion archives, found loose in any of the game's folders but never
 	// inside another archive.
-	if (CDFileClass("PATCH.MIX").Is_Available()) {
-		expand = new MFCD("PATCH.MIX", &FastKey);
-
-		ExpandMix.Add(expand);
-		DebugStringNoPrefix(" %s", "PATCH.MIX");
-	}
-
-
-	if (CCFileClass("PCACHE.MIX").Is_Available()) {
-		expand = new MFCD("PCACHE.MIX", &FastKey);
-
-		ExpandMix.Add(expand);
-		DebugStringNoPrefix(" %s", "PCACHE.MIX");
-		expand->Cache();
-	}
-
+	Add_Raw_Expansion_Mix("PATCH.MIX");
+	Add_CC_Expansion_Mix("PCACHE.MIX");
 }
 
 

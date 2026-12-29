@@ -27,26 +27,31 @@ Startup mounts these archives in this order:
 | 2 | `PCACHE.MIX` | No | Yes |
 | 3 | `EXPAND99.MIX` down to `EXPAND00.MIX` | No | No |
 | 4 | `ECACHE99.MIX` down to `ECACHE00.MIX` | No | Yes |
-| 5 | `TIBSUN.MIX` | No | No |
-| 6 | `CACHE.MIX` | Yes | Yes |
-| 7 | `LOCAL.MIX` | No | No |
-| 8 | `CONQUER.MIX` | Yes | Yes |
-| 9 | Every `MAPS*.MIX`, in alphabetical order | No | No |
-| 10 | `MULTI.MIX` | No | No |
-| 11 | `SOUNDS01.MIX` | Where the Firestorm expansion is installed | Yes, when audio is available |
-| 12 | `SOUNDS.MIX` | Yes | Yes, when audio is available |
-| 13 | `SCORES.MIX`, then `SCORES01.MIX` | No | No |
-| 14 | Every `MOVIES*.MIX`, in alphabetical order | No | No |
+| 5 | `ELOCAL99.MIX` down to `ELOCAL00.MIX` | No | No |
+| 6 | `TIBSUN.MIX` | No | No |
+| 7 | `CACHE.MIX` | Yes | Yes |
+| 8 | `LOCAL.MIX` | No | No |
+| 9 | `CONQUER.MIX` | Yes | Yes |
+| 10 | Every `MAPS*.MIX`, in alphabetical order | No | No |
+| 11 | `MULTI.MIX` | No | No |
+| 12 | `SOUNDS01.MIX` | Where the Firestorm expansion is installed | Yes, when audio is available |
+| 13 | `SOUNDS.MIX` | Yes | Yes, when audio is available |
+| 14 | `SCORES.MIX`, then `SCORES01.MIX` | No | No |
+| 15 | Every `MOVIES*.MIX`, in alphabetical order | No | No |
 
 `PATCH.MIX` and the `EXPAND` archives are mounted only as loose files, never as members of another archive.
 
+The `ELOCAL` archives are searched after the cached expansion archives, so a copy they hold overrides the same name in `TIBSUN.MIX`, `CACHE.MIX`, `LOCAL.MIX` and every archive after them. A copy in `PATCH.MIX`, `PCACHE.MIX`, an `EXPAND` archive or an `ECACHE` archive overrides the `ELOCAL` copy. Lower-numbered `ELOCAL` archives are searched after higher-numbered ones: `ELOCAL99.MIX` overrides `ELOCAL00.MIX`.
+
 If a required archive is missing or cannot be cached, the game stops during startup. An optional archive that is missing is skipped, and later lookups do not search it. A deployment can therefore keep the maps and the multiplayer content loose or in other archives.
+
+The `ELOCAL` archives are mounted before the rules, art and AI files are read. A copy of `RULES.INI`, `ART.INI`, `AI.INI` or the other files those checks read therefore changes the checksum the game's own network lobby compares with joining players, as [MPLAYER.INI](/formats/multiplayer-rules/#every-player-needs-the-same-copy) describes. Loaded game data from an `ELOCAL` archive also takes part in the [start state check](/systems/out-of-sync-recovery/#games-that-differ-at-the-start) and the per-frame checksum, so machines whose `ELOCAL` archives produce different synchronized data stop at the start or go out of sync.
 
 A music track or movie whose file is not found in any archive or folder is skipped.
 
 ### Theater, side and speech archives
 
-The theater and speech archives are searched after every startup archive. The side archives are searched after the patch and expansion archives, orders 1 to 4 in the table above, and before `TIBSUN.MIX` and every archive after it. A side's copy of a name therefore overrides the copy in the game's own archives and in the theater archives, while a copy in `PATCH.MIX`, `PCACHE.MIX` or an `EXPAND` or `ECACHE` archive overrides the side's.
+The theater and speech archives are searched after every startup archive. The side archives are searched after the patch and expansion archives, orders 1 to 5 in the table above, and before `TIBSUN.MIX` and every archive after it. A side's copy of a name therefore overrides the copy in the game's own archives and in the theater archives, while a copy in `PATCH.MIX`, `PCACHE.MIX`, an `EXPAND` or `ECACHE` archive, or an `ELOCAL` archive overrides the side's.
 
 When a scenario or saved game uses a different theater from the one last loaded, the game drops the previous theater's archives and mounts the new theater's. These are `<Root>.MIX` and `<Suffix>.MIX`, both cached, then `<IsoRoot>.MIX`, not cached. [`Root`](/keys/root/), [`Suffix`](/keys/suffix/#scope-theater) and [`IsoRoot`](/keys/isoroot/) are set per theater.
 
@@ -82,7 +87,7 @@ Whether an archive is cached decides how its members can be read:
 - Many files are read only from cached archives. They include the shapes of object and animation types that are not [demand-loaded](/keys/demandload/), the game fonts, the theater palettes and the mouse cursor. A loose copy of such a file, or a copy in an archive mounted without caching, is not found.
 - Any file the game opens by name can come from either kind of archive.
 
-To replace a file of the first kind, put the replacement in `PCACHE.MIX` or an `ECACHE` archive. Do not also put a copy in an uncached archive that the game searches earlier: `PATCH.MIX` for a file in `PCACHE.MIX`, or `PATCH.MIX` or any `EXPAND` archive for a file in an `ECACHE` archive. The game finds that uncached copy first and treats the file as missing. During a match, the uncached side archives, `E<xx>SNC<nn>.MIX`, `SIDENC<nn>.MIX` and the CD archive, are searched before `TIBSUN.MIX` and every archive after it, so a copy in one of them hides a cached copy in those archives in the same way.
+To replace a file of the first kind, put the replacement in `PCACHE.MIX` or an `ECACHE` archive. Do not also put a copy in an uncached archive that the game searches earlier: `PATCH.MIX` for a file in `PCACHE.MIX`, `PATCH.MIX` or any `EXPAND` archive for a file in an `ECACHE` archive, or an `ELOCAL` archive for a file in a cached archive after it. The game finds that uncached copy first and treats the file as missing. During a match, the uncached side archives, `E<xx>SNC<nn>.MIX`, `SIDENC<nn>.MIX` and the CD archive, are searched before `TIBSUN.MIX` and every archive after it, so a copy in one of them hides a cached copy in those archives in the same way.
 
 An archive may carry a digest of its member data. The game checks it when caching the archive and leaves the archive uncached if the digest does not match.
 

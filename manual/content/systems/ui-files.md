@@ -93,7 +93,7 @@ When a scenario is read or a saved game loads, the game mounts the archives of t
 
 The game reads the pictures, the dialog font and the game fonts again when it mounts a side's archives and when a match ends. Every screen then draws with the copies the mounted archives supply, including a screen already on show, which keeps its layout and style sheets.
 
-To give each side its own version of a picture or font, put a copy in each side's `SIDEC<nn>.MIX` or `SIDENC<nn>.MIX`, and keep the copy for the menus in an archive searched after them, such as `LOCAL.MIX`. Keep the name out of the `ui` directory and the patch and expansion archives; a copy there is used everywhere instead.
+To give each side its own version of a picture or font, put a copy in each side's `SIDEC<nn>.MIX` or `SIDENC<nn>.MIX`, and keep the copy for the menus in an archive searched after them, such as `LOCAL.MIX`. Keep the name out of the `ui` directory and the patch and expansion archives; a copy there is used everywhere instead. The `ELOCAL` archives are expansion archives for this purpose and are searched before `LOCAL.MIX`.
 
 ## Window icon
 

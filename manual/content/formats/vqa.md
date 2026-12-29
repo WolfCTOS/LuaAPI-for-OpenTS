@@ -67,7 +67,7 @@ Put movies in a [MIX archive](/formats/mix/). A loose `.VQA` file in a game fold
 `SIZZLE1.VQA`, which the main menu's intro choice plays after the side's intro, is the one exception. The game reads it like any other file, so a loose copy plays and is used in place of an archived one.
 
 :::caution[Keep movies out of cached archives]
-A movie inside an archive the game caches at startup does not play. Among the patch and expansion archives, put movies in `PATCH.MIX` or an `EXPAND` archive, which are not cached, and not in `PCACHE.MIX` or an `ECACHE` archive, which are. [MIX archives](/formats/mix/#caching) lists which archives the game caches.
+A movie inside an archive the game caches at startup does not play. Among the patch and expansion archives, put movies in `PATCH.MIX`, an `EXPAND` archive or an `ELOCAL` archive, which are not cached, and not in `PCACHE.MIX` or an `ECACHE` archive, which are. [MIX archives](/formats/mix/#caching) lists which archives the game caches.
 :::
 
 ## When a movie plays
