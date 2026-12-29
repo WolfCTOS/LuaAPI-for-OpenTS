@@ -9,6 +9,8 @@ A network game tags every command with the frame on which every machine executes
 
 [Network packet validation](/systems/network-packet-validation/) owns what a packet must satisfy. [Network transport timing](/systems/network-transport-timing/) owns how each link measures its round trip and retries lost packets.
 
+The in-game options menu opens on the local machine at once and is not a scheduled command. It does not pause the game on the other machines.
+
 ## Adaptive policy
 
 A compressed game packs a run of frames into one packet. It starts at `2/6` and then adjusts both settings during play. Every player reports its measurements, and one player, the [master](/systems/out-of-sync-recovery/#the-master), evaluates the reports and sends each new timing to everyone.

@@ -452,28 +452,24 @@ bool Queue_Mission(TargetClass whom, MissionType mission, TargetClass & target, 
 }
 
 
-/***************************************************************************
- * Queue_Options -- Queue the options event.                               *
- *                                                                         *
- * INPUT:                                                                  *
- *      none.                                                              *
- *                                                                         *
- * OUTPUT:                                                                 *
- *      Was the options screen event queued successfully?                  *
- *                                                                         *
- * WARNINGS:                                                               *
- *      none.                                                              *
- *                                                                         *
- * HISTORY:                                                                *
- *   09/21/1995 JLB : Created.                                             *
- *=========================================================================*/
+/// <summary>
+/// Requests the in-game options dialog on this machine.
+/// The request is refused while the player is marked to win, lose or die, or while another
+/// special dialog is already pending. Opening locally keeps a network game from waiting for
+/// the synchronized event queue.
+/// </summary>
+/// <returns>Whether the dialog request was accepted.</returns>
 bool Queue_Options(void)
 {
 	if (PlayerPtr->IsToWin || PlayerPtr->IsToLose || PlayerPtr->IsToDie) {
 		return(false);
 	}
 
-	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::OPTIONS));
+	if (SpecialDialog != SDLG_NONE) {
+		return(false);
+	}
+
+	SpecialDialog = SDLG_OPTIONS;
 	return(true);
 
 }		/* end of Queue_Options */
