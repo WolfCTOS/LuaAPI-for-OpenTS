@@ -676,6 +676,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsNoAutoFire;
 
 		/*
+		 * If this object may acquire targets on its own while it moves, guards or guards an
+		 * area, then this flag will be true.
+		 */
+		bool CanPassiveAcquire;
+
+		/*
 		**	Some units are equipped with a rotating radar dish. These units have special
 		**	animation processing. The rotating radar dish is similar to a turret, but
 		**	always rotates and does not affect combat.

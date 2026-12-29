@@ -3263,7 +3263,7 @@ int AircraftClass::Do_MISSION_GUARD(void)
 	**	Perform a special check to hunt for harvesters that are outside of the protective
 	**	shield of their base.
 	*/
-	if (!House->Is_Human_Player() && House->State != STATE_ATTACKED) {
+	if (Can_Passive_Acquire() && !House->Is_Human_Player() && House->State != STATE_ATTACKED) {
 		AbstractClass * target = House->Find_Juicy_Target(this);
 
 		if (target != NULL) {

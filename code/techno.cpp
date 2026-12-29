@@ -634,6 +634,22 @@ bool TechnoClass::May_Retaliate_Against(TechnoClass const * target) const
 
 
 /// <summary>
+/// Reports whether this object may choose targets on its own while moving, guarding or guarding
+/// an area. An unarmed object and an engineer owned by a human player may not.
+/// </summary>
+bool TechnoClass::Can_Passive_Acquire(void) const
+{
+	if (!TClass->CanPassiveAcquire || !Is_Weapon_Equipped()) {
+		return(false);
+	}
+	if (Is_Renovator() && House->Is_Human_Player()) {
+		return(false);
+	}
+	return(true);
+}
+
+
+/// <summary>
 /// Classifies this object for the projectiles that may hit it. An Underwater=yes object that is
 /// not in the air is submerged from the moment it starts to cloak until it has fully uncloaked.
 /// </summary>

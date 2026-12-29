@@ -4954,7 +4954,7 @@ int BuildingClass::Do_MISSION_GUARD(void)
 			/*
 			**	If there is no target available, then search for one.
 			*/
-			if (TarCom == NULL) {
+			if (TarCom == NULL && Can_Passive_Acquire()) {
 				ThreatType threat = THREAT_NORMAL;
 				Assign_Target(Greatest_Threat(threat, PositionCoord, false));
 			}

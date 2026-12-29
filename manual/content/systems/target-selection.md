@@ -8,6 +8,7 @@ keys:
   - AN
   - AS
   - AV
+  - CanPassiveAcquire
   - ComputerBaseDefenseResponse
   - Elite
   - EnemyHouseThreatBonus
@@ -143,7 +144,7 @@ The middle column gives each scan's shape and reach. A *ring* scan walks whole r
 
 | Mission | Scan | Notes |
 | --- | --- | --- |
-| Guard | Ring, guard radius | Not run on an engineer. An aircraft seldom reaches this scan. It attacks a target it already holds, returns to idle handling at cruising height, and does not scan while landed unless it is docked. A human-owned aircraft scans only while airborne. A computer-owned aircraft whose house is not under attack first looks for an enemy vehicle outside that vehicle's base, preferring near ones and ones that cannot fire at aircraft. If it finds one, it attacks it without scanning |
+| Guard | Ring, guard radius | Not run on an unarmed object or an engineer owned by a human player. An aircraft seldom reaches this scan. It attacks a target it already holds, returns to idle handling at cruising height, and does not scan while landed unless it is docked. A human-owned aircraft scans only while airborne. A computer-owned aircraft whose house is not under attack first looks for an enemy vehicle outside that vehicle's base, preferring near ones and ones that cannot fire at aircraft. If it finds one, it attacks it without scanning |
 | Guard area | Ring, area radius, from the home position | Runs only while the object has no target |
 | Patrol | Ring, patrol radius, from the object, then re-scanned from the patrol cell | An aircraft on patrol with ammunition left runs only the first scan |
 | Move | Ring, guard radius | Runs only while the object has no target, only for a computer [house](/glossary/#house), never on an aircraft, and never for a member of a [`Suicide=yes`](/keys/suicide/#scope-teamtype) team |
@@ -160,6 +161,8 @@ Three conditions stop a scan before it starts. **Any of** them is enough, and ea
 - [`NoAutoFire=yes`](/keys/noautofire/) on the object's type;
 - the object is in Guard, and it can cloak (from its type or a cloaking crate) or holds the `CLOAK` ability;
 - [`DeployToFire=yes`](/keys/deploytofire/) on a vehicle.
+
+A separate check applies to automatic acquisition in the Move, Guard and Guard area missions for objects of any owner: a type with [`CanPassiveAcquire=no`](/keys/canpassiveacquire/) does not acquire targets in these missions. This includes the Guard scan of an armed building and the vehicle search a computer-owned aircraft makes in Guard. The same check also requires a primary weapon and rejects an engineer owned by a human player. Patrol, Hunt, Rescue and team missions do not use this check, so `CanPassiveAcquire=no` leaves their scans alone. `NoAutoFire` and `CanPassiveAcquire` are independent: either can stop a scan, and `NoAutoFire` also stops the scans outside these three missions for a human-owned object.
 
 ### Scan radius
 
