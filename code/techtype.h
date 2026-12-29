@@ -487,6 +487,13 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsTrainable;
 
 		/*
+		 * If this object should award no killer rewards when destroyed, then this flag will be
+		 * true. The killer gets no experience, no points and no destroyed-or-killed tally, and
+		 * the kill does not record who last hurt it.
+		 */
+		bool DontScore;
+
+		/*
 		 * If this object throws sparks once it has been hurt, then this flag will be true. The
 		 * spark system is picked from the DamageParticleSystems list and appears once the
 		 * object drops below the condition yellow health level.

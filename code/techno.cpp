@@ -5043,24 +5043,28 @@ bool TechnoClass::Captured(HouseClass * newowner)
 		/*
 		**	Special kill record logic for capture process.
 		*/
-		newowner->PointTotal += TClass->Cost_Of(House);
+		if (!TClass->DontScore) {
+			newowner->PointTotal += TClass->Cost_Of(House);
+		}
 		House->Tracking_Remove(this);
 		newowner->Tracking_Add(this);
-		switch ((RTTIType)RTTI) {
-			case RTTI_BUILDING:
-				newowner->BuildingsKilled[Owner()]++;
-				break;
+		if (!TClass->DontScore) {
+			switch ((RTTIType)RTTI) {
+				case RTTI_BUILDING:
+					newowner->BuildingsKilled[Owner()]++;
+					break;
 
-			case RTTI_AIRCRAFT:
-			case RTTI_INFANTRY:
-			case RTTI_UNIT:
-				newowner->UnitsKilled[Owner()]++;
-				break;
+				case RTTI_AIRCRAFT:
+				case RTTI_INFANTRY:
+				case RTTI_UNIT:
+					newowner->UnitsKilled[Owner()]++;
+					break;
 
-			default:
-				break;
+				default:
+					break;
+			}
+			House->WhoLastHurtMe = newowner->Class->House;
 		}
-		House->WhoLastHurtMe = newowner->Class->House;
 
 		if (!IsInLimbo) {
 			Mark(MARK_UP);
@@ -5501,6 +5505,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 void TechnoClass::Record_The_Kill(TechnoClass * source)
 {
 	int total_recorded = 0;
+	bool dont_score = TClass->DontScore;
 
 	int points = TClass->Cost_Of(House);
 
@@ -5520,7 +5525,7 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 		if (IsActive && Tag) Tag->Spring(TEVENT_DESTROYED_ANY_X, this);
 	}
 
-	if (source != NULL) {
+	if (source != NULL && !dont_score) {
 		if (source->TClass->IsTrainable && !House->Is_Ally(source)) {
 			source->Veterancy.Made_A_Kill(source->TClass->Cost_Of(House), points);
 		}
@@ -5541,7 +5546,7 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 						House->BuildingsLost++;
 					}
 
-					if (source != NULL) {
+					if (source != NULL && !dont_score) {
 						source->House->DestroyedBuildings->Increment_Unit_Total(((BuildingClass*)this)->Class->HeapID);
 						source->House->BuildingsKilled[Owner()]++;
 					}
@@ -5550,26 +5555,26 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 			break;
 
 		case RTTI_AIRCRAFT:
-			if (source != NULL) {
+			if (source != NULL && !dont_score) {
 				source->House->DestroyedAircraft->Increment_Unit_Total(((AircraftClass*)this)->Class->HeapID);
 				total_recorded++;
 			}
 			//Fall through.....
 		case RTTI_INFANTRY:
-			if (source != NULL && !total_recorded) {
+			if (source != NULL && !dont_score && !total_recorded) {
 				source->House->DestroyedInfantry->Increment_Unit_Total(((InfantryClass*)this)->Class->HeapID);
 				total_recorded++;
 			}
 			//Fall through.....
 		case RTTI_UNIT:
-			if (source != NULL && !total_recorded) {
+			if (source != NULL && !dont_score && !total_recorded) {
 				source->House->DestroyedUnits->Increment_Unit_Total(((UnitClass*)this)->Class->HeapID);
 				total_recorded++;
 			}
 
 
 			House->UnitsLost++;
-			if (source != NULL) source->House->UnitsKilled[Owner()]++;
+			if (source != NULL && !dont_score) source->House->UnitsKilled[Owner()]++;
 			break;
 
 		default:

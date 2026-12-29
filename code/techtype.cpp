@@ -179,6 +179,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsDetectDisguise(false),
 	IsMoveToShroud(true),
 	IsTrainable(true),
+	DontScore(false),
 	IsDamageSparks(true),
 	IsTargetLaser(false),
 	IsImmuneToVeins(false),
@@ -667,6 +668,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Risk = ini.Get_Int(Name(), "ThreatPosed", Risk);
 		Ownable = ini.Get_Owners(Name(), "Owner", Ownable);
 		IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
+		DontScore = ini.Get_Bool(Name(), "DontScore", DontScore);
 		IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
 		IsRepairable = ini.Get_Bool(Name(), "Repairable", IsRepairable);
 		IsInvisible = ini.Get_Bool(Name(), "Invisible", IsInvisible);
@@ -1090,6 +1092,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDetectDisguise);
 	stream.Serialize(IsMoveToShroud);
 	stream.Serialize(IsTrainable);
+	stream.Serialize(DontScore);
 	stream.Serialize(IsDamageSparks);
 	stream.Serialize(IsTargetLaser);
 	stream.Serialize(IsImmuneToVeins);
@@ -1243,6 +1246,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(IsDetectDisguise);
 	crc(IsMoveToShroud);
 	crc(IsTrainable);
+	crc(DontScore);
 	crc(IsDamageSparks);
 	crc(IsTargetLaser);
 	crc(IsImmuneToVeins);
