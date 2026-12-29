@@ -50,6 +50,12 @@ class Launch::Game
 		static constexpr int DIFFICULTY_COUNT = 3;
 		static constexpr int NAME_LENGTH_MAX = 63;
 
+		// One scenario global variable with a value other than 1, as the request gives it.
+		struct GlobalValueType {
+			int Index = 0;
+			int Value = 0;
+		};
+
 		// A player as the request gives it. Allies are positions in the player list, ascending.
 		struct PlayerType {
 			std::string Name;
@@ -119,7 +125,7 @@ class Launch::Game
 			int Countries = 0;
 			int Colors = 0;
 			int Campaigns = 0;
-			int GlobalFlags = 0;
+			int GlobalFlags = 0; // the number of global variables, numbered from 0
 		};
 
 		static std::span<OptionEntry const> Option_Table(void);
@@ -133,8 +139,12 @@ class Launch::Game
 		std::vector<PlayerType> Players;
 		OptionsType Options;
 		bool Anonymous = false;
-		// The scenario's global flags a campaign mission starts with set, ascending.
+		// The scenario's global flags a campaign mission starts with set, ascending. A flag
+		// that is also listed in GlobalValues takes that value.
 		std::vector<int> GlobalFlags;
+		// The scenario's global variables that start with another value, ascending by index.
+		// These are applied after GlobalFlags, so an index listed in both keeps this value.
+		std::vector<GlobalValueType> GlobalValues;
 };
 
 

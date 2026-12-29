@@ -1259,7 +1259,7 @@ restart:
 			}
 		}
 
-		// The mission read clears these, so a launch file's carried-over flags are set after it.
+		// The mission read clears these, so a launch file's carried-over values are set after it.
 		if (Launch::Is_Active() && Session.Type == GAME_NORMAL) {
 			for (int index = 0; index < ARRAY_SIZE(Environment.Globals); index++) {
 				Scen->Set_Global_To(index, Environment.Globals[index]);

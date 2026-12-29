@@ -10,6 +10,7 @@
 
 #include "spawnerconfig.h"
 
+#include "dbgprint.h"
 #include "ini.h"
 #include "launch/gamelaunch.h"
 #include "launch/launchmessages.h"
@@ -18,11 +19,15 @@
 #include "diff.hh"
 
 #include <algorithm>
+#include <cctype>
+#include <charconv>
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <string_view>
+#include <system_error>
 #include <vector>
 
 
@@ -67,6 +72,45 @@ int Read_Slot_Int(INIClass const & ini, char const * section, int slot, int fall
 std::string Seat_Section(int position)
 {
 	return(position == 0 ? SETTINGS : "Other" + std::to_string(position));
+}
+
+
+/// <summary>
+/// Reads one scenario variable value from a launch file: a signed 32-bit decimal
+/// integer, or a yes/no flag, which reads as 1 or 0.
+/// </summary>
+bool Parse_Global_Value(std::string const & text, std::int32_t & value)
+{
+	if (text.empty()) {
+		value = 0;
+		return(true);
+	}
+
+	char const first = text.front();
+	if (first == '+' || first == '-' || std::isdigit(static_cast<unsigned char>(first))) {
+		std::string_view number = text;
+		if (number.front() == '+') {
+			number.remove_prefix(1);
+			if (number.empty() || !std::isdigit(static_cast<unsigned char>(number.front()))) {
+				return(false);
+			}
+		}
+
+		std::int32_t parsed = 0;
+		std::from_chars_result const result = std::from_chars(number.data(), number.data() + number.size(), parsed, 10);
+		if (result.ec != std::errc() || result.ptr != number.data() + number.size()) {
+			return(false);
+		}
+		value = parsed;
+		return(true);
+	}
+
+	std::optional<bool> const flag = Parse_Boolean(text.c_str());
+	if (!flag) {
+		return(false);
+	}
+	value = *flag ? 1 : 0;
+	return(true);
 }
 
 
@@ -358,8 +402,15 @@ void Spawner::Config::To_Request(Launch::Message::Request & request) const
 	if (type == LaunchType::Campaign) {
 		game.Kind = Launch::GameKind::GAME_KIND_CAMPAIGN;
 		for (int index = 0; index < GLOBAL_FLAG_COUNT; index++) {
-			if (GlobalFlags[index]) {
-				game.GlobalFlags.push_back(index);
+			if (GlobalFlags[index] == 0) {
+				continue;
+			}
+			game.GlobalFlags.push_back(index);
+			if (GlobalFlags[index] != 1) {
+				Launch::Game::GlobalValueType variable;
+				variable.Index = index;
+				variable.Value = GlobalFlags[index];
+				game.GlobalValues.push_back(variable);
 			}
 		}
 
@@ -509,7 +560,7 @@ std::string Spawner::Config::Describe_Fault(Launch::FaultSite const & site, std:
 		where = "[Tunnel] Ip";
 	} else if (site.Field == "network.tunnel.port") {
 		where = "[Tunnel] Port";
-	} else if (site.Field == "global_flags") {
+	} else if (site.Field == "global_flags" || site.Field == "global_values") {
 		where = "[GlobalFlags]";
 	} else if (site.Player >= 0 && site.Player < SLOT_COUNT) {
 		// A campaign request lists only the local player, whatever slot the file gave them.
@@ -633,8 +684,17 @@ void Spawner::Config::Read_INI(INIClass const & ini)
 	}
 
 	for (int index = 0; index < GLOBAL_FLAG_COUNT; index++) {
-		std::string entry = "GlobalFlag" + std::to_string(index);
-		GlobalFlags[index] = ini.Get_Bool("GlobalFlags", entry.c_str(), false);
+		std::string const entry = "GlobalFlag" + std::to_string(index);
+		std::string const text = ini.Get_String("GlobalFlags", entry.c_str());
+		std::int32_t value = 0;
+		if (text.empty()) {
+			GlobalFlags[index] = 0;
+		} else if (Parse_Global_Value(text, value)) {
+			GlobalFlags[index] = value;
+		} else {
+			GlobalFlags[index] = 0;
+			DebugString("SPAWN.INI [GlobalFlags] %s=%s is not a signed 32-bit integer or flag; using 0.\n", entry.c_str(), text.c_str());
+		}
 	}
 
 	Read_Slots(ini);

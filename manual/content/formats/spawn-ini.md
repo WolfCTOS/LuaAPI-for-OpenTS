@@ -84,7 +84,7 @@ A person who played in the save but is left out of the file keeps their house, a
 
 The two difficulty keys are independent, so the file can pair any player difficulty with any computer difficulty. The menu's Hard setting is `DifficultyModeHuman=2` with `DifficultyModeComputer=0`. A restart or the next mission keeps the pair.
 
-`[GlobalFlags]` sets the scenario flags a mission chain carries forward. Each entry, `GlobalFlag0` to `GlobalFlag49`, is `yes` or `no`. The flags are set as the mission starts, so a mission launched partway through a chain begins in the state the earlier missions left.
+`[GlobalFlags]` sets the global variables a mission chain carries forward. Each entry, `GlobalFlag0` to `GlobalFlag499`, is a signed 32-bit integer; `yes` and `no` are still accepted as `1` and `0`. Zero is clear and any other value is set. An entry whose value is not a whole signed 32-bit integer or a yes/no flag reads as `0` and is written to the debug log. The values are applied as the mission starts, so a mission launched partway through a chain begins in the state the earlier missions left. [Trigger variables](/formats/variable-names/) covers the variables and their values.
 
 The game's startup movies are skipped, but the mission's own movies and [briefing](/keys/brief/) play as they do from the menu.
 

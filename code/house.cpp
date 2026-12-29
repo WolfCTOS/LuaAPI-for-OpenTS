@@ -786,7 +786,7 @@ void HouseClass::Debug_Dump(MonoClass * mono) const
 
 	for (int index = 0; index < ARRAY_SIZE(Scen->GlobalFlags); index++) {
 		mono->Set_Cursor(1+index, 15);
-		if (Scen->GlobalFlags[index].Value) {
+		if (Scen->GlobalFlags[index].Value != 0) {
 			mono->Print("1");
 		} else {
 			mono->Print("0");

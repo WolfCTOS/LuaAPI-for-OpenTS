@@ -126,6 +126,12 @@ namespace Launch::Message
 		UnknownFields Unknown;
 	};
 
+	struct GlobalValue {
+		std::uint32_t Index = 0;
+		std::int32_t Value = 0;
+		UnknownFields Unknown;
+	};
+
 	// The Game message: what every machine in a game shares. A replay stores one as LNCH.
 	struct Game {
 		GameKind Kind = GameKind::GAME_KIND_UNKNOWN;
@@ -134,6 +140,7 @@ namespace Launch::Message
 		std::vector<Option> Options;
 		bool Anonymous = false;
 		std::vector<std::uint32_t> GlobalFlags;
+		std::vector<GlobalValue> GlobalValues;
 		UnknownFields Unknown;
 	};
 

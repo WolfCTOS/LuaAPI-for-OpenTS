@@ -13,7 +13,7 @@ SkipMapSelect=yes
 NextScenario=Maps/Missions/GDI2A.MAP
 ```
 
-The name is used only when the won mission sets [`SkipMapSelect=yes`](/keys/skipmapselect/) and global variable `1` is clear. When that variable is set, [`AltNextScenario`](/keys/altnextscenario/) is used instead.
+The name is used only when the won mission sets [`SkipMapSelect=yes`](/keys/skipmapselect/) and global variable `1` is `0`. When that variable is nonzero, [`AltNextScenario`](/keys/altnextscenario/) is used instead.
 
 The game does not load the named file directly. It compares the name, ignoring case, with the scenario of each stage the current stage leads to, and advances the campaign to the first match. Write the same path the progression data records for that stage. [Campaign progression](/systems/campaign-progression/#campaigns-and-stages) covers where that data lives.
 

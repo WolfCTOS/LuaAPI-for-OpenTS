@@ -16,7 +16,7 @@ The value is a waypoint number, not a cell number. It names an entry of the map'
 
 If the map places no waypoint with this number, the engine places it at the center of the [playfield](/glossary/#playable-area) and opens the view there.
 
-When a mission starts with global flag `0` set, the view opens on [`AltHomeCell`](/keys/althomecell/) and this key is not used.
+When a mission starts with global variable `0` nonzero, the view opens on [`AltHomeCell`](/keys/althomecell/) and this key is not used.
 
 In skirmish and multiplayer games, the view opens over the player's own starting objects, and this key does not move it.
 

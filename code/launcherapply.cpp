@@ -101,10 +101,17 @@ void Apply_Campaign(Launch::Game const & game, Launch::Machine const & machine)
 	CustomSeed = game.Seed;
 	Scen->Campaign = (CampaignType)options.Campaign;
 
-	// A launched campaign starts with only the global flags the launch lists.
+	// A launched campaign starts with only the global variables the launch lists.
 	new (&Environment) EnvironmentClass;
 	for (int flag : game.GlobalFlags) {
-		Environment.Globals[flag] = true;
+		if (flag >= 0 && flag < ARRAY_SIZE(Environment.Globals)) {
+			Environment.Globals[flag] = 1;
+		}
+	}
+	for (Launch::Game::GlobalValueType const & variable : game.GlobalValues) {
+		if (variable.Index >= 0 && variable.Index < ARRAY_SIZE(Environment.Globals)) {
+			Environment.Globals[variable.Index] = variable.Value;
+		}
 	}
 
 	std::snprintf(Scen->ScenarioName, sizeof(Scen->ScenarioName), "%s", machine.MapPath.c_str());

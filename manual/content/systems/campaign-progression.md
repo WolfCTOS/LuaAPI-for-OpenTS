@@ -1,6 +1,6 @@
 ---
 title: Campaign progression and carry-over
-summary: "Runs the sequence from winning a campaign mission to starting the next one, and carries the global flags, spare money, mission timer and campaign stage across."
+summary: "Runs the sequence from winning a campaign mission to starting the next one, and carries the global variables, spare money, mission timer and campaign stage across."
 category: maps-scenarios
 keys:
   - NextScenario
@@ -98,17 +98,17 @@ The game copies five items out of the won mission and applies four of them to th
 
 | Carried | Taken from the won mission | Put into the next mission |
 | --- | --- | --- |
-| The 50 global flags | Their values when the mission ended | Set on the new mission before its first game frame |
+| The 500 global variables | Their signed 32-bit values when the mission ended | Set on the new mission before its first game frame |
 | Spare money | The player's money, including the value of stored Tiberium | A share of it granted as credits, as [Money](#money) describes |
 | The mission timer | Its remaining count | Restored and restarted, only if the new mission sets [`TimerInherit=yes`](/keys/timerinherit/) and the count is above zero |
 | Difficulty | The player's difficulty slot | Not applied. The new mission [handicaps each house](/systems/difficulty/#when-a-house-is-re-handicapped) as it reads the house |
 | The stage | The stage number the advance chose | Replaces the new mission's stage number |
 
-The global flags are the ones [Global Set](/mapping/actions/taction-set-global/) sets and [Global is set](/mapping/events/tevent-global-set/) tests. Their names come from the rules, not from any one mission, so flag 7 means the same thing in every mission of a campaign. Local flags are not carried.
+The global variables are the ones [Global Set](/mapping/actions/taction-set-global/) sets and [Global is set](/mapping/events/tevent-global-set/) tests. Each is a signed 32-bit integer; zero is clear and any other value is set. Their names come from the rules, not from any one mission, so variable 7 means the same thing in every mission of a campaign. Local variables are not carried. [Trigger variables](/formats/variable-names/) covers their storage and values.
 
-The carried value of global flag `0` also decides where the new mission's view opens: at [`AltHomeCell`](/keys/althomecell/) when the flag is set, and at [`HomeCell`](/keys/homecell/) when it is clear.
+The carried value of global variable `0` also decides where the new mission's view opens: at [`AltHomeCell`](/keys/althomecell/) when the value is nonzero, and at [`HomeCell`](/keys/homecell/) when it is `0`.
 
-The carried state is cleared when the player starts a new campaign or a single scenario from the main menu. A campaign mission started from a launch file also clears it, then sets the global flags [the launch file](/formats/spawn-ini/#a-campaign-mission) lists.
+The carried state is cleared when the player starts a new campaign or a single scenario from the main menu. A campaign mission started from a launch file also clears it, then sets the global variable values [the launch file](/formats/spawn-ini/#a-campaign-mission) lists.
 
 Save games store the carried state, so loading a save restores it as it stood when the save was written.
 
@@ -135,7 +135,7 @@ The carried amount is not used up. Each replay or restart of the mission grants 
 
 By default, winning opens the map selection screen, showing the stages the current stage leads to. The player must click one of them; the screen offers no way to leave without choosing. The chosen stage's mission loads next.
 
-With [`SkipMapSelect=yes`](/keys/skipmapselect/), the mission names its successor. The game takes [`NextScenario`](/keys/nextscenario/), or [`AltNextScenario`](/keys/altnextscenario/) when global flag `1` is set. It then compares that name, ignoring case, with the `Scenario=` value of each stage the current stage leads to, and takes the first match. A name that none of those stages lists is not loaded, even when a mission file of that name exists.
+With [`SkipMapSelect=yes`](/keys/skipmapselect/), the mission names its successor. The game takes [`NextScenario`](/keys/nextscenario/), or [`AltNextScenario`](/keys/altnextscenario/) when global variable `1` is nonzero. It then compares that name, ignoring case, with the `Scenario=` value of each stage the current stage leads to, and takes the first match. A name that none of those stages lists is not loaded, even when a mission file of that name exists.
 
 ### When the choice fails
 

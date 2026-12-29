@@ -246,27 +246,23 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			break;
 
 		case TEVENT_GLOBAL_SET: {
-			bool value;
-			Scen->Fetch_Global_Value(Data.Value, value);
-			return(value);
+			int value = 0;
+			return(Scen->Fetch_Global_Value(Data.Value, value) && value != 0);
 		}
 
 		case TEVENT_GLOBAL_CLEAR: {
-			bool value;
-			Scen->Fetch_Global_Value(Data.Value, value);
-			return(!value);
+			int value = 0;
+			return(Scen->Fetch_Global_Value(Data.Value, value) && value == 0);
 		}
 
 		case TEVENT_LOCAL_SET: {
-			bool value;
-			Scen->Fetch_Local_Value(Data.Value, value);
-			return(value);
+			int value = 0;
+			return(Scen->Fetch_Local_Value(Data.Value, value) && value != 0);
 		}
 
 		case TEVENT_LOCAL_CLEAR: {
-			bool value;
-			Scen->Fetch_Local_Value(Data.Value, value);
-			return(!value);
+			int value = 0;
+			return(Scen->Fetch_Local_Value(Data.Value, value) && value == 0);
 		}
 
 		case TEVENT_MISSION_TIMER_EXPIRED:

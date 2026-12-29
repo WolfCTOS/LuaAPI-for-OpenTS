@@ -13,6 +13,8 @@
 
 #include "diff.hh"
 
+#include <cstdint>
+
 
 class SaveStreamClass;
 
@@ -33,11 +35,11 @@ class EnvironmentClass
 	//private:
 	public:
 		/*
-		 * These are the scenario global flags as they stood when the previous mission ended.
-		 * They are handed back to the new scenario as it starts, which is how a campaign
-		 * remembers what the player did in an earlier mission.
+		 * These are the scenario global variables as they stood when the previous mission
+		 * ended. They are handed back to the new scenario as it starts, which is how a
+		 * campaign remembers what the player did in an earlier mission.
 		 */
-		bool Globals[50];
+		std::int32_t Globals[500];
 
 		/*
 		 * This is the money the player still had when the previous mission was won. The new

@@ -24,6 +24,9 @@
 
 EnvironmentClass Environment;
 
+static_assert(ARRAY_SIZE(Environment.Globals) == SCEN_GLOBAL_COUNT,
+	"the carry over environment holds every scenario global");
+
 
 /// <summary>
 /// Creates the carry over environment in its empty state.
@@ -36,8 +39,8 @@ EnvironmentClass::EnvironmentClass(void):
 	Difficulty(DIFF_NORMAL),
 	Stage(0)
 {
-	for (int i = 0; i < 50; i++) {
-		Globals[i] = false;
+	for (int i = 0; i < ARRAY_SIZE(Globals); i++) {
+		Globals[i] = 0;
 	}
 }
 
@@ -54,13 +57,13 @@ EnvironmentClass::~EnvironmentClass(void)
 /// <summary>
 /// Captures the state that carries over into the next mission.
 /// This routine is called as a campaign mission is won, before the next scenario is
-/// started. The global flags, spare money, mission timer, difficulty and stage are
+/// started. The global variables, spare money, mission timer, difficulty and stage are
 /// remembered here. The next scenario assigns house handicaps while reading its houses;
 /// Restore hands the remaining campaign state to the new mission afterward.
 /// </summary>
 void EnvironmentClass::Store(void)
 {
-	for (int i = 0; i < 50; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Globals); i++) {
 		Globals[i] = Scen->GlobalFlags[i].Value;
 	}
 
@@ -74,12 +77,12 @@ void EnvironmentClass::Store(void)
 /// <summary>
 /// Applies the remembered carry over state to the new mission.
 /// This routine is called once the next scenario in the campaign has been started. It
-/// restores the global flags, grants the player whatever share of the previous mission's
+/// restores the global variables, grants the player whatever share of the previous mission's
 /// money the scenario allows and resumes an inherited mission timer.
 /// </summary>
 void EnvironmentClass::Restore(void)
 {
-	for (int i = 0; i < 50; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Globals); i++) {
 		Scen->Set_Global_To(i, Globals[i]);
 	}
 

@@ -1261,25 +1261,25 @@ bool TActionClass::TAction_CREEP_SHADOW(HouseClass * , ObjectClass * , TriggerCl
 
 
 /// <summary>
-/// Sets a scenario global variable.
+/// Sets a scenario global variable to 1.
 /// This routine handles the trigger action that switches a global on. Mission designers use
 /// these globals to chain one scenario event onto another.
 /// </summary>
 bool TActionClass::TAction_SET_GLOBAL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Scen->Set_Global_To(Data.Value, true);
+	Scen->Set_Global_To(Data.Value, 1);
 	return(true);
 }
 
 
 /// <summary>
-/// Clears a scenario global variable.
+/// Clears a scenario global variable to 0.
 /// This routine handles the trigger action that switches a global off so that any trigger
 /// watching for it will stop firing.
 /// </summary>
 bool TActionClass::TAction_CLEAR_GLOBAL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Scen->Set_Global_To(Data.Value, false);
+	Scen->Set_Global_To(Data.Value, 0);
 	return(true);
 }
 
@@ -2263,25 +2263,25 @@ bool TActionClass::TAction_RADAR_EVENT(HouseClass * , ObjectClass * , TriggerCla
 
 
 /// <summary>
-/// Sets one of the scenario's local variables.
-/// Local variables are the scenario's own flags, and triggers watch them to chain one
+/// Sets one of the scenario's local variables to 1.
+/// Local variables are the scenario's own values, and triggers watch them to chain one
 /// piece of scripting onto another.
 /// </summary>
 bool TActionClass::TAction_SET_LOCAL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Scen->Set_Local_To(Data.Value, true);
+	Scen->Set_Local_To(Data.Value, 1);
 	return(true);
 }
 
 
 /// <summary>
-/// Clears one of the scenario's local variables.
-/// Local variables are the scenario's own flags, and triggers watch them to chain one
+/// Clears one of the scenario's local variables to 0.
+/// Local variables are the scenario's own values, and triggers watch them to chain one
 /// piece of scripting onto another.
 /// </summary>
 bool TActionClass::TAction_CLEAR_LOCAL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Scen->Set_Local_To(Data.Value, false);
+	Scen->Set_Local_To(Data.Value, 0);
 	return(true);
 }
 

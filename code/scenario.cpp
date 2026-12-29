@@ -184,6 +184,12 @@
 #include "bench.hh"
 
 #include <algorithm>
+#include <cctype>
+#include <charconv>
+#include <cstring>
+#include <string>
+#include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -198,6 +204,75 @@ static Cell const Clip_Move(Cell const & cell, FacingType facing, int dist);
 static void Multiplayer_Last_Minute_Fixups(bool official = true);
 static char const * Pick_Load_Background_Name(Point2D & text_pos);
 static int Load_Scenario_File(CCINIClass & ini, char const * name, bool withdigest);
+
+namespace {
+
+// A variable name is stored in a 40-byte field with its closing null.
+bool Set_Variable_Name(char * field, std::string_view name)
+{
+	while (!name.empty() && std::isspace(static_cast<unsigned char>(name.front()))) {
+		name.remove_prefix(1);
+	}
+	while (!name.empty() && std::isspace(static_cast<unsigned char>(name.back()))) {
+		name.remove_suffix(1);
+	}
+	if (name.empty() || name.size() >= SCEN_VARIABLE_NAME_LENGTH) {
+		return(false);
+	}
+	std::memcpy(field, name.data(), name.size());
+	field[name.size()] = '\0';
+	return(true);
+}
+
+
+bool Parse_Variable_Index(std::string_view text, int & index)
+{
+	if (text.empty()) {
+		return(false);
+	}
+
+	int parsed = 0;
+	std::from_chars_result const result = std::from_chars(text.data(), text.data() + text.size(), parsed, 10);
+	if (result.ec != std::errc() || result.ptr != text.data() + text.size()) {
+		return(false);
+	}
+
+	index = parsed;
+	return(true);
+}
+
+
+bool Parse_Variable_Value(std::string_view text, std::int32_t & value)
+{
+	while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front()))) {
+		text.remove_prefix(1);
+	}
+	while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back()))) {
+		text.remove_suffix(1);
+	}
+	if (text.empty()) {
+		return(false);
+	}
+
+	// from_chars takes a leading minus but not a plus.
+	if (text.front() == '+') {
+		text.remove_prefix(1);
+		if (text.empty() || !std::isdigit(static_cast<unsigned char>(text.front()))) {
+			return(false);
+		}
+	}
+
+	std::int32_t parsed = 0;
+	std::from_chars_result const result = std::from_chars(text.data(), text.data() + text.size(), parsed, 10);
+	if (result.ec != std::errc() || result.ptr != text.data() + text.size()) {
+		return(false);
+	}
+
+	value = parsed;
+	return(true);
+}
+
+}
 
 
 /***********************************************************************************************
@@ -237,11 +312,11 @@ ScenarioClass::ScenarioClass(void)
 	strcpy(BriefingText, "");
 	for (i = 0; i < ARRAY_SIZE(GlobalFlags); i++) {
 		GlobalFlags[i].VariableName[0] = '\0';
-		Set_Global_To(i, false);
+		Set_Global_To(i, 0);
 	}
 	for (i = 0; i < ARRAY_SIZE(LocalFlags); i++) {
 		LocalFlags[i].VariableName[0] = '\0';
-		Set_Local_To(i, false);
+		Set_Local_To(i, 0);
 	}
 	memset(Views, '\0', sizeof(Views));
 }
@@ -917,7 +992,7 @@ void Fill_In_Data(void)
 		Map.SidebarClass::Activate(1);
 
 		if (Session.Type == GAME_NORMAL) {
-			bool flag = Environment.Globals[0];
+			bool flag = Environment.Globals[0] != 0;
 			Cell view = Scen->Get_Waypoint_Cell(flag ? Scen->AltHome : Scen->Home);
 
 			Scen->Views[0] = Scen->Views[1] = Scen->Views[2] = Scen->Views[3] = view;
@@ -1121,7 +1196,7 @@ void Clear_Scenario(void)
 	TagClass::Delete_All();
 
 	for (index = 0; index < ARRAY_SIZE(Scen->GlobalFlags); index++) {
-		Scen->Set_Global_To(index, false);
+		Scen->Set_Global_To(index, 0);
 	}
 
 	// Clearing a global left set by the previous game marks a change the next game must not see.
@@ -1307,13 +1382,13 @@ void Do_Win(void)
 	*/
 	if (Scen->IsNoMapSel) {
 #ifdef _DEMO
-		if (Scen->GlobalFlags[1].Value) {
+		if (Scen->GlobalFlags[1].Value != 0) {
 			strcpy(Scen->ScenarioName, Scen->AltNextScenarioName);
 		} else {
 			strcpy(Scen->ScenarioName, Scen->NextScenarioName);
 		}
 #else
-		if (Scen->GlobalFlags[1].Value) {
+		if (Scen->GlobalFlags[1].Value != 0) {
 			Map_Select_Advance(Scen, Scen->AltNextScenarioName);
 		} else {
 			Map_Select_Advance(Scen, Scen->NextScenarioName);
@@ -3534,25 +3609,26 @@ bool ScenarioClass::Is_Campaign_Base_AI(void) const
 /***********************************************************************************************
  * ScenarioClass::Set_Global_To -- Set scenario global to value specified.                     *
  *                                                                                             *
- *    This routine will set the global flag to the falue (true/false) specified. It will       *
- *    also scan for and spring any triggers that are dependant upon that global.               *
+ *    This routine will set the global variable to the value specified. It will also scan      *
+ *    for and spring any triggers that are dependant upon that global.                         *
  *                                                                                             *
- * INPUT:   global   -- The global flag to change.                                             *
+ * INPUT:   global   -- The global variable to change.                                          *
  *                                                                                             *
- *          value    -- The value to change the global flag to.                                *
+ *          value    -- The value to change the global variable to.                            *
  *                                                                                             *
- * OUTPUT:  Returns with the previous value of the flag.                                       *
+ * OUTPUT:  Returns with the previous value of the variable, or 0 if the index is out of       *
+ *          range.                                                                             *
  *                                                                                             *
  * WARNINGS:   none                                                                            *
  *                                                                                             *
  * HISTORY:                                                                                    *
  *   07/26/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool ScenarioClass::Set_Global_To(int global, bool value)
+int ScenarioClass::Set_Global_To(int global, int value)
 {
 	if ((unsigned)global < ARRAY_SIZE(Scen->GlobalFlags)) {
 
-		bool previous = GlobalFlags[global].Value;
+		int previous = GlobalFlags[global].Value;
 		if (previous != value) {
 			GlobalFlags[global].Value = value;
 			IsGlobalChanged = true;
@@ -3566,7 +3642,7 @@ bool ScenarioClass::Set_Global_To(int global, bool value)
 		}
 		return(previous);
 	}
-	return(false);
+	return(0);
 }
 
 
@@ -3575,24 +3651,24 @@ bool ScenarioClass::Set_Global_To(int global, bool value)
 /// This routine is used by trigger and script code that refers to a global by the
 /// designer's name rather than by its number.
 /// </summary>
-/// <returns>bool; What was the previous state of the global? Returns true if there is
-/// no global by that name.</returns>
-bool ScenarioClass::Set_Global_To(char const * variable_name, bool value)
+/// <returns>int; What was the previous value of the global? Returns 0 if there is no
+/// global by that name.</returns>
+int ScenarioClass::Set_Global_To(char const * variable_name, int value)
 {
 	int index = Global_From_Name(variable_name);
 	if (index != -1) {
 		return(Set_Global_To(index, value));
 	}
-	return(true);
+	return(0);
 }
 
 
 /// <summary>
-/// Fetches the current state of a global scenario variable.
+/// Fetches the current value of a global scenario variable.
 /// </summary>
-/// <param name="value">Reference to be filled in with the state of the global.</param>
+/// <param name="value">Reference to be filled in with the value of the global.</param>
 /// <returns>bool; Was the global index a legal one?</returns>
-bool ScenarioClass::Fetch_Global_Value(int global, bool & value)
+bool ScenarioClass::Fetch_Global_Value(int global, int & value)
 {
 	if (global >= 0 && global < ARRAY_SIZE(GlobalFlags)) {
 		value = GlobalFlags[global].Value;
@@ -3603,11 +3679,11 @@ bool ScenarioClass::Fetch_Global_Value(int global, bool & value)
 
 
 /// <summary>
-/// Fetches the current state of a global scenario variable by name.
+/// Fetches the current value of a global scenario variable by name.
 /// </summary>
-/// <param name="value">Reference to be filled in with the state of the global.</param>
+/// <param name="value">Reference to be filled in with the value of the global.</param>
 /// <returns>bool; Was a global of that name found?</returns>
-bool ScenarioClass::Fetch_Global_Value(char const * variable_name, bool & value)
+bool ScenarioClass::Fetch_Global_Value(char const * variable_name, int & value)
 {
 	int index = Global_From_Name(variable_name);
 	if (index != -1) {
@@ -3626,8 +3702,11 @@ bool ScenarioClass::Fetch_Global_Value(char const * variable_name, bool & value)
 /// name.</returns>
 int ScenarioClass::Global_From_Name(char const * variable_name)
 {
+	if (variable_name == NULL || variable_name[0] == '\0') {
+		return(-1);
+	}
 	for (int i = 0; i < ARRAY_SIZE(GlobalFlags); i++) {
-		if (!strcmp(variable_name, GlobalFlags[i].VariableName)) {
+		if (GlobalFlags[i].VariableName[0] != '\0' && strcmp(variable_name, GlobalFlags[i].VariableName) == 0) {
 			return(i);
 		}
 	}
@@ -3637,18 +3716,34 @@ int ScenarioClass::Global_From_Name(char const * variable_name)
 
 /// <summary>
 /// Reads the global variable names from an INI database.
-/// This routine picks up the name assigned to each global flag so that triggers and
-/// scripts can refer to the globals by name.
+/// This routine picks up the name assigned to each global variable so that triggers and
+/// scripts can refer to the globals by name. Entries whose index is outside 0 to 499 or
+/// whose name is empty or longer than 39 bytes are refused.
 /// </summary>
 bool ScenarioClass::Read_Global_INI(CCINIClass const & ini)
 {
 	char const * const SECTION = "VariableNames";
-	int length = std::min(ini.Entry_Count(SECTION), ARRAY_SIZE(GlobalFlags));
-	for (int i = 0; i < length; i++) {
-		char const * entry = ini.Get_Entry(SECTION, i);
-		int index = atoi(entry);
+	for (int i = 0; i < ARRAY_SIZE(GlobalFlags); i++) {
+		GlobalFlags[i].VariableName[0] = '\0';
+	}
 
-		ini.Get_String(SECTION, entry, NULL, GlobalFlags[index].VariableName, sizeof(GlobalFlags[index].VariableName));
+	int const count = ini.Entry_Count(SECTION);
+	for (int position = 0; position < count; position++) {
+		char const * entry = ini.Get_Entry(SECTION, position);
+		int index = 0;
+		if (entry == NULL || !Parse_Variable_Index(entry, index) || index < 0 || index >= SCEN_GLOBAL_COUNT) {
+			DebugString("VariableNames: global variable index \"%s\" is not a number from 0 to %d; skipped.\n",
+				entry != NULL ? entry : "", SCEN_GLOBAL_COUNT - 1);
+			continue;
+		}
+
+		std::string const text = ini.Get_String(SECTION, entry);
+		std::size_t const comma = text.find(',');
+		std::string_view const name = comma == std::string::npos
+			? std::string_view(text) : std::string_view(text).substr(0, comma);
+		if (!Set_Variable_Name(GlobalFlags[index].VariableName, name)) {
+			DebugString("VariableNames: global variable %d has a missing or overlong name; skipped.\n", index);
+		}
 	}
 	return(true);
 }
@@ -3656,16 +3751,16 @@ bool ScenarioClass::Read_Global_INI(CCINIClass const & ini)
 
 /// <summary>
 /// Sets one of the scenario's local variables.
-/// This routine notifies the trigger system whenever the flag actually changes, so that
+/// This routine notifies the trigger system whenever the value actually changes, so that
 /// any elapsed time event keyed to this local is restarted.
 /// </summary>
-/// <returns>bool; What was the previous state of the local? Returns false if the index
+/// <returns>int; What was the previous value of the local? Returns 0 if the index
 /// is out of range.</returns>
-bool ScenarioClass::Set_Local_To(int index, bool value)
+int ScenarioClass::Set_Local_To(int index, int value)
 {
 	if ((unsigned)index < ARRAY_SIZE(Scen->LocalFlags)) {
 
-		bool previous = LocalFlags[index].Value;
+		int previous = LocalFlags[index].Value;
 		if (previous != value) {
 			LocalFlags[index].Value = value;
 			IsGlobalChanged = true;
@@ -3679,31 +3774,31 @@ bool ScenarioClass::Set_Local_To(int index, bool value)
 		}
 		return(previous);
 	}
-	return(false);
+	return(0);
 }
 
 
 /// <summary>
 /// Sets one of the scenario's local variables by name.
 /// </summary>
-/// <returns>bool; What was the previous state of the local? Returns true if there is no
+/// <returns>int; What was the previous value of the local? Returns 0 if there is no
 /// local by that name.</returns>
-bool ScenarioClass::Set_Local_To(char const * variable_name, bool value)
+int ScenarioClass::Set_Local_To(char const * variable_name, int value)
 {
 	int index = Local_From_Name(variable_name);
 	if (index != -1) {
 		return(Set_Local_To(index, value));
 	}
-	return(true);
+	return(0);
 }
 
 
 /// <summary>
-/// Fetches the current state of a scenario local variable.
+/// Fetches the current value of a scenario local variable.
 /// </summary>
-/// <param name="value">Reference to be filled in with the state of the local.</param>
+/// <param name="value">Reference to be filled in with the value of the local.</param>
 /// <returns>bool; Was the local index a legal one?</returns>
-bool ScenarioClass::Fetch_Local_Value(int index, bool & value)
+bool ScenarioClass::Fetch_Local_Value(int index, int & value)
 {
 	if (index >= 0 && index < ARRAY_SIZE(LocalFlags)) {
 		value = LocalFlags[index].Value;
@@ -3714,11 +3809,11 @@ bool ScenarioClass::Fetch_Local_Value(int index, bool & value)
 
 
 /// <summary>
-/// Fetches the current state of a scenario local variable by name.
+/// Fetches the current value of a scenario local variable by name.
 /// </summary>
-/// <param name="value">Reference to be filled in with the state of the local.</param>
+/// <param name="value">Reference to be filled in with the value of the local.</param>
 /// <returns>bool; Was a local of that name found?</returns>
-bool ScenarioClass::Fetch_Local_Value(char const * variable_name, bool & value)
+bool ScenarioClass::Fetch_Local_Value(char const * variable_name, int & value)
 {
 	int index = Local_From_Name(variable_name);
 	if (index != -1) {
@@ -3735,8 +3830,11 @@ bool ScenarioClass::Fetch_Local_Value(char const * variable_name, bool & value)
 /// name.</returns>
 int ScenarioClass::Local_From_Name(char const * variable_name)
 {
+	if (variable_name == NULL || variable_name[0] == '\0') {
+		return(-1);
+	}
 	for (int i = 0; i < ARRAY_SIZE(LocalFlags); i++) {
-		if (strcmp(variable_name, LocalFlags[i].VariableName) == 0) {
+		if (LocalFlags[i].VariableName[0] != '\0' && strcmp(variable_name, LocalFlags[i].VariableName) == 0) {
 			return(i);
 		}
 	}
@@ -3747,31 +3845,48 @@ int ScenarioClass::Local_From_Name(char const * variable_name)
 /// <summary>
 /// Reads the scenario's local variables from an INI database.
 /// Every local is cleared first, then those the designer named are given their name and
-/// their starting state.
+/// their starting value. Entries whose index is outside 0 to 499 or whose name is empty or
+/// longer than 39 bytes are refused; a malformed starting value reads as 0.
 /// </summary>
 bool ScenarioClass::Read_Local_INI(CCINIClass const & ini)
 {
-	char buffer[128];
-	int index;
-
-	for (index = 0; index < ARRAY_SIZE(LocalFlags); index++) {
+	for (int index = 0; index < ARRAY_SIZE(LocalFlags); index++) {
 		LocalFlags[index].VariableName[0] = '\0';
-		LocalFlags[index].Value = false;
+		LocalFlags[index].Value = 0;
 	}
 
 	char const * const SECTION = "VariableNames";
-	int length = std::min(ini.Entry_Count(SECTION), ARRAY_SIZE(LocalFlags));
-	for (index = 0; index < length; index++) {
-		char const * entry = ini.Get_Entry(SECTION, index);
-		int index = atoi(entry);
+	int const count = ini.Entry_Count(SECTION);
+	for (int position = 0; position < count; position++) {
+		char const * entry = ini.Get_Entry(SECTION, position);
+		int index = 0;
+		if (entry == NULL || !Parse_Variable_Index(entry, index) || index < 0 || index >= SCEN_LOCAL_COUNT) {
+			DebugString("VariableNames: local variable index \"%s\" is not a number from 0 to %d; skipped.\n",
+				entry != NULL ? entry : "", SCEN_LOCAL_COUNT - 1);
+			continue;
+		}
 
-		ini.Get_String(SECTION, entry, NULL, buffer, sizeof(buffer));
-		char * token = strtok(buffer, ",");
-		strcpy(LocalFlags[index].VariableName, token);
+		std::string const text = ini.Get_String(SECTION, entry);
+		std::size_t const comma = text.find(',');
+		std::string_view const name = comma == std::string::npos
+			? std::string_view(text) : std::string_view(text).substr(0, comma);
+		if (!Set_Variable_Name(LocalFlags[index].VariableName, name)) {
+			DebugString("VariableNames: local variable %d has a missing or overlong name; skipped.\n", index);
+			continue;
+		}
 
-		token = strtok(NULL, ",");
-		if (token != NULL) {
-			LocalFlags[index].Value = (atoi(token) == 0) ? false : true;
+		if (comma != std::string::npos) {
+			std::string_view const value_text = std::string_view(text).substr(comma + 1);
+			if (!value_text.empty()) {
+				std::int32_t value = 0;
+				if (Parse_Variable_Value(value_text, value)) {
+					LocalFlags[index].Value = value;
+				} else {
+					DebugString("VariableNames: local variable %d has malformed starting value \"%.*s\"; using 0.\n",
+						index, (int)value_text.size(), value_text.data());
+					LocalFlags[index].Value = 0;
+				}
+			}
 		}
 	}
 
@@ -3794,7 +3909,7 @@ bool ScenarioClass::Write_Local_INI(CCINIClass & ini) const
 	for (int index = 0; index < length; index++) {
 		if (LocalFlags[index].VariableName[0] != '\0') {
 			snprintf(index_buffer, sizeof(index_buffer), "%d", index);
-			snprintf(buffer, sizeof(buffer), "%s,%d", LocalFlags[index].VariableName, LocalFlags[index].Value ? 1 : 0);
+			snprintf(buffer, sizeof(buffer), "%s,%d", LocalFlags[index].VariableName, (int)LocalFlags[index].Value);
 			ini.Put_String(SECTION, index_buffer, buffer);
 		}
 	}
@@ -4164,11 +4279,11 @@ void ScenarioClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoi
 	crc(Scenario);
 	checkpoint("light timer and number");
 	for (int i = 0; i < SCEN_GLOBAL_COUNT; i++) {
-		crc(GlobalFlags[i].Value);
+		crc((int)GlobalFlags[i].Value);
 	}
 	checkpoint("globals");
 	for (int i = 0; i < SCEN_LOCAL_COUNT; i++) {
-		crc(LocalFlags[i].Value);
+		crc((int)LocalFlags[i].Value);
 	}
 	checkpoint("locals");
 	crc(IsTrainCargo);

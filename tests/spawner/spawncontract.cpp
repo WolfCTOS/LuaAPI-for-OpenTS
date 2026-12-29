@@ -17,9 +17,11 @@
 #include "spawnerconfig.h"
 #include "xstraw.h"
 
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <variant>
+#include <vector>
 
 namespace {
 
@@ -196,7 +198,7 @@ bool Request_Is_Taken(Spawner::Config const & config, int countries, int colors,
 
 	Launch::Message::Play const & play = std::get<Launch::Message::Play>(back.Verb);
 	Launch::Game game;
-	if (!game.From_Message(play.Game, Launch::Game::LimitsType{ countries, colors, campaigns, 50 }, fault)) {
+	if (!game.From_Message(play.Game, Launch::Game::LimitsType{ countries, colors, campaigns, 500 }, fault)) {
 		return(false);
 	}
 	Launch::Machine machine;
@@ -228,7 +230,7 @@ bool File_Is_Taken(Spawner::Config const & config, int countries, int colors, in
 		Launch::Message::Play const & play = std::get<Launch::Message::Play>(request.Verb);
 		Launch::Game game;
 		Launch::Machine machine;
-		taken = game.From_Message(play.Game, Launch::Game::LimitsType{ countries, colors, campaigns, 50 }, fault, &site)
+		taken = game.From_Message(play.Game, Launch::Game::LimitsType{ countries, colors, campaigns, 500 }, fault, &site)
 			&& machine.From_Request(play, game, fault, &site);
 	}
 
@@ -271,8 +273,8 @@ TEST_CASE("a file naming nothing at all still describes a playable game")
 	CHECK_MESSAGE(!config.AttackNeutralUnits, "a target scan passes over a neutral house unasked");
 
 	bool any = false;
-	for (bool flag : config.GlobalFlags) {
-		any = any || flag;
+	for (int flag : config.GlobalFlags) {
+		any = any || flag != 0;
 	}
 	CHECK_MESSAGE(!any, "no scenario flag is set unasked");
 }
@@ -656,7 +658,37 @@ TEST_CASE("the timing the machines keep is the game's own")
 }
 
 
-// The scenario flags are named by their number, and a load screen position is taken whole or
+// A map's signed variable values reach the launch request as exact values.
+TEST_CASE("scenario variable values reach the launch request")
+{
+	char const values[] =
+		"[Settings]\n"
+		"IsSinglePlayer=yes\n"
+		"\n"
+		"[GlobalFlags]\n"
+		"GlobalFlag0=yes\n"
+		"GlobalFlag1=3\n"
+		"GlobalFlag499=-7\n";
+	Spawner::Config config = Read(values, sizeof(values) - 1);
+
+	CHECK(config.GlobalFlags[0] == 1);
+	CHECK(config.GlobalFlags[1] == 3);
+	CHECK(config.GlobalFlags[499] == -7);
+
+	Launch::Message::Play const play = Play_Of(config);
+	CHECK(play.Game.GlobalFlags == std::vector<std::uint32_t>{ 0, 1, 499 });
+	REQUIRE(play.Game.GlobalValues.size() == 2);
+	CHECK(play.Game.GlobalValues[0].Index == 1);
+	CHECK(play.Game.GlobalValues[0].Value == 3);
+	CHECK(play.Game.GlobalValues[1].Index == 499);
+	CHECK(play.Game.GlobalValues[1].Value == -7);
+
+	std::string fault;
+	CHECK_MESSAGE(Request_Is_Taken(config, 2, 8, 1, fault), fault);
+}
+
+
+// The scenario variables are named by their number, and a load screen position is taken whole or
 // not at all.
 TEST_CASE("the scenario flags are named by their number")
 {
@@ -666,19 +698,41 @@ TEST_CASE("the scenario flags are named by their number")
 		"\n"
 		"[GlobalFlags]\n"
 		"GlobalFlag0=yes\n"
-		"GlobalFlag49=yes\n";
+		"GlobalFlag49=yes\n"
+		"GlobalFlag498=123\n"
+		"GlobalFlag499=-7\n";
 	Spawner::Config config = Read(flags, sizeof(flags) - 1);
 
-	CHECK_MESSAGE(config.GlobalFlags[0], "a scenario flag is read by its number");
-	CHECK_MESSAGE(config.GlobalFlags[49], "a scenario flag is read by its number");
+	CHECK_MESSAGE(config.GlobalFlags[0] == 1, "a scenario flag is read by its number");
+	CHECK_MESSAGE(config.GlobalFlags[49] == 1, "a scenario flag is read by its number");
+	CHECK_MESSAGE(config.GlobalFlags[498] == 123, "a scenario variable keeps its signed value");
+	CHECK_MESSAGE(config.GlobalFlags[499] == -7, "a scenario variable keeps its signed value");
 
 	bool between = false;
 	for (int index = 1; index < 49; index++) {
-		between = between || config.GlobalFlags[index];
+		between = between || config.GlobalFlags[index] != 0;
 	}
 	CHECK_MESSAGE(!between, "no flag is set by a neighbor's spelling");
 	CHECK_MESSAGE(config.CustomLoadScreenX == 317, "the load screen position is read whole");
 	CHECK_MESSAGE(config.CustomLoadScreenY == 401, "the load screen position is read whole");
+
+	char const malformed_flags[] =
+		"[Settings]\n"
+		"[GlobalFlags]\n"
+		"GlobalFlag0=12x\n"
+		"GlobalFlag1=2147483648\n"
+		"GlobalFlag2=-2147483649\n"
+		"GlobalFlag3=yes\n"
+		"GlobalFlag4=-2147483648\n"
+		"GlobalFlag500=1\n";
+	config = Read(malformed_flags, sizeof(malformed_flags) - 1);
+
+	CHECK_MESSAGE(config.GlobalFlags[0] == 0, "a malformed integer fails to 0");
+	CHECK_MESSAGE(config.GlobalFlags[1] == 0, "an integer past signed 32-bit fails to 0");
+	CHECK_MESSAGE(config.GlobalFlags[2] == 0, "an integer below signed 32-bit fails to 0");
+	CHECK_MESSAGE(config.GlobalFlags[3] == 1, "a yes flag still reads as 1");
+	CHECK_MESSAGE(config.GlobalFlags[4] == (-2147483647 - 1), "the lowest signed 32-bit value is kept");
+	CHECK_MESSAGE(config.GlobalFlags[499] == 0, "an index past 499 sets no variable");
 
 	char const malformed[] =
 		"[Settings]\n"

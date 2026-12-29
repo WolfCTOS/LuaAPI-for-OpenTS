@@ -246,7 +246,11 @@ MESSAGE_TABLE = {
         (3, 'players', 'Player', 'repeated'),
         (4, 'options', 'Option', 'repeated'),
         (5, 'anonymous', 'bool'),
-        (6, 'global_flags', 'uint32', 'repeated'))),
+        (6, 'global_flags', 'uint32', 'repeated'),
+        (7, 'global_values', 'GlobalValue', 'repeated'))),
+    'cnclaunch.GlobalValue': (RESERVED_PRIVATE, (
+        (1, 'index', 'uint32'),
+        (2, 'value', 'sint32'))),
     'cnclaunch.Player': (RESERVED_PRIVATE, (
         (1, 'house', 'uint32'),
         (2, 'name', 'string'),
@@ -1963,6 +1967,8 @@ def _check_contents(replay):
             replay.warn('order', 'options are not in ascending key order, each key once', section='LNCH')
         if not _strictly_ascending(launch.get('global_flags', [])):
             replay.warn('order', 'global flags are not in ascending order, each once', section='LNCH')
+        if not _strictly_ascending([v.get('index', 0) for v in launch.get('global_values', [])]):
+            replay.warn('order', 'global values are not in ascending index order, each once', section='LNCH')
         for o in launch.get('options', ()):
             if all(o.get(k) is None for k in ('number', 'flag', 'text')):
                 replay.warn('option_value', 'option %r has no value' % o.get('key', ''), section='LNCH')

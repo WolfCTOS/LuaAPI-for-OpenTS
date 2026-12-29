@@ -513,7 +513,8 @@ test('A campaign spawn writes the game its own state and nothing more', () => {
 		'Session.CampaignCDifficulty = (DiffType)options.CampaignComputerDifficulty;',
 		'Scen->Campaign = (CampaignType)options.Campaign;',
 		'new (&Environment) EnvironmentClass;',
-		'Environment.Globals[flag] = true;',
+		'Environment.Globals[flag] = 1;',
+		'Environment.Globals[variable.Index] = variable.Value;',
 	], 'a campaign launch lands in the game’s own state');
 
 	assertOrdered(functionBody(source('code/init.cpp'), 'bool Select_Game(bool )'), [

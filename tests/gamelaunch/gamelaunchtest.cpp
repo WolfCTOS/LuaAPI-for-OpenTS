@@ -23,7 +23,7 @@ using Launch::GameKind;
 
 namespace {
 
-Launch::Game::LimitsType const LIMITS = { 2, 16, 4, 50 };
+Launch::Game::LimitsType const LIMITS = { 2, 16, 4, 500 };
 
 
 Launch::Message::Player Human(char const * name, int color)
@@ -173,10 +173,10 @@ TEST_CASE("a skirmish, a multiplayer game, and a campaign that keep the rules ar
 	// A campaign's country and color are ignored, so -1 is accepted there.
 	Launch::Message::Game campaign = Campaign();
 	campaign.Options = { Number("Campaign", 3), Number("GameSpeed", 6) };
-	campaign.GlobalFlags = { 0, 49 };
+	campaign.GlobalFlags = { 0, 499 };
 	Launch::Game const mission = Accepted(campaign);
 	CHECK(mission.Options.Campaign == 3);
-	CHECK(mission.GlobalFlags == std::vector<int>{ 0, 49 });
+	CHECK(mission.GlobalFlags == std::vector<int>{ 0, 499 });
 	CHECK(mission.Options.GameSpeed == 6);
 }
 
@@ -402,7 +402,7 @@ TEST_CASE("an option value outside what the engine accepts is refused")
 	launch.Options = { Number("Campaign", -1) };
 	Accepted(launch);
 	launch.Options.clear();
-	launch.GlobalFlags = { 50 };
+	launch.GlobalFlags = { 500 };
 	Refusal(launch);
 	launch.GlobalFlags = { 3, 3 };
 	Refusal(launch);
@@ -410,6 +410,52 @@ TEST_CASE("an option value outside what the engine accepts is refused")
 	Refusal(launch);
 	launch.GlobalFlags.clear();
 	launch.Options = { Number("CampaignPlayerDifficulty", 3) };
+	Refusal(launch);
+}
+
+
+TEST_CASE("a campaign launch sets signed global variable values")
+{
+	Launch::Message::GlobalValue variable;
+	variable.Index = 499;
+	variable.Value = -7;
+
+	Launch::Message::Game launch = Campaign();
+	launch.GlobalValues = { variable };
+	Launch::Game game = Accepted(launch);
+	REQUIRE(game.GlobalValues.size() == 1);
+	CHECK(game.GlobalValues[0].Index == 499);
+	CHECK(game.GlobalValues[0].Value == -7);
+
+	Launch::Message::Game written_game = launch;
+	written_game.GlobalFlags = { 498 };
+	Launch::Message::Game const written = Accepted(written_game).To_Message();
+	CHECK(written.GlobalFlags == std::vector<std::uint32_t>{ 498 });
+	REQUIRE(written.GlobalValues.size() == 1);
+	CHECK(written.GlobalValues[0].Index == 499);
+	CHECK(written.GlobalValues[0].Value == -7);
+
+	launch = Campaign();
+	variable.Index = 500;
+	launch.GlobalValues = { variable };
+	Refusal(launch);
+
+	launch = Campaign();
+	Launch::Message::GlobalValue second;
+	second.Index = 3;
+	second.Value = 1;
+	variable.Index = 4;
+	launch.GlobalValues = { second, variable };
+	Accepted(launch);
+	launch.GlobalValues = { variable, second };
+	Refusal(launch);
+
+	variable.Index = 3;
+	launch = Campaign();
+	launch.GlobalValues = { variable };
+	Accepted(launch);
+	launch = Skirmish();
+	launch.GlobalValues = { variable };
 	Refusal(launch);
 }
 

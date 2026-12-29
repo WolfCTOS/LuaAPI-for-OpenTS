@@ -2969,7 +2969,7 @@ void TeamClass::TMission_DO(TeamMissionClass * mission, bool)
  *=============================================================================================*/
 void TeamClass::TMission_SET_GLOBAL(TeamMissionClass * mission, bool)
 {
-	Scen->Set_Global_To(mission->Data.Value, true);
+	Scen->Set_Global_To(mission->Data.Value, 1);
 	IsNextMission = true;
 }
 
@@ -2981,7 +2981,7 @@ void TeamClass::TMission_SET_GLOBAL(TeamMissionClass * mission, bool)
 /// </summary>
 void TeamClass::TMission_CLEAR_GLOBAL(TeamMissionClass * mission, bool)
 {
-	Scen->Set_Global_To(mission->Data.Value, false);
+	Scen->Set_Global_To(mission->Data.Value, 0);
 	IsNextMission = true;
 }
 
@@ -2993,7 +2993,7 @@ void TeamClass::TMission_CLEAR_GLOBAL(TeamMissionClass * mission, bool)
 /// </summary>
 void TeamClass::TMission_SET_LOCAL(TeamMissionClass * mission, bool)
 {
-	Scen->Set_Local_To(mission->Data.Value, true);
+	Scen->Set_Local_To(mission->Data.Value, 1);
 	IsNextMission = true;
 }
 
@@ -3005,7 +3005,7 @@ void TeamClass::TMission_SET_LOCAL(TeamMissionClass * mission, bool)
 /// </summary>
 void TeamClass::TMission_CLEAR_LOCAL(TeamMissionClass * mission, bool)
 {
-	Scen->Set_Local_To(mission->Data.Value, false);
+	Scen->Set_Local_To(mission->Data.Value, 0);
 	IsNextMission = true;
 }
 

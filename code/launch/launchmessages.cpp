@@ -37,6 +37,7 @@ using ProtoWire::WireReader;
 namespace L = Field;
 
 bool Read_Message(ByteSpan data, LoadScreen & message, DecodeContext * context);
+bool Read_Message(ByteSpan data, GlobalValue & message, DecodeContext * context);
 bool Read_Message(ByteSpan data, Session & message, DecodeContext * context);
 bool Read_Message(ByteSpan data, Peer & message, DecodeContext * context);
 bool Read_Message(ByteSpan data, Tunnel & message, DecodeContext * context);
@@ -106,6 +107,14 @@ void Encode(LoadScreen const & message, Bytes & out)
 	emit.String(L::LoadScreen::IMAGE, message.Image);
 	emit.Optional_Sint32(L::LoadScreen::X, message.X);
 	emit.Optional_Sint32(L::LoadScreen::Y, message.Y);
+}
+
+
+void Encode(GlobalValue const & message, Bytes & out)
+{
+	Emitter emit(out, message.Unknown);
+	emit.Uint(L::GlobalValue::INDEX, message.Index);
+	emit.Sint32(L::GlobalValue::VALUE, message.Value);
 }
 
 
@@ -311,6 +320,21 @@ bool Read_Message(ByteSpan data, LoadScreen & message, DecodeContext * context)
 			case L::LoadScreen::IMAGE: fields.Text(message.Image); break;
 			case L::LoadScreen::X: fields.Optional(message.X, &Fields::Sint32); break;
 			case L::LoadScreen::Y: fields.Optional(message.Y, &Fields::Sint32); break;
+			default: fields.Keep(); break;
+		}
+	}
+	return(fields.Good());
+}
+
+
+bool Read_Message(ByteSpan data, GlobalValue & message, DecodeContext * context)
+{
+	message = GlobalValue();
+	Fields fields("GlobalValue", data, message.Unknown, context);
+	while (fields.Next()) {
+		switch (fields.Number()) {
+			case L::GlobalValue::INDEX: fields.Uint32(message.Index); break;
+			case L::GlobalValue::VALUE: fields.Sint32(message.Value); break;
 			default: fields.Keep(); break;
 		}
 	}
@@ -713,6 +737,7 @@ void Encode(Game const & message, Bytes & out)
 	emit.Repeated(L::Game::OPTIONS, message.Options);
 	emit.Bool(L::Game::ANONYMOUS, message.Anonymous);
 	emit.Packed_Uint32(L::Game::GLOBAL_FLAGS, message.GlobalFlags);
+	emit.Repeated(L::Game::GLOBAL_VALUES, message.GlobalValues);
 }
 
 
@@ -816,6 +841,7 @@ bool Read_Message(ByteSpan data, Game & message, DecodeContext * context)
 			case L::Game::OPTIONS: fields.Repeated(message.Options); break;
 			case L::Game::ANONYMOUS: fields.Bool(message.Anonymous); break;
 			case L::Game::GLOBAL_FLAGS: fields.Packed(message.GlobalFlags); break;
+			case L::Game::GLOBAL_VALUES: fields.Repeated(message.GlobalValues); break;
 			default: fields.Keep(); break;
 		}
 	}
@@ -899,6 +925,11 @@ RuleBreak Check_Order(Game const & message)
 	}
 	if (!Ascending(message.GlobalFlags)) {
 		return(RuleBreak{ RuleError::NOT_ASCENDING, "Game", L::Game::GLOBAL_FLAGS });
+	}
+	for (std::size_t i = 1; i < message.GlobalValues.size(); i++) {
+		if (message.GlobalValues[i].Index <= message.GlobalValues[i - 1].Index) {
+			return(RuleBreak{ RuleError::NOT_ASCENDING, "GlobalValue", L::GlobalValue::INDEX });
+		}
 	}
 	return(RuleBreak());
 }

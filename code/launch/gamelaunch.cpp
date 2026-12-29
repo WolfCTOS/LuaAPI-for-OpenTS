@@ -417,6 +417,23 @@ bool Launch::Game::From_Message(Launch::Message::Game const & request, LimitsTyp
 		game.GlobalFlags.push_back(int(flag));
 	}
 
+	if (kind != KIND_CAMPAIGN && !request.GlobalValues.empty()) {
+		return(Fault_At(out, -1, "global_values", "The launch sets global values; only a campaign game takes them."));
+	}
+	for (std::size_t index = 0; index < request.GlobalValues.size(); index++) {
+		Launch::Message::GlobalValue const & variable = request.GlobalValues[index];
+		if (variable.Index >= std::uint32_t(limits.GlobalFlags)) {
+			return(Fault_At(out, -1, "global_values", "The launch sets global value %u; a scenario has %d, numbered from 0.", variable.Index, limits.GlobalFlags));
+		}
+		if (index > 0 && variable.Index <= request.GlobalValues[index - 1].Index) {
+			return(Fault_At(out, -1, "global_values", "The launch lists global value %u out of ascending order or twice.", variable.Index));
+		}
+		GlobalValueType taken;
+		taken.Index = int(variable.Index);
+		taken.Value = int(variable.Value);
+		game.GlobalValues.push_back(taken);
+	}
+
 	*this = std::move(game);
 	return(true);
 }
@@ -465,6 +482,12 @@ Launch::Message::Game Launch::Game::To_Message(void) const
 		launch.Options.push_back(std::move(option));
 	}
 	launch.GlobalFlags.assign(GlobalFlags.begin(), GlobalFlags.end());
+	for (GlobalValueType const & variable : GlobalValues) {
+		Launch::Message::GlobalValue value;
+		value.Index = std::uint32_t(variable.Index);
+		value.Value = std::int32_t(variable.Value);
+		launch.GlobalValues.push_back(value);
+	}
 	return(launch);
 }
 

@@ -60,7 +60,8 @@ A request sets exactly one verb:
 | `game.players` | At most eight players, human players first. In a skirmish or against other machines a player's position in the list is the house it becomes. |
 | `game.options` | The game options, each key at most once, from the table below. |
 | `game.anonymous` | Shows players as "Player N" in place of their names. |
-| `game.global_flags` | The numbers of the scenario's global flags that are set when a campaign mission starts, from `0` to `49`, ascending, each once. Refused in any other game. |
+| `game.global_flags` | The numbers of the scenario's global variables that are set when a campaign mission starts, from `0` to `499`, ascending, each once. A variable listed only here starts at `1`. Refused in any other game. |
+| `game.global_values` | The scenario's global variables that start with a value other than `1`, each with its index from `0` to `499` and its signed 32-bit value, ascending by index, each index once. Refused in any other game. An index in both fields takes the `global_values` value. |
 | `map_path` | The scenario to play, opened as the game opens any file. Required. |
 | `session.local_player` | The position in `game.players` of the human playing on this machine; `0` in a campaign mission. Required. |
 | `session.host` | Makes this machine the host of a game against other machines, as [`Host=yes`](/formats/spawn-ini/#the-host) does. |

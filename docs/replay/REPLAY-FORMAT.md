@@ -339,6 +339,15 @@ message Game {
   bool anonymous              = 5;   // players were shown substitute names
   repeated uint32 global_flags = 6;  // campaign: the scenario's global flags that were
                                      // set at the start, by number, ascending
+  repeated GlobalValue global_values = 7; // campaign: global variables with a value
+                                     // other than 1, ascending by index
+
+  reserved 100 to 199;
+}
+
+message GlobalValue {
+  uint32 index = 1;               // a global variable's number
+  sint32 value = 2;               // its signed 32-bit starting value
 
   reserved 100 to 199;
 }

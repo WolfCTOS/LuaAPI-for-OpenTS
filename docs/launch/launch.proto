@@ -51,8 +51,17 @@ message Game {
   repeated Player players     = 3;
   repeated Option options     = 4;
   bool anonymous              = 5;   // players were shown substitute names
-  repeated uint32 global_flags = 6;  // campaign: the scenario's global flags that are
+  repeated uint32 global_flags = 6;  // campaign: the scenario's global variables that are
                                      // set, by number, ascending, each once
+  repeated GlobalValue global_values = 7; // campaign: global variables with a value
+                                     // other than 1, ascending by index, each once
+
+  reserved 100 to 199;
+}
+
+message GlobalValue {
+  uint32 index = 1;               // a global variable's number
+  sint32 value = 2;               // its signed 32-bit starting value
 
   reserved 100 to 199;
 }
@@ -154,8 +163,12 @@ message FileHash {
 //   applied, defaults included, in ascending key order.
 // - anonymous is set when the game shows "Player N" in place of names.
 // - global_flags is set only in a campaign request. It lists the numbers
-//   of the scenario's global flags that are set when the first mission
-//   starts, from 0, ascending, each once. OpenTS has flags 0 to 49.
+//   of the scenario's global variables that start set, from 0, ascending,
+//   each once. OpenTS has variables 0 to 499.
+// - global_values is set only in a campaign request. It lists variables
+//   that start with a value other than 1, by ascending index, each once.
+//   A variable in both lists takes the value in global_values; a variable
+//   in global_flags alone starts at 1.
 //
 // A campaign request lists one human player, the person playing, whose
 // country, color, and start are ignored, and session.local_player is 0. The

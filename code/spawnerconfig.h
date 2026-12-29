@@ -13,6 +13,7 @@
 #include "house.hh"
 
 #include <array>
+#include <cstdint>
 #include <string>
 
 class INIClass;
@@ -40,9 +41,9 @@ class Spawner::Config
 {
 	public:
 
-		// One seat per house a match may hold, and the fifty scenario flags the engine keeps.
+		// One seat per house a match may hold, and the scenario variables the engine keeps.
 		static constexpr int SLOT_COUNT = 8;
-		static constexpr int GLOBAL_FLAG_COUNT = 50;
+		static constexpr int GLOBAL_FLAG_COUNT = 500;
 
 		// Resume overrides the rest: a saved game carries its own type, options and houses.
 		enum class LaunchType {
@@ -130,7 +131,7 @@ class Spawner::Config
 		bool ScrapMetal = false;
 		bool SharedControl = false;
 		bool PlayMoviesInMultiplayer = false;
-		std::array<bool, GLOBAL_FLAG_COUNT> GlobalFlags = {};
+		std::array<std::int32_t, GLOBAL_FLAG_COUNT> GlobalFlags = {};
 
 		// Where the machines reach one another, settled by whatever service arranged the match.
 		int TunnelId = 0;

@@ -52,11 +52,13 @@
 #include "vq.hh"
 #include "waypoint.hh"
 
+#include <cstdint>
 #include <cstdlib>
 #include <vector>
 
-#define SCEN_LOCAL_COUNT 50
-#define SCEN_GLOBAL_COUNT 50
+#define SCEN_LOCAL_COUNT 500
+#define SCEN_GLOBAL_COUNT 500
+#define SCEN_VARIABLE_NAME_LENGTH 40
 
 class CRCEngine;
 class INIClass;
@@ -87,18 +89,18 @@ class ScenarioClass {
 
 		int Get_Unique_ID(void);
 
-		bool Fetch_Global_Value(int global, bool & value);
-		bool Fetch_Global_Value(char const * variable_name, bool & value);
-		bool Set_Global_To(int global, bool value);
-		bool Set_Global_To(char const * variable_name, bool value);
+		bool Fetch_Global_Value(int global, int & value);
+		bool Fetch_Global_Value(char const * variable_name, int & value);
+		int Set_Global_To(int global, int value);
+		int Set_Global_To(char const * variable_name, int value);
 		int Global_From_Name(char const * variable_name);
 		bool Read_Global_INI(CCINIClass const & ini);
 
 		int Used_Local_Count(void);
-		bool Fetch_Local_Value(int index, bool & value);
-		bool Fetch_Local_Value(char const * variable_name, bool & value);
-		bool Set_Local_To(int index, bool value);
-		bool Set_Local_To(char const * variable_name, bool value);
+		bool Fetch_Local_Value(int index, int & value);
+		bool Fetch_Local_Value(char const * variable_name, int & value);
+		int Set_Local_To(int index, int value);
+		int Set_Local_To(char const * variable_name, int value);
 		int First_Unused_Local(void) const;
 		int Local_From_Name(char const * variable_name);
 		bool Read_Local_INI(CCINIClass const & ini);
@@ -334,14 +336,15 @@ class ScenarioClass {
 
 		struct ScenarioFlagType {
 			/*
-			 * A scenario flag is a named boolean that the trigger system can test and set.
-			 * The name is the one the designer gave it in the scenario file, and is left
-			 * empty for a slot that was never declared.
+			 * A scenario variable is a named signed 32-bit integer that the trigger system
+			 * can test and set. Zero is clear and any other value is set. The name is the
+			 * one the designer gave it in the INI file, and is left empty for a slot that
+			 * was never declared.
 			 */
-			char VariableName[40];
-			bool Value;
+			char VariableName[SCEN_VARIABLE_NAME_LENGTH];
+			std::int32_t Value;
 
-			// Carries the scenario flag to or from a save game.
+			// Carries the scenario variable to or from a save game.
 			template<typename S>
 			void Serialize(S & stream)
 			{
@@ -351,13 +354,13 @@ class ScenarioClass {
 		};
 
 		/*
-		**	Global flags that are used in the trigger system and are persistent
+		**	Global variables that are used in the trigger system and are persistent
 		**	over the course of the game.
 		*/
 		ScenarioFlagType GlobalFlags[SCEN_GLOBAL_COUNT];
 
 		/*
-		 * Local flags that are used in the trigger system but last only for the duration
+		 * Local variables that are used in the trigger system but last only for the duration
 		 * of the scenario that declared them.
 		 */
 		ScenarioFlagType LocalFlags[SCEN_LOCAL_COUNT];

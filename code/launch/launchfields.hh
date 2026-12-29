@@ -24,6 +24,13 @@ namespace Launch::Field
 		constexpr std::uint32_t OPTIONS = 4;
 		constexpr std::uint32_t ANONYMOUS = 5;
 		constexpr std::uint32_t GLOBAL_FLAGS = 6;
+		constexpr std::uint32_t GLOBAL_VALUES = 7;
+	}
+
+	namespace GlobalValue
+	{
+		constexpr std::uint32_t INDEX = 1;
+		constexpr std::uint32_t VALUE = 2;
 	}
 
 	namespace Player
