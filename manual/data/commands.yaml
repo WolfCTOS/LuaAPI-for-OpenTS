@@ -585,6 +585,21 @@ registered_commands:
     source: code/init.cpp
     class: ToggleRepairCommandClass
     guard: null
+- id: ToggleSuperTimers
+  route_id: togglesupertimers
+  kind: registered
+  title: Toggle Special Timers
+  description: Toggles the visibility of the special weapon timers on the tactical view.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: ToggleSuperTimersCommandClass
+    guard: null
 - id: SelectView
   route_id: selectview
   kind: registered

@@ -3490,6 +3490,34 @@ class ToggleRepairCommandClass : public CommandClass
 };
 
 
+class ToggleSuperTimersCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const override {
+			return("ToggleSuperTimers");
+		}
+		virtual char const * Get_Display_Name(void) const override {
+			return(Fetch_String(TXT_SUPERWEAPON_TIMERS));
+		}
+		virtual char const * Get_Category(void) const override {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const override {
+			return(Fetch_String(TXT_SUPERWEAPON_TIMERS_DESC));
+		}
+
+		virtual void Execute(void) const override {
+			if (Session.Type == GAME_NORMAL) {
+				return;
+			}
+			if (TacticalMap != NULL) {
+				TacticalMap->Toggle_Super_Timers();
+				Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+			}
+		}
+};
+
+
 class ToggleSellCommandClass : public CommandClass
 {
 	public:
@@ -5382,6 +5410,7 @@ static void Init_Commands(void)
 	AllCommands.Add(new TogglePowerCommandClass);
 	AllCommands.Add(new ToggleSellCommandClass);
 	AllCommands.Add(new ToggleRepairCommandClass);
+	AllCommands.Add(new ToggleSuperTimersCommandClass);
 
 	AllCommands.Add(new SelectViewCommandClass);
 

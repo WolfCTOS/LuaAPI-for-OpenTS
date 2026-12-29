@@ -1172,6 +1172,8 @@
 #define TXT_INCREASE_GAME_SPEED_DESC    1724
 #define TXT_DECREASE_GAME_SPEED			1725
 #define TXT_DECREASE_GAME_SPEED_DESC	1726
+#define TXT_SUPERWEAPON_TIMERS         1727
+#define TXT_SUPERWEAPON_TIMERS_DESC    1728
 
 // Next default values for new objects
 //

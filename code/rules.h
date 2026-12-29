@@ -2194,6 +2194,12 @@ class RulesClass
 		bool IsHealthBar;
 
 		/*
+		 * If super weapon recharge timers may be shown on the tactical view, then this flag
+		 * will be true. Each super weapon also needs ShowTimer=yes and the local toggle on.
+		 */
+		bool IsShowSuperWeaponTimers;
+
+		/*
 		**	If the base is to be revealed to a new ally, then this
 		**	flag will be true.
 		*/

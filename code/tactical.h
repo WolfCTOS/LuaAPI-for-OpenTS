@@ -238,6 +238,8 @@ class Tactical : public IPersistent
 		void Set_Caption_Text(int text_id);
 		void Clear_Caption_Text(void);
 		void Draw_Screen_Text(char const * text);
+		void Draw_Super_Timers(Surface & surface);
+		void Toggle_Super_Timers(void);
 
 		void Draw_Rally_Points(bool inshroud);
 		void Draw_Waypoints(bool inshroud);
@@ -358,6 +360,12 @@ class Tactical : public IPersistent
 		**	If something in the tactical map is to be redrawn, this flag is set to true.
 		*/
 		bool IsToRedraw;
+
+		/*
+		 * Whether the super weapon recharge timers are currently shown. This is a local
+		 * display choice and is not saved; each match starts with the timers shown.
+		 */
+		bool IsSuperTimersVisible;
 
 		/*
 		 * This is the range of cells the tactical view covers, expressed in cell coordinates

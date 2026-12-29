@@ -78,6 +78,7 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const * ininame) :
 	UseChargeDrain(false),
 	IsPowered(true),
 	IsManualControl(false),
+	IsShowTimer(false),
 	Description("")
 {
 	Create_ID();
@@ -146,6 +147,7 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(UseChargeDrain);
 	stream.Serialize(IsPowered);
 	stream.Serialize(IsManualControl);
+	stream.Serialize(IsShowTimer);
 	stream.Serialize(Description);
 }
 
@@ -177,6 +179,7 @@ void SuperWeaponTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(UseChargeDrain);
 	crc(IsPowered);
 	crc(IsManualControl);
+	crc(IsShowTimer);
 }
 
 
@@ -221,6 +224,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		AuxBuilding = TGet_Class(ini, IniName, "AuxBuilding", AuxBuilding);
 		UseChargeDrain = ini.Get_Bool(IniName, "UseChargeDrain", UseChargeDrain);
 		IsManualControl = ini.Get_Bool(IniName, "ManualControl", IsManualControl);
+		IsShowTimer = ini.Get_Bool(IniName, "ShowTimer", IsShowTimer);
 		Description = ini.Get_String(Name(), "Description", Description.c_str());
 
 		CameoSortOrder = ini.Get_Int(IniName, "CameoSortOrder", CameoSortOrder);

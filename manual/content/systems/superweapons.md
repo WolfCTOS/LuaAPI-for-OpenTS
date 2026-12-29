@@ -35,6 +35,8 @@ keys:
   - NukeSilo
   - RechargeTime
   - RechargeVoice
+  - ShowSuperWeaponTimers
+  - ShowTimer
   - SidebarImage
   - SuperWeapon
   - SuperWeapon2
@@ -59,6 +61,8 @@ related:
     id: TACTION_ACTIVATE_FIRESTORM
   - type: action
     id: TACTION_DEACTIVATE_FIRESTORM
+  - type: command
+    id: ToggleSuperTimers
 ---
 
 Every superweapon has one rules section and one copy in each house. The section sets what all copies share: the recharge delay, the cameo, the mouse action and the behavior. Each house's copy keeps its own state: whether the house holds the weapon, whether it is suspended, and how far its countdown has run.
@@ -221,6 +225,29 @@ The caption depends on the weapon's state. A charge-draining weapon has a captio
 The clock is drawn while the weapon is not fully charged, and on every charge-draining weapon. It uses the charge-up art while the weapon cannot be fired and the discharge art once it can.
 
 Clicking a cameo that cannot be fired plays [`SuspendVoice=`](/keys/suspendvoice/) when its countdown is stopped and [`ImpatientVoice=`](/keys/impatientvoice/) otherwise. A `ManualControl=yes` weapon waiting for its next start has a stopped countdown, so it plays `SuspendVoice=`.
+
+### Tactical view timers
+
+The tactical view can list each superweapon's name and remaining recharge time in its lower right corner. A timer appears only when all of these hold:
+
+- its type sets [`ShowTimer=yes`](/keys/showtimer/) in its `rules.ini` section;
+- the `[AudioVisual]` section sets [`ShowSuperWeaponTimers=yes`](/keys/showsuperweapontimers/);
+- the local display toggle is on, which is its state at the start of every match unless [`ToggleSuperTimers`](/commands/togglesupertimers/) switched it off;
+- the house holds the weapon, and its country does not set [`MultiplayPassive=yes`](/keys/multiplaypassive/).
+
+Every house that holds a matching weapon is listed, including enemies and allies, regardless of shroud or fog. Each row shows the weapon's name in its owner's color over a translucent dark background, with the remaining time at the right. The time is `MM:SS`, or `H:MM:SS` once an hour or more remains, in whole seconds rounded down at 15 frames a second. Rows stack upward, one per displayed weapon.
+
+The displayed states are:
+
+| Weapon state | Timer |
+| --- | --- |
+| Not held by the house | Not shown |
+| Just granted or fired, so the countdown still equals the full [`RechargeTime`](/keys/rechargetime/) | Not shown until the countdown advances below the full delay |
+| Charging | Name and remaining time, in the owner's color |
+| Suspended, including a `IsPowered=yes` weapon while its house is short of power or all its granting structures are switched off | Name and frozen remaining time, in the owner's color, without flashing; also not shown while still at the full delay |
+| Ready, with the countdown at zero and the weapon not suspended | `00:00`, with the text alternating between the owner's color and white every 7 frames |
+
+A [`UseChargeDrain=yes`](/keys/usechargedrain/) weapon shows its countdown too: remaining charge while charging or ready, and remaining drain time while the effect is active. It flashes only when its countdown reaches zero and it is not suspended. Suspension of a charge-draining weapon loses its progress, so it restarts at the full delay and is not shown until that countdown advances.
 
 ### Aiming and the click
 

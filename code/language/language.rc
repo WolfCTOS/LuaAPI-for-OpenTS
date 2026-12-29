@@ -1091,6 +1091,8 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_SUPERWEAPON_TIMERS      "Toggle Special Timers"
+    TXT_SUPERWEAPON_TIMERS_DESC "Toggles the visibility of the special weapon timers on the tactical view."
 END
 
 #endif    // English (U.S.) resources

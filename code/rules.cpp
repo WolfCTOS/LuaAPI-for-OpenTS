@@ -247,6 +247,7 @@ RulesClass::RulesClass(void) :
 	IsFineDifficulty(false),
 	IsExplosiveHarvester(false),
 	IsHealthBar(true),
+	IsShowSuperWeaponTimers(true),
 	IsAllyReveal(true),
 	IsSeparate(false),
 	IsTreeTarget(false),
@@ -996,6 +997,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		DropZoneRadius = ini.Get_Lepton(AUDIOVISUAL, "DropZoneRadius", DropZoneRadius);
 		FlareAnim = TGet_Class(ini, AUDIOVISUAL, "DropZoneAnim", FlareAnim);
 		IsHealthBar = ini.Get_Bool(AUDIOVISUAL, "EnemyHealth", IsHealthBar);
+		IsShowSuperWeaponTimers = ini.Get_Bool(AUDIOVISUAL, "ShowSuperWeaponTimers", IsShowSuperWeaponTimers);
 		Gravity = ini.Get_Int(AUDIOVISUAL, "Gravity", Gravity);
 		RandomAnimateTime = ini.Get_Float(AUDIOVISUAL, "IdleActionFrequency", RandomAnimateTime);
 		MessageDelay = ini.Get_Float(AUDIOVISUAL, "MessageDelay", MessageDelay);
@@ -2728,6 +2730,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsFineDifficulty);
 	stream.Serialize(IsExplosiveHarvester);
 	stream.Serialize(IsHealthBar);
+	stream.Serialize(IsShowSuperWeaponTimers);
 	stream.Serialize(IsAllyReveal);
 	stream.Serialize(IsSeparate);
 	stream.Serialize(IsTreeTarget);
@@ -3312,6 +3315,7 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(DropZoneRadius);
 	Add_Type(crc, FlareAnim);
 	crc(IsHealthBar);
+	crc(IsShowSuperWeaponTimers);
 	crc(Gravity);
 	crc(RandomAnimateTime);
 	crc(MessageDelay);

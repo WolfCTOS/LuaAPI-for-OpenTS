@@ -138,6 +138,13 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		bool IsManualControl;
 
 		/*
+		 * If this super weapon's name and remaining recharge time are shown on the tactical
+		 * view, then this flag will be true. The global timer option and the player's toggle
+		 * can still hide it.
+		 */
+		bool IsShowTimer;
+
+		/*
 		 * Optional description for the sidebar tooltip.
 		 */
 		std::string Description;

@@ -60,6 +60,8 @@
 #include "session.h"
 #include "stimer.h"
 #include "sun.h"
+#include "super.h"
+#include "suprtype.h"
 #include "terrain.h"
 #include "terrtype.h"
 #include "vector.h"
@@ -115,6 +117,7 @@ Tactical::Tactical(void) :
 	DesiredTacticalCoord(0,0),
 	IsFirstRender(true),
 	IsToRedraw(false),
+	IsSuperTimersVisible(true),
 	VisibleCellRect(RECT_NONE),
 	RubberBandStart(0,0),
 	RubberBandEnd(0,0),
@@ -1316,6 +1319,7 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 		}
 
 		Render_Outside_Map(*composite);
+		Draw_Super_Timers(*composite);
 
 		LogicalSurface = savedlogical;
 		composite->Unlock();
@@ -1390,6 +1394,111 @@ void Tactical::Draw_Screen_Text(char const * text)
 			DeleteObject(font);
 			surface->ReleaseDC(hdc);
 		}
+	}
+}
+
+
+/// <summary>
+/// Shows or hides the super weapon recharge timers on the tactical view.
+/// This is a local display toggle; it does not change any super weapon's charge state.
+/// </summary>
+void Tactical::Toggle_Super_Timers(void)
+{
+	IsSuperTimersVisible = !IsSuperTimersVisible;
+}
+
+
+/// <summary>
+/// Draws the name and remaining recharge time of each eligible super weapon in the lower
+/// right corner of the tactical view. A timer needs ShowTimer=yes on its type, the global
+/// ShowSuperWeaponTimers rule and an enabled local toggle. Timers of passive houses and of
+/// weapons not yet held by a house are skipped, as is a countdown still at its full delay.
+/// Countdowns of active, suspended and low-power weapons are shown frozen while stopped, and
+/// a countdown at zero flashes between the owner's color and white unless the weapon is
+/// suspended.
+/// </summary>
+/// <param name="surface">The surface to draw on, which must already be locked.</param>
+void Tactical::Draw_Super_Timers(Surface & surface)
+{
+	static int const FLASH_FRAMES = TICKS_PER_SECOND / 2;
+
+	if (!IsSuperTimersVisible || !Rule->IsShowSuperWeaponTimers || Debug_Map) {
+		return;
+	}
+
+	TextPrintType const style = TextPrintType(TPF_8POINT | TPF_RIGHT | TPF_NOSHADOW);
+	FontClass const * font = Font_From_TPF(style);
+	if (font == NULL) {
+		return;
+	}
+
+	ColorScheme * white_scheme = Fetch_Scheme_By_Name("White", 1);
+	int const font_height = font->Get_Height();
+	int row_index = 0;
+
+	for (int index = 0; index < SuperWeapons.Count(); index++) {
+		SuperClass const * super = SuperWeapons[index];
+		if (super == NULL || super->Class == NULL || super->House == NULL || super->House->Class == NULL) {
+			continue;
+		}
+		if (!super->Class->IsShowTimer) {
+			continue;
+		}
+		if (super->House->Class->IsMultiplayPassive) {
+			continue;
+		}
+		if (!super->Is_Present()) {
+			continue;
+		}
+
+		int const remaining = super->Control.Value();
+		if (super->Class->RechargeTime != 0 && remaining == super->Class->RechargeTime) {
+			continue;
+		}
+
+		if (super->House->Scheme < 0 || super->House->Scheme >= ColorSchemes.Count()) {
+			continue;
+		}
+
+		char name_buffer[128];
+		char timer_buffer[32];
+		snprintf(name_buffer, sizeof(name_buffer), "%s", super->Class->Full_Name());
+
+		int const total_seconds = remaining / TICKS_PER_SECOND;
+		int const hours = total_seconds / 3600;
+		int const minutes = (total_seconds / 60) % 60;
+		int const seconds = total_seconds % 60;
+		if (hours > 0) {
+			snprintf(timer_buffer, sizeof(timer_buffer), "%d:%02d:%02d", hours, minutes, seconds);
+		} else {
+			snprintf(timer_buffer, sizeof(timer_buffer), "%02d:%02d", minutes, seconds);
+		}
+
+		bool const is_flashing = remaining == 0
+			&& !super->Is_Suspended()
+			&& ((Frame / FLASH_FRAMES) % 2) != 0;
+		ColorScheme * owner_scheme = ColorSchemes[super->House->Scheme];
+		ColorScheme * text_scheme = (is_flashing && white_scheme != NULL) ? white_scheme : owner_scheme;
+
+		int const timer_width = font->String_Pixel_Width(timer_buffer);
+		int const name_width = font->String_Pixel_Width(name_buffer);
+		int const y = TacticalRect.Height - ((row_index + 1) * (font_height + 2));
+		int const timer_right = TacticalRect.Width - 4;
+		int const name_right = timer_right - timer_width - 4;
+		int const background_left = name_right - name_width - 2;
+		int const background_width = (timer_right + 2) - background_left;
+
+		Rect fill_rect = Intersect(
+			Rect(TacticalRect.X + background_left, TacticalRect.Y + y - 1, background_width, font_height + 2),
+			TacticalRect);
+		if (fill_rect.Is_Valid()) {
+			surface.Fill_Rect_Trans(fill_rect, RGBClass(0, 0, 0), 50);
+		}
+
+		Fancy_Text_Print(timer_buffer, surface, TacticalRect, Point2D(timer_right, y), text_scheme, TBLACK, style);
+		Fancy_Text_Print(name_buffer, surface, TacticalRect, Point2D(name_right, y), owner_scheme, TBLACK, style);
+
+		row_index++;
 	}
 }
 
