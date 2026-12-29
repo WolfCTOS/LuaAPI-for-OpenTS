@@ -321,6 +321,18 @@ class UnitTypeClass : public TechnoTypeClass
 		TStringID<24> AltImageFile;
 
 		/*
+		 * The vehicle type this unit transforms into when it deploys, as an alternative to
+		 * deploying into a building. This is only used when no DeploysInto type is named.
+		 */
+		UnitTypeClass * TransformsInto;
+
+		/*
+		 * If this vehicle must have a full mobile EMP charge before it may transform, then
+		 * this flag will be true.
+		 */
+		bool TransformRequiresFullCharge;
+
+		/*
 		**	This is the explicit unit type class constructor.
 		*/
 		UnitTypeClass(char const * ininame = NULL);

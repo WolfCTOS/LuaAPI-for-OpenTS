@@ -133,6 +133,12 @@ class UnitClass : public FootClass
 		 */
 		int DeathCounter;
 
+		/*
+		 * The original unit type whose build limit this transformed unit occupies.
+		 * UNIT_NONE means this unit counts against its own type.
+		 */
+		UnitType BuildLimitType;
+
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
 		*/

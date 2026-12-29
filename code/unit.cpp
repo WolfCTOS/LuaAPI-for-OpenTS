@@ -218,7 +218,8 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 	QueuedDock(NULL),
 	IsFollowing(false),
 	IsCompositingToEightBitSurface(false),
-	Charge(0)
+	Charge(0),
+	BuildLimitType(UNIT_NONE)
 {
 	Create_ID();
 	Units.Add(this);
@@ -1845,7 +1846,7 @@ bool UnitClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 				if (IsALoaner && Class->Max_Passengers() > 0 && Cargo.Is_Something_Attached() && Team == NULL) {
 					order = MISSION_UNLOAD;
 				} else {
-					if (!IsDeploying && (CurrentMission != MISSION_UNLOAD || Class->DeploysInto == NULL) && CurrentMission != MISSION_GUARD_AREA) {
+					if (!IsDeploying && (CurrentMission != MISSION_UNLOAD || (Class->DeploysInto == NULL && Class->TransformsInto == NULL)) && CurrentMission != MISSION_GUARD_AREA) {
 						order = MISSION_GUARD;
 						Assign_Target(NULL);
 						Assign_Destination(NULL);
@@ -2142,6 +2143,124 @@ bool UnitClass::Try_To_Deploy(void)
 					delete building;
 				}
 			}
+			Locomotion->Mark_All_Occupation_Bits(MARK_DOWN);
+			Mark(MARK_DOWN);
+			IsDeploying = false;
+		} else if (Class->TransformsInto != NULL) {
+
+			/*
+			**	Transform this vehicle into another vehicle type. This is used as an
+			**	alternative deploy action when the unit has no DeploysInto building.
+			*/
+			if (Class->TransformRequiresFullCharge && Charge < Class->MaxCharge) {
+				return(false);
+			}
+
+			UnitTypeClass * newtype = Class->TransformsInto;
+			if (newtype == NULL) {
+				return(false);
+			}
+
+			bool selected = IsSelected;
+
+			Mark(MARK_UP);
+			Locomotion->Mark_All_Occupation_Bits(MARK_UP);
+
+			UnitClass * unit = new UnitClass(newtype, House);
+			if (unit != NULL) {
+				UnitType const limit_source = (BuildLimitType != UNIT_NONE) ? BuildLimitType : (UnitType)Class->Fetch_Heap_ID();
+				UnitType const actual_type = (UnitType)newtype->Fetch_Heap_ID();
+				if (limit_source != actual_type && House != NULL) {
+					House->UQuantity.Decrement(actual_type);
+					House->UQuantity.Increment(limit_source);
+				}
+				unit->BuildLimitType = limit_source;
+
+				/*
+				**	Retarget anything that was aiming at this vehicle so it follows the
+				**	transformed unit instead, unless it was an engineer trying to capture.
+				*/
+				DynamicVectorClass<TechnoClass *> targetters;
+				for (int i = 0; i < Technos.Count(); i++) {
+					TechnoClass * tptr = Technos[i];
+					if (tptr->TarCom != NULL && tptr->TarCom->RTTI == RTTI_UNIT && tptr->TarCom == this && tptr->IsActive && tptr != this && tptr != unit) {
+						if (tptr->RTTI == RTTI_INFANTRY && ((InfantryTypeClass *)tptr->TClass)->IsEngineer) {
+							tptr->Assign_Target(NULL);
+						} else {
+							targetters.Add(tptr);
+						}
+					}
+				}
+
+				AbstractClass * old_target = TarCom;
+				Dir256 dir = PrimaryFacing.Current().As_Dir256();
+				Coord place = PositionCoord;
+				double ratio = HealthRatio;
+
+				TagClass * old_tag = Tag;
+				Tag = NULL;
+
+				Limbo();
+
+				if (unit->Unlimbo(place, dir)) {
+					unit->Strength = (int)(unit->Class->MaxStrength * ratio);
+					unit->Strength = std::max(unit->Strength, 1);
+					unit->PrimaryFacing.Set(dir);
+					unit->SecondaryFacing.Set(SecondaryFacing.Current().As_Dir256());
+					unit->PrimaryFacing.Set_Desired(PrimaryFacing.Desired().As_Dir256());
+					unit->SecondaryFacing.Set_Desired(SecondaryFacing.Desired().As_Dir256());
+					unit->ActLike = ActLike;
+					unit->Group = Group;
+					ControlGroups.Transfer(this, unit);
+					unit->Veterancy.Set_Experience(Veterancy.Get_Experience(), false);
+					unit->ArmorBias = ArmorBias;
+					unit->FirepowerBias = FirepowerBias;
+					unit->StunDuration = StunDuration;
+					unit->Ammo = std::min(Ammo, unit->Class->MaxAmmo);
+					unit->LimpetType = LimpetType;
+					unit->LimpetSpeedFactor = LimpetSpeedFactor;
+					unit->Charge = std::min(Charge, (unsigned)unit->Class->MaxCharge);
+
+					if (old_tag != NULL) {
+						unit->Attach_Tag(old_tag);
+						old_tag->AttachCount--;
+						old_tag = NULL;
+					}
+
+					if (old_target != NULL) {
+						unit->Assign_Target(old_target);
+					}
+
+					for (int i = 0; i < targetters.Count(); i++) {
+						TechnoClass * tptr = targetters[i];
+						if (tptr != NULL && tptr->IsActive && tptr != unit) {
+							tptr->Assign_Target(unit);
+						}
+					}
+
+					if (selected) unit->Select();
+
+					Stun();
+
+					Delete_Me();
+					return(true);
+				} else {
+					if (limit_source != actual_type && House != NULL) {
+						House->UQuantity.Decrement(limit_source);
+						House->UQuantity.Increment(actual_type);
+					}
+					unit->BuildLimitType = UNIT_NONE;
+					delete unit;
+				}
+				/*
+				**	If the transform failed, restore this unit to the map.
+				*/
+				if (Unlimbo(place, dir)) {
+					Tag = old_tag;
+					if (selected) Select();
+				}
+			}
+
 			Locomotion->Mark_All_Occupation_Bits(MARK_DOWN);
 			Mark(MARK_DOWN);
 			IsDeploying = false;
@@ -3439,7 +3558,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 			}
 		}
 		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
-	} else if (Class->DeploysInto != NULL) {
+	} else if (Class->DeploysInto != NULL || Class->TransformsInto != NULL) {
 		/// derives from RA's UNIT_MCV
 		switch (Status) {
 			case 0:
@@ -4373,6 +4492,10 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 			} else {
 				if (Class->IsMobileEMP) {
 					if (Charge < Class->MaxCharge) {
+						action = ACTION_NO_DEPLOY;
+					}
+				} else if (Class->TransformsInto != NULL) {
+					if (Class->TransformRequiresFullCharge && Charge < Class->MaxCharge) {
 						action = ACTION_NO_DEPLOY;
 					}
 				} else {
@@ -6244,6 +6367,7 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VisceroidFacing);
 	stream.Serialize(Charge);
 	stream.Serialize(DeathCounter);
+	stream.Serialize(BuildLimitType);
 }
 
 
@@ -6913,5 +7037,14 @@ bool UnitClass::Can_Deploy_Now(void) const
 		return(true);
 	}
 
-	return(Class->DeploysInto != NULL || Class->IsMobileEMP);
+	if (Class->DeploysInto != NULL || Class->IsMobileEMP) {
+		return(true);
+	}
+	if (Class->TransformsInto != NULL) {
+		if (Class->TransformRequiresFullCharge) {
+			return(Charge >= Class->MaxCharge);
+		}
+		return(true);
+	}
+	return(false);
 }

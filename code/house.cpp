@@ -5412,7 +5412,12 @@ void HouseClass::Tracking_Remove(TechnoClass const * techno)
 			if (Is_Water_Only_Zone(techno->TClass->MZone)) {
 				CurNaval--;
 			}
-			UQuantity.Decrement(techno->TClass->Fetch_Heap_ID());
+			{
+				UnitType utype = (UnitType)techno->TClass->Fetch_Heap_ID();
+				UnitType src = ((UnitClass const *)techno)->BuildLimitType;
+				if (src != UNIT_NONE) utype = src;
+				UQuantity.Decrement(utype);
+			}
 			break;
 
 		default:
@@ -5478,8 +5483,12 @@ void HouseClass::Tracking_Add(TechnoClass const * techno)
 				CurNaval++;
 			}
 			unit = (UnitType)techno->TClass->Fetch_Heap_ID();
+			{
+				UnitType src = ((UnitClass const *)techno)->BuildLimitType;
+				if (src != UNIT_NONE) unit = src;
+			}
 			UQuantity.Increment(unit);
-			UnitTotals->Increment_Unit_Total(unit);
+			UnitTotals->Increment_Unit_Total((UnitType)techno->TClass->Fetch_Heap_ID());
 			break;
 
 		default:
@@ -6582,7 +6591,12 @@ void HouseClass::Tracking_Active_Remove(TechnoClass * techno, bool bycapture)
 
 		case RTTI_UNIT:
 			ttype = techno->TClass;
-			AUQuantity.Decrement(ttype->Fetch_Heap_ID());
+			{
+				UnitType utype = (UnitType)ttype->Fetch_Heap_ID();
+				UnitType src = ((UnitClass const *)techno)->BuildLimitType;
+				if (src != UNIT_NONE) utype = src;
+				AUQuantity.Decrement(utype);
+			}
 			break;
 	}
 }
@@ -6625,7 +6639,12 @@ void HouseClass::Tracking_Active_Add(TechnoClass * techno, bool bycapture)
 
 		case RTTI_UNIT:
 			ttype = techno->TClass;
-			AUQuantity.Increment(ttype->Fetch_Heap_ID());
+			{
+				UnitType utype = (UnitType)ttype->Fetch_Heap_ID();
+				UnitType src = ((UnitClass const *)techno)->BuildLimitType;
+				if (src != UNIT_NONE) utype = src;
+				AUQuantity.Increment(utype);
+			}
 			break;
 	}
 }

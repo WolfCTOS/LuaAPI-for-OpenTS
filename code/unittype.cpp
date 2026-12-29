@@ -144,7 +144,9 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	WalkFrames(12),
 	FiringFrames(0),
 	HeapID(UNIT_NONE),
-	AltImageFile()
+	AltImageFile(),
+	TransformsInto(NULL),
+	TransformRequiresFullCharge(false)
 {
 	Create_ID();
 	Rotation = 32;
@@ -422,6 +424,9 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		MaxCharge = ini.Get_Int(Name(), "MaxCharge", MaxCharge);
 		StartCharge = ini.Get_Int(Name(), "StartCharge", StartCharge);
 
+		TransformsInto = TGet_Class(ini, Name(), "TransformsInto", TransformsInto);
+		TransformRequiresFullCharge = ini.Get_Bool(Name(), "TransformRequiresFullCharge", TransformRequiresFullCharge);
+
 		if (FiringFrames > 0) {
 			StandingFrames = 1;
 		}
@@ -579,6 +584,8 @@ void UnitTypeClass::Compute_CRC(CRCEngine & crc) const
 	}
 	crc(MaxDeathCounter);
 	crc(FiringFrames);
+	if (TransformsInto != NULL) crc(TransformsInto->Fetch_ID());
+	crc(TransformRequiresFullCharge);
 }
 
 
@@ -656,6 +663,8 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WalkFrames);
 	stream.Serialize(FiringFrames);
 	stream.Serialize(AltImageFile);
+	stream.Serialize(TransformsInto);
+	stream.Serialize(TransformRequiresFullCharge);
 }
 
 
