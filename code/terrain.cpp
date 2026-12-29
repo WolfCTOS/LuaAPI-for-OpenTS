@@ -70,6 +70,7 @@
 #include "globals.h"
 #include "incdec.h"
 #include "inline.h"
+#include "light.h"
 #include "lightcon.h"
 #include "rect.h"
 #include "rules.h"
@@ -107,6 +108,12 @@ char const * const TerrainClass::INI_NAME = "Terrain";
  *=============================================================================================*/
 TerrainClass::~TerrainClass(void)
 {
+	if (LightSource != NULL) {
+		LightSource->Disable();
+		delete LightSource;
+		LightSource = NULL;
+	}
+
 	Detach_This_From_All(this);
 	Terrains.Delete(this);
 
@@ -187,6 +194,10 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 
 			TacticalMap->Register_Dirty_Area(Get_Render_Rect(), false);
 
+			if (LightSource != NULL) {
+				LightSource->Disable();
+			}
+
 			/*
 			**	Remove this terrain object from the targeting computers of all other
 			**	game objects. No use beating a dead horse.
@@ -221,6 +232,7 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 TerrainClass::TerrainClass(TerrainTypeClass const * type, Cell const & cell) :
 	BASECLASS(),
 	Class((TerrainTypeClass *)type),
+	LightSource(NULL),
 	IsOnFire(false),
 	IsCrumbling(false),
 	RenderPixelPos(0,0)
@@ -248,6 +260,7 @@ TerrainClass::TerrainClass(TerrainTypeClass const * type, Cell const & cell) :
 TerrainClass::TerrainClass(void) :
 	BASECLASS(),
 	Class(NULL),
+	LightSource(NULL),
 	IsOnFire(false),
 	IsCrumbling(false),
 	RenderPixelPos(0,0)
@@ -714,6 +727,9 @@ void TerrainClass::Start_To_Crumble(void)
 {
 	if (!IsCrumbling) {
 		IsCrumbling = true;
+		if (LightSource != NULL) {
+			LightSource->Disable();
+		}
 		Set_Rate(2);
 		Set_Stage(0);
 	}
@@ -737,6 +753,9 @@ void TerrainClass::Start_To_Crumble(void)
  *=============================================================================================*/
 bool TerrainClass::Limbo(void)
 {
+	if (LightSource != NULL) {
+		LightSource->Disable();
+	}
 	if (!IsInLimbo) {
 		Cell cell = Get_Cell();
 		FacingType facing = FACING_FIRST;
@@ -940,6 +959,7 @@ void TerrainClass::Serialize(SaveStreamClass & stream)
 	StageClass::Serialize(stream);
 
 	stream.Serialize(Class);
+	stream.Serialize(LightSource);
 	stream.Serialize(IsOnFire);
 	stream.Serialize(IsCrumbling);
 	stream.Serialize(RenderPixelPos);
@@ -992,6 +1012,9 @@ void TerrainClass::Detach(AbstractClass const * target, bool all)
 	if (Class == target) {
 		Class = NULL;
 	}
+	if (LightSource == target) {
+		LightSource = NULL;
+	}
 }
 
 
@@ -1033,6 +1056,13 @@ bool TerrainClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (Class->IsTiberiumSpawn) {
 			Map[coord].Overlay = OVERLAY_NONE;
 			Map[coord].OverlayData = 0;
+		}
+
+		if (Class->IsLightEnabled && Class->LightIntensity > 0) {
+			if (LightSource == NULL) {
+				LightSource = new LightSourceClass(Center_Coord(), Class->LightVisibility, Class->LightIntensity, Class->LightRedTint, Class->LightGreenTint, Class->LightBlueTint);
+			}
+			LightSource->Enable();
 		}
 		return(true);
 	}

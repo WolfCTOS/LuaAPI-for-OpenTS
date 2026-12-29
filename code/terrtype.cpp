@@ -121,6 +121,12 @@ TerrainTypeClass::TerrainTypeClass(char const * ininame) :
 	IsFlammable(false),
 	IsAnimated(false),
 	IsVeinhole(false),
+	IsLightEnabled(false),
+	LightVisibility(5000),
+	LightIntensity(0),
+	LightRedTint(1000000),
+	LightGreenTint(1000000),
+	LightBlueTint(1000000),
 	Occupy(NULL)
 
 {
@@ -320,6 +326,13 @@ bool TerrainTypeClass::Read_INI(CCINIClass const & ini)
 			IsLegalTarget = true;
 		}
 
+		IsLightEnabled = ini.Get_Bool(Name(), "IsLightEnabled", IsLightEnabled);
+		LightVisibility = ini.Get_Int(Name(), "LightVisibility", LightVisibility);
+		LightIntensity = (ini.Get_Float(Name(), "LightIntensity", LightIntensity / NORMAL_LIGHT) * (double)NORMAL_LIGHT) + 0.1;
+		LightRedTint = (ini.Get_Float(Name(), "LightRedTint", LightRedTint / NORMAL_LIGHT) * (double)NORMAL_LIGHT) + 0.1;
+		LightGreenTint = (ini.Get_Float(Name(), "LightGreenTint", LightGreenTint / NORMAL_LIGHT) * (double)NORMAL_LIGHT) + 0.1;
+		LightBlueTint = (ini.Get_Float(Name(), "LightBlueTint", LightBlueTint / NORMAL_LIGHT) * (double)NORMAL_LIGHT) + 0.1;
+
 		IsWaterBased = ini.Get_Bool(Name(), "WaterBound", IsWaterBased);
 		IsTiberiumSpawn = ini.Get_Bool(Name(), "SpawnsTiberium", IsTiberiumSpawn);
 		IsFlammable = ini.Get_Bool(Name(), "IsFlammable", IsFlammable);
@@ -388,6 +401,12 @@ void TerrainTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsTiberiumSpawn);
 	crc(IsFlammable);
 	crc(IsAnimated);
+	crc(IsLightEnabled);
+	crc(LightVisibility);
+	crc(LightIntensity);
+	crc(LightRedTint);
+	crc(LightGreenTint);
+	crc(LightBlueTint);
 }
 
 
@@ -428,6 +447,12 @@ void TerrainTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsFlammable);
 	stream.Serialize(IsAnimated);
 	stream.Serialize(IsVeinhole);
+	stream.Serialize(IsLightEnabled);
+	stream.Serialize(LightVisibility);
+	stream.Serialize(LightIntensity);
+	stream.Serialize(LightRedTint);
+	stream.Serialize(LightGreenTint);
+	stream.Serialize(LightBlueTint);
 	// Occupy -- points into a static table, picked again from Foundation as this loads.
 }
 

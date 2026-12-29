@@ -12945,6 +12945,23 @@ IsLaser:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+IsLightEnabled:
+  key: IsLightEnabled
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TerrainTypeClass
+      member: IsLightEnabled
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 IsLimpetDrone:
   key: IsLimpetDrone
   scopes:
@@ -13826,7 +13843,7 @@ LightBlueTint:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -13834,6 +13851,20 @@ LightBlueTint:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TerrainTypeClass
+      member: null
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 LightGreenTint:
   key: LightGreenTint
   scopes:
@@ -13843,7 +13874,7 @@ LightGreenTint:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -13851,6 +13882,20 @@ LightGreenTint:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TerrainTypeClass
+      member: null
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 LightIntensity:
   key: LightIntensity
   scopes:
@@ -13860,7 +13905,7 @@ LightIntensity:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -13868,6 +13913,20 @@ LightIntensity:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TerrainTypeClass
+      member: null
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 LightRedTint:
   key: LightRedTint
   scopes:
@@ -13877,7 +13936,7 @@ LightRedTint:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -13885,6 +13944,20 @@ LightRedTint:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TerrainTypeClass
+      member: null
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 LightSize:
   key: LightSize
   scopes:
@@ -13911,7 +13984,7 @@ LightVisibility:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '5000'
       declared_in: BuildingTypeClass
@@ -13919,6 +13992,20 @@ LightVisibility:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '5000'
+      declared_in: TerrainTypeClass
+      member: LightVisibility
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 LightningRod:
   key: LightningRod
   scopes:

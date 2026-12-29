@@ -37,6 +37,9 @@
 #include "terrtype.h"
 
 
+class LightSourceClass;
+
+
 /****************************************************************************
 **	Each type of terrain has certain pieces of static information associated
 **	with it. This class elaborates this data.
@@ -51,6 +54,11 @@ class TerrainClass : public ObjectClass, public StageClass
 		**	terrain object its character.
 		*/
 		TerrainTypeClass * Class;
+
+		/*
+		 * This is the light source this terrain object emits, or NULL when it emits none.
+		 */
+		LightSourceClass * LightSource;
 
 		/*
 		**	Constructor for terrain object class.

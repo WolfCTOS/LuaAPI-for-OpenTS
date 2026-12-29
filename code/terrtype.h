@@ -107,6 +107,34 @@ class TerrainTypeClass : public ObjectTypeClass
 		 */
 		bool IsVeinhole;
 
+		/*
+		 * Does this terrain object emit light?
+		 */
+		bool IsLightEnabled;
+
+		/*
+		 * This is the radius, expressed in leptons, of the light this terrain object casts
+		 * over the terrain around it. It only matters when the light is enabled and the
+		 * intensity is positive.
+		 */
+		int LightVisibility;
+
+		/*
+		 * This is the brightness of the light this terrain object casts, as a fixed point
+		 * value scaled by 1000. If not positive, then the terrain object carries no light
+		 * source at all.
+		 */
+		int LightIntensity;
+
+		/*
+		 * These are the color tints of the light this terrain object casts, each a fixed
+		 * point value scaled by 1000, so that a terrain object may glow in a color of its
+		 * own.
+		 */
+		int LightRedTint;
+		int LightGreenTint;
+		int LightBlueTint;
+
 		//----------------------------------------------------------------
 		TerrainTypeClass(char const * ininame = NULL);
 		virtual ~TerrainTypeClass(void) override;
