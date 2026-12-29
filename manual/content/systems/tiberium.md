@@ -18,12 +18,14 @@ keys:
   - HarvesterLoadRate
   - HarvesterUnit
   - Image
+  - MinSpreadStage
   - Power
   - Refinery
   - SiloDamage
   - SpawnsTiberium
   - Spread
   - SpreadPercentage
+  - SpreadSpawnStage
   - Storage
   - Tiberium
   - TiberiumExplosionDamage
@@ -68,7 +70,7 @@ Every rules file, and the scenario's own overrides, reads the section of each re
 
 If the named section does not exist, the type keeps its built-in values, which include no overlay set.
 
-A type's slot decides which storage compartment its harvested Tiberium goes into, and how ripe its cells must be before they [spread](#spread). [`TiberiumToSpawn`](/keys/tiberiumtospawn/), Tiberium crates and several destruction effects also name a type by its slot.
+A type's slot decides which storage compartment its harvested Tiberium goes into. [`TiberiumToSpawn`](/keys/tiberiumtospawn/), Tiberium crates and several destruction effects also name a type by its slot.
 
 :::note[At most four types]
 Harvesters, storage buildings and houses each hold four Tiberium compartments, one for each slot from 0 to 3. Once four types are registered, an entry naming a new type is skipped, and the debug log names it.
@@ -134,15 +136,13 @@ A cell can spread only when all of the following hold, tested in this order:
 
 1. [`TiberiumSpreads=yes`](/keys/tiberiumspreads/) is in force;
 2. the cell still holds Tiberium;
-3. its stage is above the ripeness threshold of the type it holds;
+3. its stage is at least the type's [`MinSpreadStage`](/keys/minspreadstage/);
 4. that type's `SpreadPercentage` is at least `0.00001`;
 5. nothing is standing in the cell.
 
-:::caution[The ripeness threshold comes from the slot]
-A cell must be above half its type's slot number, rounded down. Types in slots 0 and 1 spread from stage 1, and types in slots 2 and 3 only from stage 2. Reordering `[Tiberiums]` therefore changes how ripe a field must be before it spreads.
-:::
+A cell at the threshold stage itself spreads. A cell at stage 0 never spreads, and neither does a stage past the type's last growth stage. [`MinSpreadStage`](/keys/minspreadstage/) defaults to `5`.
 
-A spreading cell starts at a random neighbor and checks all eight in turn. It seeds the first neighbor that accepts growth, and the new cell starts at stage 5.
+A spreading cell starts at a random neighbor and checks all eight in turn. It seeds the first neighbor that accepts growth, and the new cell starts at the type's [`SpreadSpawnStage`](/keys/spreadspawnstage/), which defaults to `5`.
 
 A neighbor accepts growth when all of the following hold, tested in this order:
 
@@ -277,7 +277,7 @@ Some effects remove stages outright. An animation with [`Crater=yes`](/keys/crat
 
 A blossom tree is a terrain object with [`SpawnsTiberium=yes`](/keys/spawnstiberium/) and [`IsAnimated=yes`](/keys/isanimated/). While it is idle, it starts its animation on each frame with the chance set by [`AnimationProbability`](/keys/animationprobability/), and plays it at [`AnimationRate`](/keys/animationrate/).
 
-When the animation reaches the halfway frame of the tree's shape file, the animation stops and the tree seeds one neighboring cell. The seed uses the type in slot [`TiberiumToSpawn`](/keys/tiberiumtospawn/), starts at stage 5, and must pass the neighbor tests under [Spread](#spread). The tree seeds even while `TiberiumSpreads=no` or `TiberiumGrowthEnabled=no`.
+When the animation reaches the halfway frame of the tree's shape file, the animation stops and the tree seeds one neighboring cell. The seed uses the type in slot [`TiberiumToSpawn`](/keys/tiberiumtospawn/), starts at that type's [`SpreadSpawnStage`](/keys/spreadspawnstage/), and must pass the neighbor tests under [Spread](#spread). The tree seeds even while `TiberiumSpreads=no` or `TiberiumGrowthEnabled=no`.
 
 A Tiberium [crate](/systems/crates/) places stage 1 Tiberium of a randomly chosen registered type. When the choice is slot 1, it uses slot 0 instead.
 

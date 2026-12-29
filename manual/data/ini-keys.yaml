@@ -14942,6 +14942,23 @@ MinProductionSpeed:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+MinSpreadStage:
+  key: MinSpreadStage
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '5'
+      declared_in: TiberiumClass
+      member: MinSpreadStage
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 MinVolume:
   key: MinVolume
   scopes:
@@ -22633,6 +22650,23 @@ SpreadPercentage:
       default_candidate: '0.1'
       declared_in: TiberiumClass
       member: SpreadPercentage
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
+SpreadSpawnStage:
+  key: SpreadSpawnStage
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '5'
+      declared_in: TiberiumClass
+      member: SpreadSpawnStage
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass

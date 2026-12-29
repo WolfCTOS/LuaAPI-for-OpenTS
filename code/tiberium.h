@@ -95,6 +95,17 @@ class TiberiumClass : public AbstractTypeClass
 		double SpreadPercentage;
 
 		/*
+		 * This is the lowest growth stage at which a cell of this tiberium can seed its
+		 * neighbors. A cell at this stage or higher spreads.
+		 */
+		int MinSpreadStage;
+
+		/*
+		 * This is the growth stage at which newly spread tiberium starts.
+		 */
+		int SpreadSpawnStage;
+
+		/*
 		 * This is the number of game frames that must elapse between growth passes for this
 		 * tiberium. It is reloaded into the GrowthTimer at the end of every pass, shortened
 		 * when the scenario has the accelerated tiberium growth option set.

@@ -48,6 +48,8 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	BASECLASS(ininame),
 	HeapID(TIBERIUM_NONE),
 	SpreadPercentage(0.1),
+	MinSpreadStage(5),
+	SpreadSpawnStage(5),
 	GrowthPercentage(0.1),
 	SpreadDelay(0),
 	GrowthDelay(0),
@@ -104,6 +106,8 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 
 		SpreadDelay = ini.Get_Int(IniName, "Spread", SpreadDelay);
 		SpreadPercentage = ini.Get_Float(IniName, "SpreadPercentage", SpreadPercentage);
+		MinSpreadStage = ini.Get_Int(IniName, "MinSpreadStage", MinSpreadStage);
+		SpreadSpawnStage = ini.Get_Int(IniName, "SpreadSpawnStage", SpreadSpawnStage);
 		GrowthDelay = ini.Get_Int(IniName, "Growth", GrowthDelay);
 		GrowthPercentage = ini.Get_Float(IniName, "GrowthPercentage", GrowthPercentage);
 		CreditValue = ini.Get_Int(IniName, "Value", CreditValue);
@@ -146,6 +150,11 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 				break;
 		}
 
+		// Keep both stages within the artwork's growth stages; stage 0 never spreads.
+		int const maxstage = (FrameCount > 0) ? FrameCount - 1 : MAX_GROWTH_STAGE;
+		MinSpreadStage = std::clamp(MinSpreadStage, 1, std::max(maxstage, 1));
+		SpreadSpawnStage = std::clamp(SpreadSpawnStage, 0, std::max(maxstage, 0));
+
 		return(true);
 	}
 	return(false);
@@ -186,6 +195,8 @@ void TiberiumClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)HeapID);
 	crc(SpreadDelay);
 	crc(SpreadPercentage);
+	crc(MinSpreadStage);
+	crc(SpreadSpawnStage);
 	crc(GrowthDelay);
 	crc(GrowthPercentage);
 	crc(CreditValue);
@@ -253,6 +264,8 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HeapID);
 	stream.Serialize(SpreadDelay);
 	stream.Serialize(SpreadPercentage);
+	stream.Serialize(MinSpreadStage);
+	stream.Serialize(SpreadSpawnStage);
 	stream.Serialize(GrowthDelay);
 	stream.Serialize(GrowthPercentage);
 	stream.Serialize(CreditValue);

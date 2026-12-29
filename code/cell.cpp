@@ -4310,9 +4310,13 @@ bool CellClass::Can_Tiberium_Spread(void) const
 
 	if (tiberium == TIBERIUM_NONE) return(false);
 
-	if (OverlayData <= tiberium / 2) return(false);
+	TiberiumClass const * tptr = Tiberiums[tiberium];
 
-	if (Tiberiums[tiberium]->SpreadPercentage < 0.00001) return(false);
+	if (OverlayData <= 0 || OverlayData < tptr->MinSpreadStage) return(false);
+
+	if (tptr->FrameCount > 0 && OverlayData >= tptr->FrameCount) return(false);
+
+	if (tptr->SpreadPercentage < 0.00001) return(false);
 
 	if (Cell_Occupier() != NULL) return(false);
 
@@ -4381,7 +4385,9 @@ bool CellClass::Spread_Tiberium(bool forced)
 		CellClass * newcell = &Adjacent_Cell(FacingType(Facing_Add(index, offset))); //was (index+offset);
 
 		if (newcell != NULL && newcell->Can_Tiberium_Germinate(tiberium)) {
-			return(newcell->Place_Tiberium(tibtype, 5));
+			int const maxstage = std::max(tiberium->FrameCount - 1, 0);
+			int const spawnstage = std::clamp(tiberium->SpreadSpawnStage, 0, maxstage);
+			return(newcell->Place_Tiberium(tibtype, spawnstage));
 		}
 	}
 	return(false);
