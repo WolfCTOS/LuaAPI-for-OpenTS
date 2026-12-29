@@ -1253,7 +1253,7 @@ void MessageListClass::Draw(void)
 				EditLabel->Y),
 				ColorSchemes[EditLabel->Color],
 				TBLACK,
-				EditLabel->Style);
+				TextLabelClass::Get_Draw_Style(EditLabel->Style));
 		}
 
 		Show_Mouse();

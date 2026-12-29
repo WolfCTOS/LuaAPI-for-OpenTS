@@ -52,6 +52,11 @@ class TextLabelClass : public GadgetClass
 		virtual int Draw_Me(int forced = false) override;
 
 		/*
+		**	Applies the outline option to a text print style
+		*/
+		static TextPrintType Get_Draw_Style(TextPrintType style);
+
+		/*
 		**	Sets the displayed text of the label
 		*/
 		virtual void Set_Text(char *txt) {Text = txt;};

@@ -129,6 +129,8 @@ OptionsClass::OptionsClass(void) :
 	AltToRally(false),
 	SimulateWhileUnfocused(false),
 	TextBackgroundColor(12),
+	TextLabelBackgroundTransparency(0),
+	TextLabelOutline(true),
 	AutoSaveInterval(10800),
 	ScreenWidth(-1),
 	ScreenHeight(-1),
@@ -417,6 +419,14 @@ void OptionsClass::Load_Settings(void)
 	TextBackgroundColor = ConfigINI.Get_Int("Options", "TextBackgroundColor", TextBackgroundColor);
 	DebugString("TextBackgroundColor = %d\n", TextBackgroundColor);
 
+	TextLabelBackgroundTransparency = ConfigINI.Get_Int("Options", "TextLabelBackgroundTransparency", TextLabelBackgroundTransparency);
+	TextLabelBackgroundTransparency = std::min(TextLabelBackgroundTransparency, 100);
+	TextLabelBackgroundTransparency = std::max(TextLabelBackgroundTransparency, 0);
+	DebugString("TextLabelBackgroundTransparency = %d\n", TextLabelBackgroundTransparency);
+
+	TextLabelOutline = ConfigINI.Get_Bool("Options", "TextLabelOutline", TextLabelOutline);
+	DebugString("TextLabelOutline is %s\n", TextLabelOutline == true ? "ON" : "OFF");
+
 	AutoSaveInterval = ConfigINI.Get_Int("Options", "AutoSaveInterval", AutoSaveInterval);
 	DebugString("AutoSaveInterval = %d\n", AutoSaveInterval);
 
@@ -494,6 +504,8 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "AltToRally", AltToRally);
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);
+	ConfigINI.Put_Int("Options", "TextLabelBackgroundTransparency", TextLabelBackgroundTransparency);
+	ConfigINI.Put_Bool("Options", "TextLabelOutline", TextLabelOutline);
 	ConfigINI.Put_Int("Options", "AutoSaveInterval", AutoSaveInterval);
 	ConfigINI.Put_Int("Video", "ScreenWidth", ScreenWidth);
 	ConfigINI.Put_Int("Video", "ScreenHeight", ScreenHeight);

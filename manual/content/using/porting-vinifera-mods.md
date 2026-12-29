@@ -41,6 +41,7 @@ The tables list features that OpenTS implements differently from Vinifera or wil
 | --- | --- |
 | `UnitGroupNumberOffset` and the seven other control group number keys under `[Ingame]` | Move them to `[Pips]`. See [Control group numbers](/formats/ui-ini/#control-group-numbers). |
 | `InfantryHealthBarPos` and `UnitHealthBarPos` under `[Ingame]` | Swap the two numbers. Vinifera reads the vertical offset first; see [Health bar positions](/formats/ui-ini/#health-bar-positions). If the file leaves out `UnitHealthBarPos`, set `UnitHealthBarPos=-16,-25` to match Vinifera's default. |
+| `TextLabelOutline` and `TextLabelBackgroundTransparency` under `[Ingame]` | Move them to `[Options]` in `sun.ini`. See [`TextLabelOutline`](/keys/textlabeloutline/) and [`TextLabelBackgroundTransparency`](/keys/textlabelbackgroundtransparency/). If the file leaves out `TextLabelBackgroundTransparency`, set `TextLabelBackgroundTransparency=50` to match Vinifera's default. |
 | A `UIOVERRIDES.INI` file | OpenTS does not read it, and it reads only one copy of `UI.INI`. Put a complete `UI.INI`, with the override keys added, in the side's archive, and ship no loose `UI.INI`, which would be used instead. See [When the file is read](/formats/ui-ini/#when-the-file-is-read). |
 
 ## rules.ini

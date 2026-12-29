@@ -144,6 +144,17 @@ class OptionsClass {
 		int TextBackgroundColor;
 
 		/*
+		 * How transparent the message-list and edit-line background is, as a percentage from
+		 * zero for the solid TextBackgroundColor fill to 100 for no background.
+		 */
+		int TextLabelBackgroundTransparency;
+
+		/*
+		 * If true, the message list and edit line are drawn with a text outline.
+		 */
+		bool TextLabelOutline;
+
+		/*
 		 * Frames between automatic saves of a game started from the menu, or zero for none.
 		 * A launch file's own interval takes its place.
 		 */

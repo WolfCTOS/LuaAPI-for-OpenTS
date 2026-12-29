@@ -6,6 +6,8 @@ keys:
   - MessageDelay
   - IncomingMessage
   - TextBackgroundColor
+  - TextLabelBackgroundTransparency
+  - TextLabelOutline
 related:
   - type: system
     id: observers
@@ -67,4 +69,4 @@ The message list sits at the top of the tactical view and shows up to six rows. 
 
 Each row added to the list plays [`IncomingMessage`](/keys/incomingmessage/) and stays on screen for [`MessageDelay`](/keys/messagedelay/) minutes.
 
-[`TextBackgroundColor`](/keys/textbackgroundcolor/) draws a color behind every glyph of the list and of the editor.
+[`TextBackgroundColor`](/keys/textbackgroundcolor/) draws a color behind every glyph of the list and of the editor. [`TextLabelBackgroundTransparency`](/keys/textlabelbackgroundtransparency/) makes that background translucent or removes it, and [`TextLabelOutline`](/keys/textlabeloutline/) turns the text outline off. Both apply to every native label in the list and to the edit line.
