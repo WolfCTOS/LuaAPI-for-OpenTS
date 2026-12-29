@@ -909,6 +909,23 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 		if (((TechnoTypeClass const *)type)->Level > level) return(0);
 
 		/*
+		**	Enforce per-country build restrictions. This applies to both human and AI
+		**	players and uses the house's acting country, not its true identity.
+		*/
+		{
+			TechnoTypeClass const * ttype = (TechnoTypeClass const *)type;
+			if (ttype->RequiredHouses != 0 || ttype->ForbiddenHouses != 0) {
+				if (ActLike == HOUSE_NONE) {
+					if (ttype->RequiredHouses != 0) return(0);
+				} else {
+					int const house_bit = 1 << ActLike;
+					if (ttype->RequiredHouses != 0 && (ttype->RequiredHouses & house_bit) == 0) return(0);
+					if (ttype->ForbiddenHouses != 0 && (ttype->ForbiddenHouses & house_bit) != 0) return(0);
+				}
+			}
+		}
+
+		/*
 		**	The computer can always build everything.
 		*/
 		if (!Is_Human_Player()) return(1);

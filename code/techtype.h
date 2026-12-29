@@ -359,6 +359,20 @@ class TechnoTypeClass : public ObjectTypeClass
 		int Ownable;
 
 		/*
+		 * If non-zero, only houses acting as one of these countries may build this
+		 * object type. Zero means no requirement. Checked against the house's
+		 * ActLike (acting country), not its true identity.
+		 */
+		int RequiredHouses;
+
+		/*
+		 * If non-zero, houses acting as one of these countries may not build this
+		 * object type. Zero means no restriction. Checked against the house's
+		 * ActLike (acting country), not its true identity.
+		 */
+		int ForbiddenHouses;
+
+		/*
 		 * If a multiplayer game may include this type in a player's starting force, then this
 		 * flag will be true. Eligible types are drawn from at random to fill the unit count.
 		 */

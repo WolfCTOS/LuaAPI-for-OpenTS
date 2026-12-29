@@ -2863,6 +2863,26 @@ static void Assign_Start_Positions(bool official)
  * HISTORY:                                                                                    *
  *   06/09/1995 BRR : Created.                                                                 *
  *=============================================================================================*/
+static bool Is_Allowed_For_House_ActLike(HouseClass const * house, TechnoTypeClass const * type)
+{
+	if (type->RequiredHouses == 0 && type->ForbiddenHouses == 0) {
+		return(true);
+	}
+	if (house->ActLike == HOUSE_NONE) {
+		return(type->RequiredHouses == 0);
+	}
+
+	int const house_bit = 1 << house->ActLike;
+	if (type->RequiredHouses != 0 && (type->RequiredHouses & house_bit) == 0) {
+		return(false);
+	}
+	if (type->ForbiddenHouses != 0 && (type->ForbiddenHouses & house_bit) != 0) {
+		return(false);
+	}
+	return(true);
+}
+
+
 static void Create_Units(bool official)
 {
 	// Keep the cells within two of the start clear so the base unit can deploy in place.
@@ -2946,7 +2966,7 @@ static void Create_Units(bool official)
 			UnitTypeClass * utype = UnitTypes[unit];
 			if (utype->IsAllowedToStartInMultiplayer) {
 				if (utype->Level <= hptr->Control.TechLevel && (utype->Ownable & mask)) {
-					if (!Rule->BaseUnit.Is_In_List(utype)) {
+					if (!Rule->BaseUnit.Is_In_List(utype) && Is_Allowed_For_House_ActLike(hptr, utype)) {
 						units.Add(utype);
 					}
 				}
@@ -2957,7 +2977,9 @@ static void Create_Units(bool official)
 			InfantryTypeClass * itype = InfantryTypes[inf];
 			if (itype->IsAllowedToStartInMultiplayer) {
 				if (itype->Level <= hptr->Control.TechLevel && (itype->Ownable & mask)) {
-					infantry.Add(itype);
+					if (Is_Allowed_For_House_ActLike(hptr, itype)) {
+						infantry.Add(itype);
+					}
 				}
 			}
 		}

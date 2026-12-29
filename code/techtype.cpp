@@ -116,6 +116,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	Speed(speed),
 	MaxAmmo(-1),
 	Ownable(0),
+	RequiredHouses(0),
+	ForbiddenHouses(0),
 	CameoData(NULL),
 	CameoSortOrder(0),
 	Rotation(0),
@@ -666,6 +668,8 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Reward = Points = ini.Get_Int(Name(), "Points", Points);
 		Risk = ini.Get_Int(Name(), "ThreatPosed", Risk);
 		Ownable = ini.Get_Owners(Name(), "Owner", Ownable);
+		RequiredHouses = ini.Get_Owners(Name(), "RequiredHouses", RequiredHouses);
+		ForbiddenHouses = ini.Get_Owners(Name(), "ForbiddenHouses", ForbiddenHouses);
 		IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 		IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
 		IsRepairable = ini.Get_Bool(Name(), "Repairable", IsRepairable);
@@ -1068,6 +1072,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Speed);
 	stream.Serialize(MaxAmmo);
 	stream.Serialize(Ownable);
+	stream.Serialize(RequiredHouses);
+	stream.Serialize(ForbiddenHouses);
 	stream.Serialize(IsAllowedToStartInMultiplayer);
 	stream.Serialize(CameoFilename);
 	// CameoData -- artwork, fetched from the mix files again as this loads.
@@ -1215,6 +1221,8 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(Speed);
 	crc(MaxAmmo);
 	crc((int)Ownable);
+	crc((int)RequiredHouses);
+	crc((int)ForbiddenHouses);
 	crc(IsAllowedToStartInMultiplayer);
 	crc(Rotation);
 	crc(ROT);
