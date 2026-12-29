@@ -49,6 +49,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "_weapon.h"
+#include "ambient.h"
 #include "anim.h"
 #include "savemgr.h"
 #include "blight.h"
@@ -234,7 +235,28 @@ static const struct {
 	{"Delete Attached Objects", "Removes every object attached to this trigger from the map silently, without destroying it."},
 	{"All Assign Mission...", "Gives every infantry, vehicle and aircraft of the trigger's house the specified mission."},
 	{"Make Ally (One-Way)...", "Cause this trigger's house to ally with the specified house, without the reverse alliance."},
-	{"Make Enemy (One-Way)...", "Cause this trigger's house to declare war on the specified house."}
+	{"Make Enemy (One-Way)...", "Cause this trigger's house to declare war on the specified house."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"-Unused-", "Unused trigger action slot."},
+	{"Stop Sounds At", "Stops the sounds started by Play Sound Effect At at the specified waypoint."},
+	{"Attach Sound", "Attaches an ambient sound to all objects bound to this trigger. The sound should loop continuously."},
+	{"Detach Sound", "Removes the ambient sound from all objects bound to this trigger."}
 };
 #endif
 
@@ -672,6 +694,9 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		INVOKE(ALL_ASSIGN_MISSION);
 		INVOKE(MAKE_ALLY_ONE_WAY);
 		INVOKE(MAKE_ENEMY_ONE_WAY);
+		INVOKE(STOP_SOUNDS_AT);
+		INVOKE(ATTACH_SOUND);
+		INVOKE(DETACH_SOUND);
 
 		/*
 		**	Do no action at all.
@@ -2778,6 +2803,73 @@ bool TActionClass::TAction_MAKE_ENEMY_ONE_WAY(HouseClass * house, ObjectClass * 
 	return(true);
 }
 
+
+/// <summary>
+/// Stops the placed sounds started by Play Sound Effect At at the waypoint.
+/// Sounds started at other waypoints and sounds of other kinds are left alone.
+/// </summary>
+bool TActionClass::TAction_STOP_SOUNDS_AT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+{
+	if (!Scen->Is_Valid_Waypoint(EffectLocation)) {
+		return(false);
+	}
+
+	Static_Sounds_Stop(Scen->Get_Waypoint_Coord(EffectLocation), STATIC_SOUND_TRIGGER);
+	return(true);
+}
+
+
+/// <summary>
+/// Attaches an ambient sound to every object bound to the trigger.
+/// An invalid sound changes nothing. VOC_NONE removes any sound already attached.
+/// </summary>
+/// <returns>bool; Was any object found to attach the sound to?</returns>
+bool TActionClass::TAction_ATTACH_SOUND(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
+{
+	VocType sound = Data.Sound;
+	if (sound != VOC_NONE && !Is_Valid_Voc(sound)) {
+		return(false);
+	}
+
+	bool success = false;
+	for (int index = 0; index < Objects.Count(); index++) {
+		ObjectClass * object = Objects[index];
+		if (object->IsActive &&
+				object->IsDown &&
+				!object->IsInLimbo &&
+				object->Tag != NULL &&
+				object->Tag->Is_Trigger_Attached(trig)) {
+
+			AmbientSounds.Attach(object, sound);
+			success = true;
+		}
+	}
+	return(success);
+}
+
+
+/// <summary>
+/// Detaches the ambient sound from every object bound to the trigger.
+/// </summary>
+/// <returns>bool; Was any object found to detach the sound from?</returns>
+bool TActionClass::TAction_DETACH_SOUND(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
+{
+	bool success = false;
+	for (int index = 0; index < Objects.Count(); index++) {
+		ObjectClass * object = Objects[index];
+		if (object->IsActive &&
+				object->IsDown &&
+				!object->IsInLimbo &&
+				object->Tag != NULL &&
+				object->Tag->Is_Trigger_Attached(trig)) {
+
+			AmbientSounds.Detach(object);
+			success = true;
+		}
+	}
+	return(success);
+}
+
 #ifdef _DEBUG
 /***********************************************************************************************
  * Action_From_Name -- retrieves ActionType for given name                                     *
@@ -2909,6 +3001,7 @@ NeedType Action_Needs(TActionType action)
 		case TACTION_ION_CANNON:
 		case TACTION_MULTI_MISSILE:
 		case TACTION_CHEM_MISSILE:
+		case TACTION_STOP_SOUNDS_AT:
 			return(NEED_WAYPOINT);
 
 		case TACTION_PLAY_MUSIC:
@@ -2920,6 +3013,7 @@ NeedType Action_Needs(TActionType action)
 
 		case TACTION_PLAY_SOUND:
 		case TACTION_PLAY_SOUND_RANDOM:
+		case TACTION_ATTACH_SOUND:
 			return(NEED_SOUND);
 
 		case TACTION_PLAY_SPEECH:
@@ -3082,6 +3176,8 @@ AttachType Attaches_To(TActionType event)
 		case TACTION_SET_GROUP_ID:
 		case TACTION_MAKE_ELITE:
 		case TACTION_DELETE_OBJECT:
+		case TACTION_ATTACH_SOUND:
+		case TACTION_DETACH_SOUND:
 			attach = AttachType(attach | ATTACH_OBJECT);
 			break;
 

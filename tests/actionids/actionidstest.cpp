@@ -27,6 +27,9 @@ static_assert(TACTION_DELETE_OBJECT == 115, "Delete Attached Objects is 115");
 static_assert(TACTION_ALL_ASSIGN_MISSION == 116, "All Assign Mission is 116");
 static_assert(TACTION_MAKE_ALLY_ONE_WAY == 117, "Make Ally (One-Way) is 117");
 static_assert(TACTION_MAKE_ENEMY_ONE_WAY == 118, "Make Enemy (One-Way) is 118");
+static_assert(TACTION_STOP_SOUNDS_AT == 137, "Stop Sounds At is 137");
+static_assert(TACTION_ATTACH_SOUND == 138, "Attach Sound is 138");
+static_assert(TACTION_DETACH_SOUND == 139, "Detach Sound is 139");
 
 static_assert(NEED_HOUSE_AND_CREDITS > NEED_TALK_BUBBLE && NEED_STRUCTURE_PLACEMENT > NEED_HOUSE_AND_CREDITS,
 	"the payload types the new actions need follow the stock ones");

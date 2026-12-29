@@ -46,6 +46,9 @@ void AmbientSoundTable::Attach(ObjectClass * object, VocType voc)
 	if (object == nullptr) {
 		return;
 	}
+	if (voc != VOC_NONE && !Is_Valid_Voc(voc)) {
+		return;
+	}
 	if (voc == VOC_NONE) {
 		Detach(object);
 		return;

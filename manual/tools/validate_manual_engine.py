@@ -300,8 +300,10 @@ def validate_scripting(errors, data):
             errors.append(f"{kind}: generated table must not be empty")
             continue
         indexes = [row.get("index") for row in rows]
-        if indexes != list(range(len(rows))):
-            errors.append(f"{kind}: numeric IDs are not contiguous from zero")
+        if not indexes or indexes[0] != 0 or any(
+                indexes[i] is None or indexes[i] <= indexes[i - 1]
+                for i in range(1, len(indexes))):
+            errors.append(f"{kind}: numeric IDs must be unique and increase from zero")
         ids = [row.get("id") for row in rows]
         if len(ids) != len(set(ids)):
             errors.append(f"{kind}: generated IDs must be unique")

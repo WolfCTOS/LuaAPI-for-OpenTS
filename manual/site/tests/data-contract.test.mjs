@@ -41,7 +41,8 @@ test('current generated datasets use structural contracts instead of milestone c
 		scripting.team_missions,
 	]) {
 		assert.ok(rows.length > 0);
-		assert.deepEqual(rows.map((row) => row.index), rows.map((_, index) => index));
+		assert.equal(rows[0].index, 0);
+		assert.ok(rows.every((row, index) => index === 0 || row.index > rows[index - 1].index));
 		assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
 	}
 	assert.equal(keys.Inaccuate, undefined);

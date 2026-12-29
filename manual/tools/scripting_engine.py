@@ -271,14 +271,14 @@ def read(name):
 
 
 def parse_enum(text, prefix):
-    """Ordered enum names, with any trailing comment as a hint.
+    """Ordered enum names with their numeric values and any trailing comment.
 
     Whitespace inside the pattern is [ \\t] only -- \\s would cross the newline
     after an empty trailing comment and swallow the next enum line.
     """
     out = []
     for m in re.finditer(
-            r"^[ \t]*(%s_[A-Z_0-9]+)[ \t]*(?:=[ \t]*-?\w+)?[ \t]*,?[ \t]*"
+            r"^[ \t]*(%s_[A-Z_0-9]+)[ \t]*(?:=[ \t]*(-?\w+))?[ \t]*,?[ \t]*"
             r"(?://[ \t]*(.*))?$" % prefix,
             text, re.M):
         name = m.group(1)
@@ -286,7 +286,14 @@ def parse_enum(text, prefix):
             continue
         if name in (prefix + "_COUNT", prefix + "_FIRST"):
             continue
-        out.append({"enum": name, "hint": (m.group(2) or "").strip() or None})
+        value = int(m.group(2)) if m.group(2) is not None else None
+        out.append({"enum": name, "hint": (m.group(3) or "").strip() or None, "value": value})
+
+    next_value = 0
+    for entry in out:
+        if entry["value"] is None:
+            entry["value"] = next_value
+        next_value = entry["value"] + 1
     return out
 
 
@@ -378,14 +385,24 @@ def extract_actions():
         accumulate=True)
 
     records = []
-    mismatch = len(enums) != len(table) - len(ACTION_ORPHAN_TEXTS)
-    for i, e in enumerate(enums):
+    named_table = [
+        (i, entry) for i, entry in enumerate(table)
+        if entry["name"] != "-Unused-"
+    ]
+    mismatch = (
+        len(enums) != len(named_table) - len(ACTION_ORPHAN_TEXTS)
+        or any(e["value"] != ti for e, (ti, _) in zip(enums, named_table))
+    )
+    for e in enums:
+        i = e["value"]
         if i in ACTION_LABEL_FIXES:
             ti = ACTION_LABEL_FIXES[i]
             text = table[ti] if ti is not None else None
             status = "verified-mapping"
         else:
-            text = table[i] if i < len(table) else None
+            text = table[i] if 0 <= i < len(table) else None
+            if text is not None and text["name"] == "-Unused-":
+                text = None
             status = "needs_review" if mismatch else "generated"
         records.append({
             "id": e["enum"],

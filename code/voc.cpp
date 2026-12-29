@@ -601,6 +601,16 @@ char const * Voc_Name(VocType voc)
 
 
 /// <summary>
+/// Checks whether a sound effect number names an entry in the master sound list.
+/// </summary>
+/// <returns>bool; Is the sound effect valid? VOC_NONE is not a sound.</returns>
+bool Is_Valid_Voc(VocType voc)
+{
+	return(voc >= VOC_FIRST && voc < Vocs.Count());
+}
+
+
+/// <summary>
 /// Fetches the sound effect number of this sound.
 /// This is the inverse of the master sound list lookup -- it recovers the VocType that the
 /// rest of the game uses to refer to this sound.

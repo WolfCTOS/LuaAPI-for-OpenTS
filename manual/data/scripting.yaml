@@ -1653,6 +1653,47 @@ trigger_actions:
     line: <TriggerID>=1,118,0,<House>,0,0,0,0,
   attaches_to: null
   status: generated
+- id: TACTION_STOP_SOUNDS_AT
+  kind: trigger-action
+  index: 137
+  editor_name: Stop Sounds At
+  editor_description: Stops the sounds started by Play Sound Effect At at the specified waypoint.
+  need: NEED_WAYPOINT
+  parameters:
+  - name: Waypoint
+    type: waypoint
+  ini_example:
+    section: '[Actions]'
+    line: <TriggerID>=1,137,0,0,0,0,0,0,<Waypoint>
+  attaches_to: null
+  status: generated
+- id: TACTION_ATTACH_SOUND
+  kind: trigger-action
+  index: 138
+  editor_name: Attach Sound
+  editor_description: Attaches an ambient sound to all objects bound to this trigger. The sound should
+    loop continuously.
+  need: NEED_SOUND
+  parameters:
+  - name: Sound
+    type: sound
+  ini_example:
+    section: '[Actions]'
+    line: <TriggerID>=1,138,0,<Sound>,0,0,0,0,
+  attaches_to: ATTACH_OBJECT
+  status: generated
+- id: TACTION_DETACH_SOUND
+  kind: trigger-action
+  index: 139
+  editor_name: Detach Sound
+  editor_description: Removes the ambient sound from all objects bound to this trigger.
+  need: NEED_NONE
+  parameters: []
+  ini_example:
+    section: '[Actions]'
+    line: <TriggerID>=1,139,0,0,0,0,0,0,
+  attaches_to: ATTACH_OBJECT
+  status: generated
 trigger_action_orphan_texts: []
 trigger_events:
 - id: TEVENT_NONE

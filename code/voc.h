@@ -78,6 +78,7 @@ void Static_Sounds_Serialize(SaveStreamClass & stream);
 
 VocClass * VocClass_From_Name(char const * name);
 char const * Voc_Name(VocType voc);
+bool Is_Valid_Voc(VocType voc);
 
 /***************************************************************************
 **	Controls what special effects may occur on the sound effect.

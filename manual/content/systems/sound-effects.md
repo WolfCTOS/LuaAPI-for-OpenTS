@@ -52,7 +52,7 @@ The pan follows the place's horizontal position: centered in the middle of the v
 
 While a placed sound plays, its loudness and pan follow the view as it scrolls. Once it fades below one twentieth of full, it stops and does not return when the view comes back.
 
-An endless loop left at a waypoint by [Play Sound Effect At](/mapping/actions/taction-play-sound-at/) is the exception. It stays at its waypoint and stops while the waypoint is out of range. Whenever the waypoint is in range and the loop is not playing, it starts again without its attack sample.
+An endless loop left at a waypoint by [Play Sound Effect At](/mapping/actions/taction-play-sound-at/) is the exception. It stays at its waypoint and stops while the waypoint is out of range. Whenever the waypoint is in range and the loop is not playing, it starts again without its attack sample. [Stop Sounds At](/mapping/actions/taction-stop-sounds-at/) stops the loop and frees its place at the waypoint.
 
 These loops are kept in a [save game](/formats/save-games/) and resume after a load, also without their attack sample.
 

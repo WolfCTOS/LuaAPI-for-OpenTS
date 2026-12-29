@@ -141,6 +141,14 @@ enum TActionType {
 	TACTION_MAKE_ALLY_ONE_WAY,				// Ally with a house without the reverse alliance.
 	TACTION_MAKE_ENEMY_ONE_WAY,				// Declare war on a house.
 
+	/*
+	 * 119-136 are unused action slots. Keep these actions at 137-139 to match
+	 * the Vinifera action numbers and external map editors.
+	 */
+	TACTION_STOP_SOUNDS_AT = 137,			// Stop sounds at a waypoint.
+	TACTION_ATTACH_SOUND,					// Attach a sound to the trigger's objects.
+	TACTION_DETACH_SOUND,					// Detach a sound from the trigger's objects.
+
 	TACTION_COUNT,
 	TACTION_FIRST=0
 };
