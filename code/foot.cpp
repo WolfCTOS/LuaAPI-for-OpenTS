@@ -4111,50 +4111,67 @@ Cell FootClass::Search_For_Tiberium(int rad, bool allow_weighted)
 		return(center);
 	} else {
 
+		Cell refinery_cell = CELL_NONE;
+		if (RTTI == RTTI_UNIT) {
+			BuildingClass * refinery = ((UnitClass *)this)->LastDockedRefinery;
+			if (refinery != NULL) {
+				refinery_cell = refinery->Center_Coord().As_Cell();
+			}
+		}
+
 		/*
 		**	Perform a ring search outward from the center.
 		*/
 		Cell cell(0,0);
-		int bestvalue = -1;
+		int bestscore = 0;
+		bool found = false;
 		for (int radius = 1; radius < rad; radius++) {
 			for (int x = -radius; x <= radius; x++) {
 				cell = center + Cell(x, -radius);
 				if (Tiberium_Check(cell)) {
 					int value = Map[cell].Tiberium_Value();
-					if (value > bestvalue) {
-						bestvalue = value;
+					int score = (refinery_cell != CELL_NONE) ? (value * 100 - ::Distance(cell, refinery_cell)) : value;
+					if (!found || score > bestscore) {
+						bestscore = score;
 						bestcell = cell;
+						found = true;
 					}
 				}
 
 				cell = center + Cell(x, +radius);
 				if (Tiberium_Check(cell)) {
 					int value = Map[cell].Tiberium_Value();
-					if (value > bestvalue) {
-						bestvalue = value;
+					int score = (refinery_cell != CELL_NONE) ? (value * 100 - ::Distance(cell, refinery_cell)) : value;
+					if (!found || score > bestscore) {
+						bestscore = score;
 						bestcell = cell;
+						found = true;
 					}
 				}
 
 				cell = center + Cell(-radius, x);
 				if (Tiberium_Check(cell)) {
 					int value = Map[cell].Tiberium_Value();
-					if (value > bestvalue) {
-						bestvalue = value;
+					int score = (refinery_cell != CELL_NONE) ? (value * 100 - ::Distance(cell, refinery_cell)) : value;
+					if (!found || score > bestscore) {
+						bestscore = score;
 						bestcell = cell;
+						found = true;
 					}
 				}
 
 				cell = center + Cell(+radius, x);
 				if (Tiberium_Check(cell)) {
 					int value = Map[cell].Tiberium_Value();
-					if (value > bestvalue) {
-						bestvalue = value;
+					int score = (refinery_cell != CELL_NONE) ? (value * 100 - ::Distance(cell, refinery_cell)) : value;
+					if (!found || score > bestscore) {
+						bestscore = score;
 						bestcell = cell;
+						found = true;
 					}
 				}
 			}
-			if (bestvalue != -1) break;
+			if (found) break;
 		}
 	}
 	return(bestcell);

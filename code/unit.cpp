@@ -216,6 +216,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 	DeathCounter(-1),
 	FollowingMe(NULL),
 	QueuedDock(NULL),
+	LastDockedRefinery(NULL),
 	IsFollowing(false),
 	IsCompositingToEightBitSurface(false),
 	Charge(0)
@@ -3344,6 +3345,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 			if (Class->IsToHarvest) {
 				building = Map[Adjacent_Cell(PositionCell, FACING_W)].Cell_Building();
 				if (building != NULL) {
+					LastDockedRefinery = building;
 					building->Begin_Anim(BANIM_PRE_PRODUCTION, false);
 				}
 			}
@@ -6236,6 +6238,7 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Class);
 	stream.Serialize(FollowingMe);
 	stream.Serialize(QueuedDock);
+	stream.Serialize(LastDockedRefinery);
 	stream.Serialize(Flagged);
 	stream.Serialize(IsFollowing);
 	stream.Serialize(IsDumping);
@@ -6278,6 +6281,9 @@ void UnitClass::Compute_CRC(CRCEngine & crc) const
 	if (QueuedDock != NULL) {
 		crc(QueuedDock->Fetch_ID());
 	}
+	if (LastDockedRefinery != NULL) {
+		crc(LastDockedRefinery->Fetch_ID());
+	}
 	crc(Flagged);
 	crc(IsFollowing);
 	crc(IsDumping);
@@ -6304,6 +6310,9 @@ void UnitClass::Detach(AbstractClass const * target, bool all)
 	}
 	if (QueuedDock == target) {
 		QueuedDock = NULL;
+	}
+	if (LastDockedRefinery == target) {
+		LastDockedRefinery = NULL;
 	}
 	if (Class == target) {
 		Class = NULL;

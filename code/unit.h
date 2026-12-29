@@ -81,6 +81,12 @@ class UnitClass : public FootClass
 		BuildingClass * QueuedDock;
 
 		/*
+		 * The refinery this harvester last docked at. The ordinary Tiberium search uses it
+		 * to prefer patches near where the harvester will unload.
+		 */
+		BuildingClass * LastDockedRefinery;
+
+		/*
 		**	This records the house flag that this object is currently carrying.
 		*/
 		HousesType Flagged;
