@@ -47,6 +47,34 @@ A replaced key moves to the end of its section. This changes its position in a s
 
 A repeat within one file is written to the debug log with the file, section and key. The log does not show a value that a later file replaces, so check the later files to find which one set a value.
 
+## Section inheritance
+
+A section can name parent sections in its `$Inherits` entry. The value is a comma-separated list of section names:
+
+```ini title="rules.ini"
+[Vehicle]
+Strength=400
+Armor=heavy
+
+[Tank]
+$Inherits=Vehicle
+Owner=GDI
+```
+
+Here `[Tank]` reads `Strength` and `Armor` from `[Vehicle]`, and its own `Owner` stays local. When a key is missing from the child section, the game searches the parents from left to right and returns the first value it finds. The search is depth first: the whole `$Inherits` chain of the first parent is searched before the second parent.
+
+A value written in the child always wins over every parent. A parent entry with an empty value counts as missing. If no section in the chain has a value for the key, the read uses its default. Names stay case sensitive, including `$Inherits` and the parent section names. Spaces around the commas are ignored, and a parent section that does not exist is skipped.
+
+A section already on the current lookup chain is skipped, so cycles end the search. A lookup also stops after 32 sections, counting the section named in the read (`INIClass::MAX_INHERIT_DEPTH`), and treats a key found only further down as missing.
+
+Inheritance applies to every read made through `INIClass`: both `Get_String` overloads, `Get_Int`, `Get_Hex`, `Get_Float`, `Get_Bool`, `Get_Point`, `Get_Rect`, `Get_ClassID` and `Is_Present(section, key)`, together with the `CCINIClass` readers that call them. `Is_Present(section)` with no key still checks only whether that section exists. `Find_Entry` returns the entry from whichever section supplied the value.
+
+Inheritance does not copy entries between sections. `Section_Count`, `Entry_Count`, `Get_Entry` and `Save` see only the entries stored in each section, and the `$Inherits` line is an ordinary entry of the child, so it appears in the child's entry list and is saved with it. A loop that walks a section's entries, such as a type list, a `[Tutorial]` section, a map briefing or an object list, therefore sees only the entries written in that section and does not receive the parent's keys.
+
+Writes through `Put_String` and the other `Put_` functions go only to the named section and never modify a parent. Adding a key to a child overrides the parent; removing it exposes the parent's value again. Changing or removing `$Inherits` changes the next read immediately, because inheritance is resolved from the current entries on every read and nothing is cached when a section is loaded or rebuilt.
+
+The saved bytes of an INI file and the message digest computed from them cover the stored entries only, so inheritance does not copy parent keys into the file or change its digest for unchanged input. Once read, an inherited value is an ordinary value: it feeds the game state, the rules checksum and the start-state comparison the same way a value written directly does.
+
 ## Malformed values
 
 What happens to a value the game cannot read depends on the kind of value its key expects.

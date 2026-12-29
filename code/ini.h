@@ -136,6 +136,10 @@ class INIClass {
 		// of the file; the reader keeps a line of any length.
 		enum {MAX_LINE_LENGTH=512};
 
+		// How many sections one lookup follows through $Inherits before giving up, counting
+		// the section named in the read.
+		enum {MAX_INHERIT_DEPTH=32};
+
 		// A block of lines held exactly as they were read out of the file: comments complete
 		// with the semicolon that introduced them, and the blank lines that spaced the file out.
 		// Save writes a block back ahead of whatever it introduced.
@@ -214,6 +218,8 @@ class INIClass {
 		*/
 		static bool Is_A_Section(char * buffer);
 		INISection * Find_Section(char const * section) const;
+		// Searches the named section, then the sections its $Inherits key names, depth first.
+		// The returned entry may belong to a parent section.
 		INIEntry * Find_Entry(char const * section, char const * entry) const;
 		static void Strip_Comments(char * buffer);
 		static char * Scan_Line_For_Columns(char * buffer, int & assign_pos, int & value_pos, int & comment_pos);
@@ -244,6 +250,7 @@ class INIClass {
 		INISection & Find_Or_Add_Section(std::string_view name, INICommentBlock prefix = INICommentBlock());
 		INIEntry & Store_Entry(INISection & section, std::string_view entry, std::string_view value);
 		void Remove_Entry(INISection & section, INIEntry & entry);
+		INIEntry * Find_Inherited_Entry(INISection const * section, char const * entry, INISection const ** path, int depth) const;
 
 		// The comment lines that trailed the last section of the file, or the whole of a file
 		// that held no sections at all. Save writes them back out after everything else, so

@@ -604,9 +604,65 @@ int INIClass::Entry_Count(char const * section) const
  *=============================================================================================*/
 INIClass::INIEntry * INIClass::Find_Entry(char const * section, char const * entry) const
 {
-	INISection * secptr = Find_Section(section);
-	if (secptr != NULL) {
-		return(secptr->Find_Entry(entry));
+	if (section == NULL || entry == NULL) {
+		return(NULL);
+	}
+
+	INISection const * path[MAX_INHERIT_DEPTH];
+	return(Find_Inherited_Entry(Find_Section(section), entry, path, 0));
+}
+
+
+// Resolves an entry in a section, then through the sections its $Inherits key names in order.
+// A direct non-empty entry wins, and a section already on this chain or past the depth limit is
+// skipped, so cycles and long chains end the search.
+INIClass::INIEntry * INIClass::Find_Inherited_Entry(INISection const * section, char const * entry, INISection const ** path, int depth) const
+{
+	if (section == NULL || depth >= MAX_INHERIT_DEPTH) {
+		return(NULL);
+	}
+
+	for (int index = 0; index < depth; index++) {
+		if (path[index] == section) {
+			return(NULL);
+		}
+	}
+	path[depth] = section;
+
+	INIEntry * direct = section->Find_Entry(entry);
+	if (direct != NULL && !direct->Value.empty()) {
+		return(direct);
+	}
+
+	INIEntry * inherits = section->Find_Entry("$Inherits");
+	if (inherits == NULL) {
+		return(NULL);
+	}
+
+	std::string_view const parents = inherits->Value;
+	std::size_t start = 0;
+	while (start <= parents.size()) {
+		std::size_t const comma = parents.find(',', start);
+		std::string_view name = parents.substr(start, comma == std::string_view::npos ? std::string_view::npos : comma - start);
+		while (!name.empty() && (unsigned char)name.front() <= 32) {
+			name.remove_prefix(1);
+		}
+		while (!name.empty() && (unsigned char)name.back() <= 32) {
+			name.remove_suffix(1);
+		}
+
+		if (!name.empty()) {
+			std::string const parentname(name);
+			INIEntry * found = Find_Inherited_Entry(Find_Section(parentname.c_str()), entry, path, depth + 1);
+			if (found != NULL) {
+				return(found);
+			}
+		}
+
+		if (comma == std::string_view::npos) {
+			break;
+		}
+		start = comma + 1;
 	}
 	return(NULL);
 }

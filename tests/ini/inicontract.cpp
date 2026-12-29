@@ -688,3 +688,212 @@ TEST_CASE_FIXTURE(Fixture, "every line that was not UTF-8 counts as transcoded")
 	CHECK_MESSAGE(saved == "[General]\r\nName=caf\xC3\xA9\r\nOwner=Bj\xC3\xB6rn\r\n", "a transcoded database saves as UTF-8");
 	CHECK_MESSAGE(UTF8::To_Windows_1252(saved) == "[General]\r\nName=caf\xE9\r\nOwner=Bj\xF6rn\r\n", "the saved text converts back to the bytes the file held");
 }
+
+
+TEST_CASE_FIXTURE(Fixture, "a missing key reads from its parent section")
+{
+	INIClass ini;
+	Read(ini,
+		"[Parent]\n"
+		"Strength=100\n"
+		"Name=Template\n"
+		"[Child]\n"
+		"$Inherits=Parent\n"
+		"Strength=250\n");
+
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Strength") == "250", "a child value wins over its parent");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Name") == "Template", "a missing child key reads from its parent");
+	CHECK_MESSAGE(ini.Get_String("Child", "Name") == "Template", "the string overload reads inherited values too");
+	CHECK_MESSAGE(ini.Get_String("Child", "$Inherits") == "Parent", "$Inherits itself reads as a direct entry");
+	CHECK_MESSAGE(ini.Get_Int("Child", "Strength", 0) == 250, "a typed read uses the child's value");
+	CHECK_MESSAGE(ini.Get_Int("Child", "Missing", 7) == 7, "a typed read uses the default when no level has the key");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Missing") == "<missing>", "a string read uses the default when no level has the key");
+	CHECK_MESSAGE(ini.Is_Present("Child", "Name"), "a key present only in a parent is present");
+	CHECK_MESSAGE(!ini.Is_Present("Child", "Missing"), "a key missing at every level is absent");
+	CHECK_MESSAGE(ini.Is_Present("Child"), "the child section itself is present");
+	CHECK_MESSAGE(ini.Is_Present("Parent"), "the parent section is still a section of its own");
+
+	CHECK_MESSAGE(ini.Entry_Count("Child") == 2, "a parent's entries are not copied into the child's entry list");
+	CHECK_MESSAGE(ini.Entry_Count("Parent") == 2, "reading a child leaves its parent's entry list alone");
+	CHECK_MESSAGE(Entry_Of(ini, "Child", 0) == "$Inherits", "$Inherits appears in the child's entry list");
+	CHECK_MESSAGE(Entry_Of(ini, "Child", 1) == "Strength", "the child lists only its own entries");
+}
+
+
+TEST_CASE_FIXTURE(Fixture, "every typed read uses the inherited value")
+{
+	INIClass ini;
+	Read(ini,
+		"[Parent]\n"
+		"Int=42\n"
+		"Hex=FF\n"
+		"Float=1.5\n"
+		"Bool=yes\n"
+		"Point=3,4\n"
+		"Point3=1,2,3\n"
+		"Vector=1.5,2.5,3.5\n"
+		"Rect=5,6,7,8\n"
+		"Class={11111111-2222-3333-4444-555555555555}\n"
+		"[Child]\n"
+		"$Inherits=Parent\n");
+
+	CHECK_MESSAGE(ini.Get_String("Child", "Int") == "42", "the string read and the integer read see the same value");
+	CHECK_MESSAGE(ini.Get_Int("Child", "Int", 0) == 42, "an inherited integer reads");
+	CHECK_MESSAGE(ini.Get_Hex("Child", "Hex", 0) == 255, "an inherited hexadecimal number reads");
+	CHECK_MESSAGE(ini.Get_Float("Child", "Float", 0.0) == 1.5, "an inherited decimal number reads");
+	CHECK_MESSAGE(ini.Get_Bool("Child", "Bool", false), "an inherited flag reads");
+
+	TPoint2D<int> const point = ini.Get_Point("Child", "Point", TPoint2D<int>(9, 9));
+	bool const point_matches = point.X == 3 && point.Y == 4;
+	CHECK_MESSAGE(point_matches, "an inherited two dimensional point reads");
+
+	TPoint3D<int> const point3 = ini.Get_Point("Child", "Point3", TPoint3D<int>(9, 9, 9));
+	bool const point3_matches = point3.X == 1 && point3.Y == 2 && point3.Z == 3;
+	CHECK_MESSAGE(point3_matches, "an inherited three dimensional point reads");
+
+	TPoint3D<float> const vector = ini.Get_Point("Child", "Vector", TPoint3D<float>(9.0f, 9.0f, 9.0f));
+	bool const vector_matches = vector.X == 1.5f && vector.Y == 2.5f && vector.Z == 3.5f;
+	CHECK_MESSAGE(vector_matches, "an inherited vector reads");
+
+	Rect const rect = ini.Get_Rect("Child", "Rect", Rect(9, 9, 9, 9));
+	bool const rect_matches = rect.X == 5 && rect.Y == 6 && rect.Width == 7 && rect.Height == 8;
+	CHECK_MESSAGE(rect_matches, "an inherited rectangle reads");
+
+	ClassID const expected = {0x11111111u, 0x2222u, 0x3333u, {0x44, 0x44, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55}};
+	ClassID const fallback = {};
+	CHECK_MESSAGE(ini.Get_ClassID("Child", "Class", fallback) == expected, "an inherited class identifier reads");
+}
+
+
+TEST_CASE_FIXTURE(Fixture, "parents are searched left to right and depth first")
+{
+	INIClass ini;
+	Read(ini,
+		"[Grand]\n"
+		"Shared=Grand\n"
+		"OnlyGrand=Grand\n"
+		"[ParentA]\n"
+		"$Inherits=Grand\n"
+		"Shared=ParentA\n"
+		"[ParentB]\n"
+		"Shared=ParentB\n"
+		"OnlyParentB=ParentB\n"
+		"[Child]\n"
+		"$Inherits=ParentA, ParentB\n"
+		"[Orphan]\n"
+		"$Inherits=Missing, ParentB\n");
+
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Shared") == "ParentA", "an earlier parent wins over a later one");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "OnlyGrand") == "Grand", "a parent's own parents are searched before the next parent");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "OnlyParentB") == "ParentB", "the later parent supplies keys the earlier one lacks");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Missing") == "<missing>", "a key missing from every parent uses the default");
+	CHECK_MESSAGE(Value_Of(ini, "Orphan", "Shared") == "ParentB", "a missing parent is skipped");
+	CHECK_MESSAGE(Value_Of(ini, "Orphan", "OnlyParentB") == "ParentB", "a missing first parent still reaches the next one");
+}
+
+
+TEST_CASE_FIXTURE(Fixture, "cycles and long inheritance chains end safely")
+{
+	INIClass cycles;
+	Read(cycles,
+		"[CycleA]\n"
+		"$Inherits=CycleB\n"
+		"[CycleB]\n"
+		"$Inherits=CycleA\n"
+		"Held=FromCycle\n"
+		"[Self]\n"
+		"$Inherits=Self\n");
+
+	CHECK_MESSAGE(Value_Of(cycles, "CycleA", "Held") == "FromCycle", "a parent still supplies a key in a cycle");
+	CHECK_MESSAGE(Value_Of(cycles, "CycleA", "Missing") == "<missing>", "a cycle ends the search and uses the default");
+	CHECK_MESSAGE(Value_Of(cycles, "Self", "Missing") == "<missing>", "a section that inherits itself ends the search");
+
+	std::string chain;
+	for (int index = 0; index <= INIClass::MAX_INHERIT_DEPTH; index++) {
+		chain += "[S" + std::to_string(index) + "]\n";
+		if (index == INIClass::MAX_INHERIT_DEPTH - 1) chain += "Edge=yes\n";
+		if (index == INIClass::MAX_INHERIT_DEPTH) chain += "Beyond=yes\n";
+		if (index < INIClass::MAX_INHERIT_DEPTH) chain += "$Inherits=S" + std::to_string(index + 1) + "\n";
+	}
+
+	INIClass deep;
+	Read(deep, chain.c_str());
+	CHECK_MESSAGE(Value_Of(deep, "S0", "Edge") == "yes", "the last section within the depth limit is searched");
+	CHECK_MESSAGE(Value_Of(deep, "S0", "Beyond") == "<missing>", "a section past the depth limit is not searched");
+}
+
+
+TEST_CASE_FIXTURE(Fixture, "empty values, key case and parent case follow the INI rules")
+{
+	INIClass ini;
+	Read(ini,
+		"[Parent]\n"
+		"Strength=10\n"
+		"[Child]\n"
+		"$Inherits=Parent\n"
+		"Strength=\n"
+		"[LowerKey]\n"
+		"$Inherits=Parent\n"
+		"[WrongKey]\n"
+		"$inherits=Parent\n"
+		"[WrongParent]\n"
+		"$Inherits=parent\n");
+
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Strength") == "10", "an empty child value does not hide the parent's value");
+	CHECK_MESSAGE(ini.Get_Int("Child", "Strength", 0) == 10, "a typed read agrees with the string read for an empty child value");
+	CHECK_MESSAGE(ini.Is_Present("Child", "Strength"), "a key supplied by a parent counts as present");
+
+	ini.Put_String("Child", "Strength", "99");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Strength") == "99", "a non-empty child value wins over its parent");
+	INIClass::INIEntry * empty = ini.Find_Section("Child")->Find_Entry("Strength");
+	REQUIRE(empty != NULL);
+	empty->Value.clear();
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Strength") == "10", "a stored empty child value falls through to the parent");
+	CHECK_MESSAGE(ini.Get_Int("Child", "Strength", 0) == 10, "a typed read agrees with the string read for a stored empty value");
+	CHECK_MESSAGE(Value_Of(ini, "LowerKey", "strength") == "<missing>", "key names stay case sensitive through inheritance");
+	CHECK_MESSAGE(Value_Of(ini, "WrongKey", "Strength") == "<missing>", "$Inherits is a case sensitive key");
+	CHECK_MESSAGE(Value_Of(ini, "WrongParent", "Strength") == "<missing>", "parent section names stay case sensitive");
+}
+
+
+TEST_CASE_FIXTURE(Fixture, "writes go to the named section and inheritance follows the section as it changes")
+{
+	char const source[] =
+		"[Parent]\n"
+		"Inherited=1\n"
+		"[Child]\n"
+		"$Inherits=Parent\n"
+		"Own=2\n";
+
+	INIClass ini;
+	Read(ini, source);
+	CHECK_MESSAGE(Save_Bytes(ini) ==
+		"[Parent]\r\n"
+		"Inherited=1\r\n"
+		"\r\n"
+		"[Child]\r\n"
+		"$Inherits=Parent\r\n"
+		"Own=2\r\n", "saving writes only the entries the sections hold");
+
+	ini.Put_String("Child", "Inherited", "3");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Inherited") == "3", "a new child value wins over its parent");
+	CHECK_MESSAGE(Value_Of(ini, "Parent", "Inherited") == "1", "writing a child key leaves its parent alone");
+	CHECK_MESSAGE(ini.Entry_Count("Parent") == 1, "writing a child key does not add an entry to its parent");
+
+	ini.Put_String("Parent", "Inherited", "4");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Inherited") == "3", "a child value still wins after the parent changes");
+	ini.Put_String("Child", "Inherited", "");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Inherited") == "4", "removing the child value exposes the parent's current value");
+	CHECK_MESSAGE(ini.Entry_Count("Child") == 2, "removing the child value removes its entry");
+
+	ini.Put_String("Child", "$Inherits", "");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Inherited") == "<missing>", "removing $Inherits ends inheritance");
+	CHECK_MESSAGE(!ini.Is_Present("Child", "Inherited"), "a key that only the former parent had is absent after $Inherits is removed");
+
+	ini.Put_String("Child", "$Inherits", "Parent");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Inherited") == "4", "setting $Inherits again restores inheritance");
+
+	Read(ini, "[ParentB]\nInherited=5\n");
+	Read(ini, "[Child]\n$Inherits=ParentB\n");
+	CHECK_MESSAGE(Value_Of(ini, "Child", "Inherited") == "5", "a later load can replace $Inherits");
+}
