@@ -51,6 +51,27 @@ field it does not know costs nothing. A string longer than the buffer it is
 read into is cut on a character boundary, so a shortened description stays
 UTF-8. `SaveVersionInfo` in `code/savever.cpp` is the only writer and reader.
 
+### Run identity
+
+The field `PIDSI_RUN_ID` (103) carries the identity of the run that wrote the
+save as a string of 32 lowercase hexadecimal characters, holding 128 bits. A
+save without the field has no identity, and `SaveVersionInfo` reports it as
+missing. A present value of another kind, or one that is not exactly 32
+lowercase hexadecimal characters, is malformed; an empty string value counts
+as missing.
+
+While a run is active, a save is listed and loaded only when its identity is
+present and equals the active run's identity. In the main menu a save with a
+valid identity or no identity is compatible; a malformed identity is refused
+everywhere. Loading a save with a valid identity restores that identity.
+Loading a save without one from the main menu starts a new run with a fresh
+identity only after the load succeeds, so the original save stays without an
+identity and remains loadable only from the main menu.
+
+The field is listing metadata and does not change the content block, so
+neither `FORMAT_VERSION` nor the internal version moves when it is added or
+written. A reader that does not know the field ignores it.
+
 ## Content
 
 The content is the game state: the bytes `Put_All` in `code/saveload.cpp`

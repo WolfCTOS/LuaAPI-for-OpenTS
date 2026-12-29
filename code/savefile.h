@@ -14,6 +14,7 @@
 #endif
 #include <windows.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -43,7 +44,8 @@ class SaveFileClass
 		void Set_String(int id, char const * text);
 		void Set_Int(int id, int value);
 		void Set_Time(int id, FILETIME const & time);
-		bool Get_String(int id, char * text, int size) const;
+		bool Has_Field(int id) const;
+		bool Get_String(int id, char * text, int size, std::size_t * length = nullptr) const;
 		bool Get_Int(int id, int * value) const;
 		bool Get_Time(int id, FILETIME * time) const;
 		void Clear_Fields(void);

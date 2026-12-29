@@ -846,6 +846,7 @@ bool Select_Game(bool )
 	//Theme.Play_Song(Fetch_Main_Menu_Theme());
 
 	Show_Mouse();
+	Clear_Run_Identity();
 
 restart:
 	// A scenario that failed to start returns here with its side's archives still searched first.
@@ -1258,6 +1259,9 @@ restart:
 				}
 			}
 		}
+
+		// A campaign's later missions and restarts keep the identity; only a fresh start replaces it.
+		Start_New_Run();
 
 		// The mission read clears these, so a launch file's carried-over flags are set after it.
 		if (Launch::Is_Active() && Session.Type == GAME_NORMAL) {

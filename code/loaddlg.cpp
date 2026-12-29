@@ -602,8 +602,6 @@ bool LoadOptionsClass::Load_File(const char * file_name)
 {
 	UIWaitBoxClass box;
 	box.Show(Fetch_String(TXT_LOADING));
-	ScenarioActive = false;
-	TacticalActive = false;
 	bool loaded = Load_Game(file_name);
 	box.Hide();
 	return(loaded);
@@ -677,6 +675,10 @@ bool LoadOptionsClass::Read_File(FileEntryClass * fdata, WIN32_FIND_DATAA * ff)
 	}
 
 	if (savever.Get_Internal_Version() != ExpectedGameVersion) {
+		return(false);
+	}
+
+	if (!Is_Run_Identity_Compatible(savever)) {
 		return(false);
 	}
 

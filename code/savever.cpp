@@ -17,6 +17,87 @@
 #include "session.h"
 #include "utf8.h"
 
+#include <cstdint>
+#include <cstring>
+
+
+/// <summary>
+/// Reports whether the text is a well-formed run identity: exactly 32 lowercase hexadecimal
+/// characters.
+/// </summary>
+bool Is_Valid_Run_Identity(char const * identity)
+{
+	if (identity == nullptr || std::strlen(identity) != SAVE_RUN_IDENTITY_LENGTH) {
+		return(false);
+	}
+
+	for (int index = 0; index < SAVE_RUN_IDENTITY_LENGTH; index++) {
+		char const c = identity[index];
+		if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+namespace
+{
+
+char const Hex_Digits[] = "0123456789abcdef";
+
+
+std::uint64_t Mix_Identity_Value(std::uint64_t value)
+{
+	value += 0x9E3779B97F4A7C15ULL;
+	value = (value ^ (value >> 30)) * 0xBF58476D1CE4E5B9ULL;
+	value = (value ^ (value >> 27)) * 0x94D049BB133111EBULL;
+	return(value ^ (value >> 31));
+}
+
+
+void Write_Hex64(char * into, std::uint64_t value)
+{
+	for (int index = 0; index < 16; index++) {
+		into[index] = Hex_Digits[(value >> ((15 - index) * 4)) & 0xF];
+	}
+}
+
+}
+
+
+/// <summary>
+/// Writes a fresh run identity into the buffer, or an empty string when the buffer cannot hold
+/// one.
+/// </summary>
+void Generate_Run_Identity(char * identity, int size)
+{
+	if (identity == nullptr || size <= SAVE_RUN_IDENTITY_LENGTH) {
+		if (identity != nullptr && size > 0) {
+			identity[0] = '\0';
+		}
+		return;
+	}
+
+	FILETIME now;
+	GetSystemTimeAsFileTime(&now);
+	LARGE_INTEGER performance;
+	QueryPerformanceCounter(&performance);
+	static volatile LONG sequence = 0;
+	LONG const turn = InterlockedIncrement(&sequence);
+
+	std::uint64_t seed = ((std::uint64_t)now.dwHighDateTime << 32) | now.dwLowDateTime;
+	seed ^= (std::uint64_t)performance.QuadPart;
+	seed ^= ((std::uint64_t)GetCurrentProcessId() << 32) | (std::uint64_t)GetCurrentThreadId();
+	seed ^= (std::uint64_t)(unsigned long)turn * 0x9E3779B97F4A7C15ULL;
+
+	std::uint64_t const high = Mix_Identity_Value(seed);
+	std::uint64_t const low = Mix_Identity_Value(high ^ seed ^ 0xD1B54A32D192ED03ULL);
+	Write_Hex64(identity, high);
+	Write_Hex64(identity + 16, low);
+	identity[SAVE_RUN_IDENTITY_LENGTH] = '\0';
+}
+
 
 /// <summary>
 /// Creates an empty save file information block.
@@ -28,11 +109,13 @@ SaveVersionInfo::SaveVersionInfo(void) :
 	Version(0),
 	CampaignNumber(-1),
 	ScenarioNumber(0),
-	GameType(GAME_NORMAL)
+	GameType(GAME_NORMAL),
+	RunIdentityStatus(RUN_IDENTITY_MISSING)
 {
 	ScenarioDescription[0] = '\0';
 	PlayerHouse[0] = '\0';
 	ExecutableName[0] = '\0';
+	RunIdentity[0] = '\0';
 
 	StartTime.dwLowDateTime = 0;
 	StartTime.dwHighDateTime = 0;
@@ -272,6 +355,46 @@ int SaveVersionInfo::Get_Game_Type(void)
 
 
 /// <summary>
+/// Records the identity of the run that wrote the save.
+/// </summary>
+void SaveVersionInfo::Set_Run_Identity(char const * identity)
+{
+	if (identity == nullptr) {
+		RunIdentity[0] = '\0';
+		RunIdentityStatus = RUN_IDENTITY_MISSING;
+		return;
+	}
+
+	std::strncpy(RunIdentity, identity, ARRAY_SIZE(RunIdentity) - 1);
+	RunIdentity[ARRAY_SIZE(RunIdentity) - 1] = '\0';
+	if (RunIdentity[0] == '\0') {
+		RunIdentityStatus = RUN_IDENTITY_MISSING;
+	} else {
+		RunIdentityStatus = Is_Valid_Run_Identity(RunIdentity) ? RUN_IDENTITY_VALID : RUN_IDENTITY_MALFORMED;
+	}
+}
+
+
+/// <summary>
+/// Fetches the identity of the run that wrote the save, or an empty string when the save has
+/// none.
+/// </summary>
+char const * SaveVersionInfo::Get_Run_Identity(void) const
+{
+	return(RunIdentity);
+}
+
+
+/// <summary>
+/// Reports whether the save has no run identity, a well-formed one, or a malformed one.
+/// </summary>
+SaveVersionInfo::RunIdentityState SaveVersionInfo::Get_Run_Identity_State(void) const
+{
+	return(RunIdentityStatus);
+}
+
+
+/// <summary>
 /// Writes every listing field into the file's field table.
 /// </summary>
 void SaveVersionInfo::Save(SaveFileClass & file) const
@@ -287,6 +410,9 @@ void SaveVersionInfo::Save(SaveFileClass & file) const
 	file.Set_Int(PIDSI_SCENARIO_NUM, ScenarioNumber);
 	file.Set_Int(PIDSI_CAMPAIGN_NUM, CampaignNumber);
 	file.Set_Int(PIDSI_GAME_TYPE, GameType);
+	if (RunIdentity[0] != '\0') {
+		file.Set_String(PIDSI_RUN_ID, RunIdentity);
+	}
 }
 
 
@@ -306,6 +432,21 @@ bool SaveVersionInfo::Load(SaveFileClass const & file)
 	file.Get_Int(PIDSI_SCENARIO_NUM, &ScenarioNumber);
 	file.Get_Int(PIDSI_CAMPAIGN_NUM, &CampaignNumber);
 	file.Get_Int(PIDSI_GAME_TYPE, &GameType);
+
+	RunIdentity[0] = '\0';
+	RunIdentityStatus = RUN_IDENTITY_MISSING;
+	if (file.Has_Field(PIDSI_RUN_ID)) {
+		std::size_t length = 0;
+		if (!file.Get_String(PIDSI_RUN_ID, RunIdentity, sizeof(RunIdentity), &length)) {
+			RunIdentityStatus = RUN_IDENTITY_MALFORMED;
+		} else if (length == 0) {
+			RunIdentityStatus = RUN_IDENTITY_MISSING;
+		} else if (length == SAVE_RUN_IDENTITY_LENGTH && Is_Valid_Run_Identity(RunIdentity)) {
+			RunIdentityStatus = RUN_IDENTITY_VALID;
+		} else {
+			RunIdentityStatus = RUN_IDENTITY_MALFORMED;
+		}
+	}
 
 	return(file.Get_Int(PIDSI_INTERNAL_VER, &InternalVersion));
 }

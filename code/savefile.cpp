@@ -251,25 +251,37 @@ void SaveFileClass::Set_Time(int id, FILETIME const & time)
 }
 
 
-// A string that does not fit is truncated to what does; the result is always terminated.
-bool SaveFileClass::Get_String(int id, char * text, int size) const
+bool SaveFileClass::Has_Field(int id) const
 {
+	for (FieldType const & field : Fields) {
+		if (field.ID == id) return(true);
+	}
+	return(false);
+}
+
+
+// A string that does not fit is truncated to what does; the result is always terminated.
+bool SaveFileClass::Get_String(int id, char * text, int size, std::size_t * length) const
+{
+	if (length != nullptr) *length = 0;
 	if (text == nullptr || size <= 0) return(false);
+	text[0] = '\0';
 
 	FieldType const * const field = Find(id, FIELD_STRING);
 	if (field == nullptr) {
-		text[0] = '\0';
 		return(false);
 	}
 
-	std::size_t length = field->Bytes.size();
-	if (length > (std::size_t)(size - 1)) {
+	if (length != nullptr) *length = field->Bytes.size();
+
+	std::size_t copied = field->Bytes.size();
+	if (copied > (std::size_t)(size - 1)) {
 		// A cut never splits a UTF-8 sequence, so a shortened description stays text.
-		length = (std::size_t)(size - 1);
-		while (length > 0 && (field->Bytes[length] & 0xC0) == 0x80) length--;
+		copied = (std::size_t)(size - 1);
+		while (copied > 0 && (field->Bytes[copied] & 0xC0) == 0x80) copied--;
 	}
-	memcpy(text, field->Bytes.data(), length);
-	text[length] = '\0';
+	memcpy(text, field->Bytes.data(), copied);
+	text[copied] = '\0';
 
 	return(true);
 }

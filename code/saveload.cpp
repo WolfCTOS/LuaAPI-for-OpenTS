@@ -150,6 +150,7 @@
 
 #include "objheaps.hh"
 
+#include <cstring>
 #include <memory>
 #include <new>
 #include <stdexcept>
@@ -172,6 +173,65 @@ unsigned int ExpectedGameVersion = (GameVersionSerial << 24) | LoadOptionsClass:
 
 // Pointers to the scratch cell outside the map are saved and loaded under this identity.
 static constexpr SwizzleIDType BlubCellID = 0xFFFFFFFF;
+
+// The identity of the current run, empty while the main menu is shown.
+static char CurrentRunIdentity[SAVE_RUN_IDENTITY_BUFFER_SIZE] = "";
+
+
+/// <summary>
+/// Starts a new run with a fresh identity.
+/// </summary>
+void Start_New_Run(void)
+{
+	Generate_Run_Identity(CurrentRunIdentity, ARRAY_SIZE(CurrentRunIdentity));
+}
+
+
+/// <summary>
+/// Ends the current run, so the next save loads as a main-menu save.
+/// </summary>
+void Clear_Run_Identity(void)
+{
+	CurrentRunIdentity[0] = '\0';
+}
+
+
+/// <summary>
+/// Reports whether a run is active.
+/// </summary>
+bool Has_Run_Identity(void)
+{
+	return(Is_Valid_Run_Identity(CurrentRunIdentity));
+}
+
+
+/// <summary>
+/// Fetches the current run identity, or an empty string when no run is active.
+/// </summary>
+char const * Get_Run_Identity(void)
+{
+	return(CurrentRunIdentity);
+}
+
+
+/// <summary>
+/// Reports whether a save may be listed or loaded in the current state.
+/// While a run is active only saves with the same valid identity are compatible. In the main
+/// menu a save with a valid identity or no identity is compatible; a malformed identity is
+/// never compatible.
+/// </summary>
+bool Is_Run_Identity_Compatible(SaveVersionInfo const & info)
+{
+	SaveVersionInfo::RunIdentityState const state = info.Get_Run_Identity_State();
+	if (state == SaveVersionInfo::RUN_IDENTITY_MALFORMED) {
+		return(false);
+	}
+	if (!Has_Run_Identity()) {
+		return(true);
+	}
+	return(state == SaveVersionInfo::RUN_IDENTITY_VALID
+		&& std::strcmp(info.Get_Run_Identity(), CurrentRunIdentity) == 0);
+}
 
 
 /// <summary>
@@ -1049,6 +1109,7 @@ bool Save_Game(const char *file_name, char const * descr)
 	info.Set_Scenario_Number(Scen->Scenario);
 	info.Set_Executable_Name("SUN.EXE");
 	info.Set_Game_Type(Session.Type);
+	info.Set_Run_Identity(CurrentRunIdentity);
 
 	FILETIME FileTime;
 	GetSystemTimeAsFileTime(&FileTime);
@@ -1145,6 +1206,13 @@ bool Load_Game(const char *file_name)
 	if (info.Get_Internal_Version() != ExpectedGameVersion) {
 		return(false);
 	}
+	if (!Is_Run_Identity_Compatible(info)) {
+		DebugString("\t***** FAILED! (the save belongs to another run)\n");
+		return(false);
+	}
+
+	ScenarioActive = false;
+	TacticalActive = false;
 
 	LoadedSaveVersion = info.Get_Internal_Version();
 	Session.Type = (GameType)info.Get_Game_Type();
@@ -1209,6 +1277,15 @@ bool Load_Game(const char *file_name)
 		Session.Options.GameSpeed = solo_speed;
 		DoList.clear();
 		OutList.clear();
+	}
+
+	// A save with an identity restores its run. An older save without one was loaded from the
+	// main menu, and starts a new identified run only now that the load has succeeded.
+	if (info.Get_Run_Identity_State() == SaveVersionInfo::RUN_IDENTITY_VALID) {
+		std::strncpy(CurrentRunIdentity, info.Get_Run_Identity(), ARRAY_SIZE(CurrentRunIdentity) - 1);
+		CurrentRunIdentity[ARRAY_SIZE(CurrentRunIdentity) - 1] = '\0';
+	} else {
+		Start_New_Run();
 	}
 
 	ScenarioActive = true;

@@ -59,6 +59,15 @@ std::unique_ptr<T> Load_Object_As(SaveStreamClass & stream)
 bool Get_Savefile_Info(char const * name, SaveVersionInfo * info);
 bool Save_Game(const char *file_name, char const * descr);
 bool Load_Game(const char *file_name);
+
+// The run identity of the game in progress, if a run is active. A save of the
+// same run is listed and loaded while one is active; without one the game is in
+// the main menu.
+void Start_New_Run(void);
+void Clear_Run_Identity(void);
+bool Has_Run_Identity(void);
+char const * Get_Run_Identity(void);
+bool Is_Run_Identity_Compatible(SaveVersionInfo const & info);
 bool Reconcile_Players(void);
 void Print_Heap_CRCs(FILE * fp);
 

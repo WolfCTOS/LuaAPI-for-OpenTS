@@ -30,11 +30,27 @@ enum {
 	PIDSI_SCENARIO_NUM = 100,
 	PIDSI_CAMPAIGN_NUM,
 	PIDSI_GAME_TYPE,
+	PIDSI_RUN_ID,
 };
+
+// A run identity is 32 lowercase hexadecimal characters, holding 128 bits.
+enum {
+	SAVE_RUN_IDENTITY_LENGTH = 32,
+	SAVE_RUN_IDENTITY_BUFFER_SIZE = 64,
+};
+
+bool Is_Valid_Run_Identity(char const * identity);
+void Generate_Run_Identity(char * identity, int size);
 
 class SaveVersionInfo
 {
 	public:
+		enum RunIdentityState {
+			RUN_IDENTITY_MISSING,		// The save has no run identity, as older saves do.
+			RUN_IDENTITY_VALID,		// The save holds a well-formed run identity.
+			RUN_IDENTITY_MALFORMED,	// The save holds an identity field that is not well formed.
+		};
+
 		SaveVersionInfo(void);
 
 		void Set_Version(int num);
@@ -69,6 +85,10 @@ class SaveVersionInfo
 
 		void Set_Game_Type(int id);
 		int Get_Game_Type(void);
+
+		void Set_Run_Identity(char const * identity);
+		char const * Get_Run_Identity(void) const;
+		RunIdentityState Get_Run_Identity_State(void) const;
 
 		void Save(SaveFileClass & file) const;
 		bool Load(SaveFileClass const & file);
@@ -122,4 +142,11 @@ class SaveVersionInfo
 		 * This is the kind of session the save was made in, and the one it is restored into.
 		 */
 		int GameType;
+
+		/*
+		 * The identity of the run that wrote the save. An empty value means the save has no
+		 * identity, as saves written before the field existed do.
+		 */
+		char RunIdentity[SAVE_RUN_IDENTITY_BUFFER_SIZE];
+		RunIdentityState RunIdentityStatus;
 };
