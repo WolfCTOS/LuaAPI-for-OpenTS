@@ -931,6 +931,14 @@ void __cdecl Prog_End(void)
 		delete MainMix;
 		MainMix = NULL;
 	}
+	if (IsogenMix != NULL) {
+		delete IsogenMix;
+		IsogenMix = NULL;
+	}
+	if (GenericMix != NULL) {
+		delete GenericMix;
+		GenericMix = NULL;
+	}
 	if (ConquerMix != NULL) {
 		delete ConquerMix;
 		ConquerMix = NULL;

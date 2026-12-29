@@ -40,6 +40,8 @@ extern MFCD * MoviesMix;
 
 extern MFCD * ScoresMix;
 extern MFCD * MainMix;
+extern MFCD * GenericMix;
+extern MFCD * IsogenMix;
 extern MFCD * ConquerMix;
 extern MFCD * CacheMix;
 extern MFCD * LocalMix;

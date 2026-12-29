@@ -2240,6 +2240,26 @@ static bool Init_Secondary_Mixfiles(void)
 	/*
 	**	Inform the file system of the various MIX files.
 	*/
+	if (CCFileClass("GENERIC.MIX").Is_Available()) {
+		GenericMix = new MFCD("GENERIC.MIX", &FastKey);
+		if (!GenericMix->Is_Valid()) {
+			delete GenericMix;
+			GenericMix = NULL;
+		}
+	}
+
+	DebugStringNoPrefix(" GENERIC.MIX");
+
+	if (CCFileClass("ISOGEN.MIX").Is_Available()) {
+		IsogenMix = new MFCD("ISOGEN.MIX", &FastKey);
+		if (!IsogenMix->Is_Valid()) {
+			delete IsogenMix;
+			IsogenMix = NULL;
+		}
+	}
+
+	DebugStringNoPrefix(" ISOGEN.MIX");
+
 	if (CCFileClass("CONQUER.MIX").Is_Available()) {
 		ConquerMix = new MFCD("CONQUER.MIX", &FastKey);
 	}
@@ -2544,6 +2564,14 @@ static bool Init_Bulk_Data(void)
 	/*
 	**	Cache the main game data. This operation can take a very long time.
 	*/
+	if (GenericMix != NULL && !GenericMix->Cache()) {
+		DebugString("Failed to cache GENERIC.MIX; leaving it uncached.\n");
+	}
+
+	if (IsogenMix != NULL && !IsogenMix->Cache()) {
+		DebugString("Failed to cache ISOGEN.MIX; leaving it uncached.\n");
+	}
+
 	if (ConquerMix == NULL || !ConquerMix->Cache()) {
 		return(false);
 	}

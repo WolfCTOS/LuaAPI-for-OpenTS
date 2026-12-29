@@ -30,13 +30,15 @@ Startup mounts these archives in this order:
 | 5 | `TIBSUN.MIX` | No | No |
 | 6 | `CACHE.MIX` | Yes | Yes |
 | 7 | `LOCAL.MIX` | No | No |
-| 8 | `CONQUER.MIX` | Yes | Yes |
-| 9 | Every `MAPS*.MIX`, in alphabetical order | No | No |
-| 10 | `MULTI.MIX` | No | No |
-| 11 | `SOUNDS01.MIX` | Where the Firestorm expansion is installed | Yes, when audio is available |
-| 12 | `SOUNDS.MIX` | Yes | Yes, when audio is available |
-| 13 | `SCORES.MIX`, then `SCORES01.MIX` | No | No |
-| 14 | Every `MOVIES*.MIX`, in alphabetical order | No | No |
+| 8 | `GENERIC.MIX` | No | Yes |
+| 9 | `ISOGEN.MIX` | No | Yes |
+| 10 | `CONQUER.MIX` | Yes | Yes |
+| 11 | Every `MAPS*.MIX`, in alphabetical order | No | No |
+| 12 | `MULTI.MIX` | No | No |
+| 13 | `SOUNDS01.MIX` | Where the Firestorm expansion is installed | Yes, when audio is available |
+| 14 | `SOUNDS.MIX` | Yes | Yes, when audio is available |
+| 15 | `SCORES.MIX`, then `SCORES01.MIX` | No | No |
+| 16 | Every `MOVIES*.MIX`, in alphabetical order | No | No |
 
 `PATCH.MIX` and the `EXPAND` archives are mounted only as loose files, never as members of another archive.
 
