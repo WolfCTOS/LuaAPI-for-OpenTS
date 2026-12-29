@@ -16,11 +16,14 @@
 
 #include "objtype.h"
 #include "rgb.h"
+#include "typelist.h"
 #include "vector.h"
 
 #include "anim.hh"
 #include "isotype.hh"
 #include "land.hh"
+
+class SmudgeTypeClass;
 
 #include <string>
 
@@ -376,6 +379,12 @@ class IsometricTileTypeClass : public ObjectTypeClass
 		 * stays barren however much Tiberium surrounds it.
 		 */
 		bool IsAllowTiberium;
+
+		/*
+		 * This is the list of smudge types that may be placed on cells using this tile set.
+		 * When empty, no smudge type restriction is applied beyond the normal placement checks.
+		 */
+		TypeList<SmudgeTypeClass const *> AllowedSmudges;
 
 		/*
 		 * This is the number of cells on the map that use this tile type, counted once the map

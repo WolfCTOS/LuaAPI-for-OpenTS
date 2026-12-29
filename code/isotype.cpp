@@ -34,6 +34,7 @@
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "findmake.h"
 #include "globals.h"
 #include "isotile.h"
 #include "lightcon.h"
@@ -43,6 +44,7 @@
 #include "savestream.h"
 #include "scenario.h"
 #include "shapeset.h"
+#include "smudtype.h"
 #include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
@@ -258,6 +260,7 @@ IsometricTileTypeClass::IsometricTileTypeClass(IsometricTileType type, char cons
 	IsFileLoaded(false),
 	IsAllowBurrowing(true),
 	IsAllowTiberium(false),
+	AllowedSmudges(),
 	UseCount(0)
 {
 	AbstractTypePtrTracker.Add(this);
@@ -949,6 +952,7 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 		bool _AllowToPlace = ini.Get_Bool(section, "AllowToPlace", true);
 		bool _AllowBurrowing = ini.Get_Bool(section, "AllowBurrowing", true);
 		bool _AllowTiberium = ini.Get_Bool(section, "AllowTiberium", false);
+		TypeList<SmudgeTypeClass const *> _AllowedSmudges = TGet_TypeList<SmudgeTypeClass>(ini, section, "AllowedSmudges", TypeList<SmudgeTypeClass const *>());
 		bool _RequiredForRMG = ini.Get_Bool(section, "RequiredForRMG", false);
 		IsometricTileType _ToSnowTheater = (IsometricTileType)ini.Get_Int(section, "ToSnowTheater", ISOTILE_INVALID);
 		IsometricTileType _ToTemperateTheater = (IsometricTileType)ini.Get_Int(section, "ToTemperateTheater", ISOTILE_INVALID);
@@ -1002,6 +1006,7 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 					tile->IsAllowToPlace = _AllowToPlace;
 					tile->IsAllowBurrowing = _AllowBurrowing;
 					tile->IsAllowTiberium = _AllowTiberium;
+					tile->AllowedSmudges = _AllowedSmudges;
 					tile->IsRequiredForRMG = _RequiredForRMG;
 					tile->ImageData = NULL;
 					tile->ToSnowTheater = _ToSnowTheater;
@@ -1087,6 +1092,7 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 					tile->IsAllowToPlace = _AllowToPlace;
 					tile->IsAllowBurrowing = _AllowBurrowing;
 					tile->IsAllowTiberium = _AllowTiberium;
+					tile->AllowedSmudges = _AllowedSmudges;
 					tile->IsRequiredForRMG = _RequiredForRMG;
 					if (from_ccfile) {
 						tile->IsFileLoaded = true;
@@ -2709,6 +2715,17 @@ void IsometricTileTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(NumTileTypesInSet);
 	crc(IsAllowBurrowing);
 	crc(IsAllowTiberium);
+	crc(AllowedSmudges.Count());
+	for (int index = 0; index < AllowedSmudges.Count(); index++) {
+		SmudgeTypeClass const * smudge = AllowedSmudges[index];
+		if (smudge == NULL) {
+			crc(-1);
+		} else {
+			char const * name = smudge->Name();
+			crc((int)std::strlen(name));
+			crc(name);
+		}
+	}
 }
 
 
@@ -2761,6 +2778,7 @@ void IsometricTileTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Filename);
 	stream.Serialize(IsAllowBurrowing);
 	stream.Serialize(IsAllowTiberium);
+	stream.Serialize(AllowedSmudges);
 	stream.Serialize(UseCount);
 }
 
@@ -2785,6 +2803,12 @@ void IsometricTileTypeClass::Detach(AbstractClass const * target, bool all)
 
 	if (Anim != ANIM_NONE && AnimTypes[Anim] == target) {
 		Anim = ANIM_NONE;
+	}
+
+	for (int index = AllowedSmudges.Count() - 1; index >= 0; index--) {
+		if (AllowedSmudges[index] == target) {
+			AllowedSmudges.Delete(static_cast<SmudgeTypeClass const *>(target));
+		}
 	}
 }
 

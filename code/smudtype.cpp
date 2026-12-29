@@ -491,7 +491,11 @@ bool SmudgeTypeClass::Can_Place_Here(Cell const & origin, bool underbuildings) c
 			if (cell->ITType < ISOTILE_FIRST || cell->ITType >= IsometricTileTypes.Count()) {
 				ittype = ISOTILE_FIRST;
 			}
-			if (!IsometricTileTypes[ittype]->IsMorphable) {
+			IsometricTileTypeClass const * isotype = IsometricTileTypes[ittype];
+			if (!isotype->IsMorphable) {
+				return(false);
+			}
+			if (isotype->AllowedSmudges.Count() > 0 && !isotype->AllowedSmudges.Is_In_List(this)) {
 				return(false);
 			}
 		}
