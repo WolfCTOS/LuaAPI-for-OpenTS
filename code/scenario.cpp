@@ -1637,12 +1637,16 @@ char const * Pick_Load_Background_Name(Point2D & pos)
 	if (Session.Type == GAME_NORMAL) {
 		if (Scen->Campaign != CAMPAIGN_NONE) {
 			CampaignClass * campaign = Campaigns[Scen->Campaign];
-			player = campaign->CDNumber;
+			if (campaign->Side != -1) {
+				player = campaign->Side;
+			} else {
+				player = campaign->CDNumber;
 
-			if (player > 1) {
-				player = 0;
-				if (strstr(campaign->ScenarioName, "GDI") == 0) {
-					player = 1;
+				if (player > 1) {
+					player = 0;
+					if (strstr(campaign->ScenarioName, "GDI") == 0) {
+						player = 1;
+					}
 				}
 			}
 		}
@@ -1657,6 +1661,16 @@ char const * Pick_Load_Background_Name(Point2D & pos)
 
 	int choice = (player << 1) + Sim_Random_Pick(0, 1);
 
+	auto pick_background = [&](int offset) -> char const * {
+		char const * background = _backgrounds[choice + offset];
+		if (player != 0 && !CCFileClass(background).Is_Available()) {
+			DebugString("The load screen %s is missing; using the first side's.\n", background);
+			player = 0;
+			background = _backgrounds[Sim_Random_Pick(0, 1) + offset];
+		}
+		return(background);
+	};
+
 	if (VisibleRect.Width == 640) {
 		if (VisibleRect.Height == 480) {
 			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
@@ -1664,13 +1678,16 @@ char const * Pick_Load_Background_Name(Point2D & pos)
 			} else {
 				pos = Point2D(570, 180);
 			}
+
+			char const * background = pick_background(4);
+
 			if (player == 1) {
 				pos += Point2D(-4, 10);
 			} else {
 				pos += Point2D(-4, 3);
 			}
 
-			return(_backgrounds[choice + 4]);
+			return(background);
 		}
 	}
 
@@ -1686,13 +1703,15 @@ char const * Pick_Load_Background_Name(Point2D & pos)
 
 		pos += Point2D(x_adjust, y_adjust);
 
+		char const * background = pick_background(8);
+
 		if (player == 1) {
 			pos += Point2D(-4, 10);
 		} else {
 			pos += Point2D(-4, 3);
 		}
 
-		return(_backgrounds[choice + 8]);
+		return(background);
 	}
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
@@ -1701,13 +1720,15 @@ char const * Pick_Load_Background_Name(Point2D & pos)
 		pos = Point2D(570, 155);
 	}
 
+	char const * background = pick_background(0);
+
 	if (player == 1) {
 		pos += Point2D(-4, 10);
 	} else {
 		pos += Point2D(-4, 3);
 	}
 
-	return(_backgrounds[choice]);
+	return(background);
 }
 
 

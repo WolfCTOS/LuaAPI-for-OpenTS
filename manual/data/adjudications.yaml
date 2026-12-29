@@ -301,6 +301,7 @@ Scenario:
   "ThemeControl::Scenario": {verdict: distinct}
 
 Side:
+  "CampaignClass::Side": {verdict: distinct}
   "HouseTypeClass::Side": {verdict: distinct}
   "SessionClass::House": {verdict: distinct}
   "ThemeControl::side": {verdict: distinct}

@@ -25,6 +25,7 @@ keys:
   - SpeechSide
   - Scenario
   - CD
+  - Side
   - SavourDelay
   - TechLevel
 related:
@@ -52,7 +53,7 @@ Skirmish and multiplayer games never advance to another mission. Winning or losi
 
 ## Campaigns and stages
 
-A **campaign** is one entry in the `[Battles]` list of `battle.ini`. It supplies three things the progression uses: the [`Scenario`](/keys/scenario/#scope-campaign) its first mission loads from, the [`FinalMovie`](/keys/finalmovie/) played after its last mission, and a [`CD`](/keys/cd/) number that picks its [introduction movie](#the-campaign-level-number).
+A **campaign** is one entry in the `[Battles]` list of `battle.ini`. It supplies three things the progression uses: the [`Scenario`](/keys/scenario/#scope-campaign) its first mission loads from, the [`FinalMovie`](/keys/finalmovie/) played after its last mission, and a [`CD`](/keys/cd/) number that picks its [introduction movie](#the-campaign-level-number). Its optional [`Side`](/keys/side/#scope-campaign) chooses the loading-screen artwork independently of `CD`.
 
 The route from one mission to the next is not in `battle.ini`. It is in `MAPSEL.INI`, or `MAPSEL01.INI` for Firestorm missions, which gives each campaign house an ordered list of **stages**. Each stage names the mission it plays in its `Scenario=` key and lists the stages it can lead to. [MAPSEL.INI](/formats/mapsel-ini/) documents the file.
 

@@ -28,6 +28,7 @@
 CampaignClass::CampaignClass(char const * name) :
 	IniName(name),
 	CDNumber(-1),
+	Side(-1),
 	FinalMovie(VQ_NONE),
 	RequiredAddon(0)
 {
@@ -77,6 +78,7 @@ bool CampaignClass::Read_INI(CCINIClass const & ini)
 {
 	if (ini.Section_Present(IniName)) {
 		CDNumber = ini.Get_Int(IniName, "CD", CDNumber);
+		Side = ini.Get_Int(IniName, "Side", Side);
 		FinalMovie = ini.Get_VQType(IniName, "FinalMovie", FinalMovie);
 		ini.Get_String(IniName, "Scenario", ScenarioName, ScenarioName, sizeof(ScenarioName));
 		strupr(ScenarioName);

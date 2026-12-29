@@ -21039,6 +21039,20 @@ Side:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
+  - applies_to: *id021
+    file: battle.ini
+    section:
+      kind: identifier
+      source: campaign
+    value_type: integer
+    status: reviewed
+    _provenance:
+      default_candidate: '-1'
+      declared_in: CampaignClass
+      member: Side
+      source: code/campaign.cpp
+      guard: null
+    level: CampaignClass
   - applies_to:
     - multiplayer settings
     file: sun.ini

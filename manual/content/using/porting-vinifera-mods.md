@@ -75,6 +75,7 @@ Keep event 80, [Building does not exist](/mapping/events/tevent-building-does-no
 | --- | --- |
 | `FreeRadarOnLowPower=` under `[General]` in a map | Move [`FreeRadarOnLowPower=`](/keys/freeradaronlowpower/) to `[Basic]` in the same map. |
 | `IntroMovie` in a campaign's section of `BATTLE.INI` | Not read. Name the movie `INTR<n>.VQA`, where `n` is the campaign's `CD=`. Every campaign whose `CD=` is below `2` plays an introduction, including one that played none in Vinifera because it was not an original campaign; see [The campaign level number](/systems/campaign-progression/#the-campaign-level-number). |
+| `Side=` in a campaign's section of `BATTLE.INI` | Replace the country number with `0` for the first side's loading artwork or `1` for the second side's, or remove the key to keep the `CD=` selection. OpenTS reads [`Side`](/keys/side/#scope-campaign) only as the campaign's loading-screen side; it does not choose the country the campaign is played as. |
 | A `[Tutorial]` key in `TUTORIAL.INI` or a scenario that is not a whole number | OpenTS skips the line. Number it, and name that number in the Text Trigger action; see [TUTORIAL.INI](/formats/tutorial-ini/). |
 
 ## THEME.INI

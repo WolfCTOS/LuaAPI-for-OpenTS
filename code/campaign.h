@@ -42,6 +42,13 @@ class CampaignClass
 		int CDNumber;
 
 		/*
+		 * This is the side whose artwork the campaign's loading screens show, read from its
+		 * "Side" key. 0 selects the first side's artwork and 1 the second side's; -1 leaves
+		 * the choice to CDNumber.
+		 */
+		int Side;
+
+		/*
 		 * This is the file name of the scenario that the campaign opens with. It is forced to
 		 * upper case as it is read from the rules.
 		 */
