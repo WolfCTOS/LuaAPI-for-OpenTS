@@ -24,6 +24,7 @@
 		<label class="check" id="switch-edge"><input type="checkbox" id="edge" data-attrif-checked="edge" data-event-click="queue('edge', edge ? 0 : 1)"/>Edge Scrolling</label>
 	</div><div class="column">
 		<label class="check" id="switch-tooltips"><input type="checkbox" id="tooltips" data-attrif-checked="tooltips" data-event-click="queue('tooltips', tooltips ? 0 : 1)"/>Tooltips</label>
+		<label class="check" id="switch-pauserepairs"><input type="checkbox" id="pauserepairs" data-attrif-checked="pauserepairs" data-event-click="queue('pauserepairs', pauserepairs ? 0 : 1)"/>Pause Repairs</label>
 		<label class="check" id="switch-coasting"><input type="checkbox" id="coasting" data-attrif-checked="coasting" data-event-click="queue('coasting', coasting ? 0 : 1)"/>Scroll Coasting</label>
 	</div></div>
 	<div id="buttons">

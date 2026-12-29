@@ -1357,6 +1357,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Cameo_Text(bool on) override { Calls.push_back(on ? "cameo on" : "cameo off"); }
 		virtual void Set_Action_Lines(bool on) override { Calls.push_back(on ? "lines on" : "lines off"); }
 		virtual void Set_Tool_Tips(bool on) override { Calls.push_back(on ? "tooltips on" : "tooltips off"); }
+		virtual void Set_Pause_Repairs(bool on) override { Calls.push_back(on ? "pauserepairs on" : "pauserepairs off"); }
 		virtual void Set_Scroll_Coasting(bool on) override { Calls.push_back(on ? "coasting on" : "coasting off"); }
 		virtual void Set_Edge_Scroll(bool on) override { Calls.push_back(on ? "edge on" : "edge off"); }
 		virtual void Set_Difficulty(int difficulty) override { Calls.push_back("difficulty " + std::to_string(difficulty)); }
@@ -1404,11 +1405,13 @@ TEST_CASE("the game controls presenter names the starting slider positions it ha
 	Drive(presenter, "speed", 5);
 	Drive(presenter, "detail", 9);
 	Drive(presenter, "cameo", 1);
+	Drive(presenter, "pauserepairs", 1);
 	Drive(presenter, "edge", 1);
 	Drive(presenter, "difficulty", 2);
 	CHECK_MESSAGE(presenter.State.Speed == 5, "edits are held in the state and clamped");
 	CHECK_MESSAGE(presenter.State.Detail == 2, "edits are held in the state and clamped");
 	CHECK_MESSAGE(presenter.State.CameoText, "edits are held in the state and clamped");
+	CHECK_MESSAGE(presenter.State.PauseRepairs, "edits are held in the state and clamped");
 	CHECK_MESSAGE(presenter.State.EdgeScroll, "edits are held in the state and clamped");
 	CHECK_MESSAGE(presenter.State.SpeedName == "Slower", "an edit renames the slider position, the speed by how far along the slider it lies");
 	CHECK_MESSAGE(presenter.State.DetailName == "High", "an edit renames the slider position, the speed by how far along the slider it lies");
@@ -1417,7 +1420,7 @@ TEST_CASE("the game controls presenter names the starting slider positions it ha
 	Drive(presenter, "ok");
 	REQUIRE_MESSAGE(presenter.Result.has_value(), "OK accepts the game controls");
 	CHECK_MESSAGE(*presenter.Result == UI_RESULT_ACCEPTED, "OK accepts the game controls");
-	CHECK_MESSAGE(service.Joined() == "speed 5; scroll 3; detail 2; cameo on; lines off; tooltips off; coasting off; edge on; difficulty 2; save", "OK applies the settings in the accept path's order and saves");
+	CHECK_MESSAGE(service.Joined() == "speed 5; scroll 3; detail 2; cameo on; lines off; tooltips off; pauserepairs on; coasting off; edge on; difficulty 2; save", "OK applies the settings in the accept path's order and saves");
 }
 
 
@@ -1437,7 +1440,7 @@ TEST_CASE("the game controls Sound button does nothing without an audio device")
 	Drive(presenter, "sound");
 	REQUIRE_MESSAGE(presenter.Result.has_value(), "the Sound button accepts and names the sound options next");
 	CHECK_MESSAGE(presenter.Next == UIGameControlsPresenterClass::NEXT_SOUND, "the Sound button accepts and names the sound options next");
-	CHECK_MESSAGE(service.Joined() == "speed 0; scroll 0; detail 0; cameo off; lines off; tooltips off; coasting off; edge off; save", "the in-game screen applies the game speed and no difficulty");
+	CHECK_MESSAGE(service.Joined() == "speed 0; scroll 0; detail 0; cameo off; lines off; tooltips off; pauserepairs off; coasting off; edge off; save", "the in-game screen applies the game speed and no difficulty");
 }
 
 
@@ -2671,7 +2674,7 @@ void Test_Game_Controls_Screen(Rml::Context & context, CountingSystemInterfaceCl
 			presenter.Drain();
 			REQUIRE_MESSAGE(presenter.Result.has_value(), "the Sound button accepts the screen and names the sound options next");
 			CHECK_MESSAGE(presenter.Next == UIGameControlsPresenterClass::NEXT_SOUND, "the Sound button accepts the screen and names the sound options next");
-			CHECK_MESSAGE(service.Joined() == "speed 1; scroll 2; detail 1; cameo off; lines off; tooltips on; coasting off; edge off; save", "the Sound button applies the edited settings in order and saves");
+			CHECK_MESSAGE(service.Joined() == "speed 1; scroll 2; detail 1; cameo off; lines off; tooltips on; pauserepairs off; coasting off; edge off; save", "the Sound button applies the edited settings in order and saves");
 		}
 
 		view->Release();
@@ -2763,7 +2766,7 @@ void Test_Game_Controls_Screen(Rml::Context & context, CountingSystemInterfaceCl
 		presenter.Drain();
 		REQUIRE_MESSAGE(presenter.Result.has_value(), "Enter accepts the in-game screen with a game speed and no difficulty");
 		CHECK_MESSAGE(*presenter.Result == UI_RESULT_ACCEPTED, "Enter accepts the in-game screen with a game speed and no difficulty");
-		CHECK_MESSAGE(service.Joined() == "speed 4; scroll 2; detail 1; cameo on; lines off; tooltips on; coasting off; edge off; save", "Enter accepts the in-game screen with a game speed and no difficulty");
+		CHECK_MESSAGE(service.Joined() == "speed 4; scroll 2; detail 1; cameo on; lines off; tooltips on; pauserepairs off; coasting off; edge off; save", "Enter accepts the in-game screen with a game speed and no difficulty");
 
 		view->Release();
 		context.Update();
@@ -6755,7 +6758,7 @@ TEST_CASE("the shell runs modal screens over its host, routes their input, and s
 		CHECK_MESSAGE(named == "Fastest", "the speed slider runs backwards, so dragging it to the far end takes the fastest setting");
 		CHECK_MESSAGE(!presenter.State.CameoText, "a switch and a slider change the screen without reaching the engine");
 		CHECK_MESSAGE(quiet, "a switch and a slider change the screen without reaching the engine");
-		CHECK_MESSAGE(service.Joined() == "speed 0; scroll 2; detail 1; cameo off; lines off; tooltips on; coasting off; edge off; difficulty 2; save", "the next-screen button applies every setting in one order and saves");
+		CHECK_MESSAGE(service.Joined() == "speed 0; scroll 2; detail 1; cameo off; lines off; tooltips on; pauserepairs off; coasting off; edge off; difficulty 2; save", "the next-screen button applies every setting in one order and saves");
 		REQUIRE_MESSAGE(presenter.Result.has_value(), "and asks for the screen its button names");
 		CHECK_MESSAGE(presenter.Next == UIGameControlsPresenterClass::NEXT_SOUND, "and asks for the screen its button names");
 	}

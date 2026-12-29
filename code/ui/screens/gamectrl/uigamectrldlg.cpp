@@ -80,6 +80,11 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			}
 		}
 
+		virtual void Set_Pause_Repairs(bool on) override
+		{
+			Options.Set_Pause_Repairs(on);
+		}
+
 		virtual void Set_Scroll_Coasting(bool on) override
 		{
 			Options.ScrollMethod = on ? 0 : 1;
@@ -132,6 +137,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.CameoText = Options.SidebarCameoText;
 	state.ActionLines = Options.ActionLines;
 	state.ToolTips = Options.ToolTips;
+	state.PauseRepairs = Is_In_Scenario() ? PlayerPtr->PauseRepairs : Options.PauseRepairs;
 	state.Coasting = (Options.ScrollMethod == 0);
 	state.EdgeScroll = Options.AutoScroll;
 	state.InGame = GameActive;

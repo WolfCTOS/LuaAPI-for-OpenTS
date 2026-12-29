@@ -58,7 +58,8 @@ class OptionsClass {
 		int Normalize_Delay(int delay) const;
 		int Normalize_Volume(int volume) const;
 		int Get_Scroll_Method(void) const;
-		void Set_Game_Speed(int speed);		
+		void Set_Game_Speed(int speed);
+		void Set_Pause_Repairs(bool on);
 
 		void Hotkey_Dialog(void);
 
@@ -136,6 +137,12 @@ class OptionsClass {
 		 * another program has the focus.
 		 */
 		bool SimulateWhileUnfocused;
+
+		/*
+		 * If true, a structure repair that cannot pay for its next step pauses and resumes
+		 * when the owner can afford it, instead of ending.
+		 */
+		bool PauseRepairs;
 
 		/*
 		 * The palette index drawn behind each glyph of the in-game message list, or zero for

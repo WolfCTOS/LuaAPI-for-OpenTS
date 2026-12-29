@@ -276,6 +276,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	IsParanoid(false),
 	IsToLook(true),
 	DidRepair(false),
+	PauseRepairs(false),
 	IQ(Control.IQ),
 	State(STATE_BUILDUP),
 	JustBuiltStructure(STRUCT_NONE),
@@ -6760,6 +6761,7 @@ void HouseClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsTiberiumShort);
 	crc(IsThieved);
 	crc(DidRepair);
+	crc(PauseRepairs);
 	crc(IsBuiltSomething);
 	crc(IsAllToHunt);
 	crc(IsToLook);
@@ -6938,6 +6940,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSpied);
 	stream.Serialize(IsThieved);
 	stream.Serialize(DidRepair);
+	stream.Serialize(PauseRepairs);
 	stream.Serialize(IsBuiltSomething);
 	stream.Serialize(IsResigner);
 	stream.Serialize(IsGiverUpper);

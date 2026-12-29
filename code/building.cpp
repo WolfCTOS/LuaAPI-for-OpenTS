@@ -1192,7 +1192,8 @@ void BuildingClass::Draw_Overlays(Point2D const & point, Rect const & cliprect) 
 				if (!IsOn) drawpoint = point - Point2D(5, 5);
 				int frame = Options.Normalize_Delay(14) / 4;
 				if (frame < 2) frame = 2;
-				Draw_Shape(*LogicalSurface, *MouseDrawer, (ShapeSet const *)BuildingTypeClass::WrenchShapes, 6 * (Frame % frame) / (frame - 1), drawpoint, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA));
+				int shapenum = Is_Repair_Paused() ? 0 : 6 * (Frame % frame) / (frame - 1);
+				Draw_Shape(*LogicalSurface, *MouseDrawer, (ShapeSet const *)BuildingTypeClass::WrenchShapes, shapenum, drawpoint, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA));
 
 			}
 		}
@@ -7685,10 +7686,20 @@ void BuildingClass::Repair_AI(void)
 			if (Shape_Number() != shapenum) {
 				IsToDisplay = true;
 			}
-		} else {
+		} else if (!House->PauseRepairs) {
 			IsRepairing = false;
 		}
 	}
+}
+
+
+/// <summary>
+/// Reports whether a requested repair is waiting because the owner cannot pay for its next
+/// step. The repair keeps its request while the house's pause repairs preference is on.
+/// </summary>
+bool BuildingClass::Is_Repair_Paused(void) const
+{
+	return IsRepairing && House != NULL && House->PauseRepairs && House->Available_Money() < Class->Repair_Cost();
 }
 
 

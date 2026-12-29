@@ -31,6 +31,7 @@ Each command is checked again when it runs. A command that fails is ignored, and
 - An alliance names an existing player.
 - A shared control grant names an existing player.
 - A game speed change names one of the seven game speeds.
+- A repair pause preference change names `0` or `1`.
 - A change to the legacy latency setting stays within `0` to `3`.
 
 In a network game, a command aimed at one object requires the sender to own that object when the command runs. This covers power on or off, repair, sell, setting a primary factory or a rally point, deploy, undeploy, scatter, stop, move, attack, and other mission orders, and the selection that springs the object's tag with the [Selected by player](/mapping/events/tevent-selected/) event. An ally who has a [shared control](/systems/shared-control/) grant from the owner may also send all of these except power, repair, sell, setting a primary factory, and that selection. A command to a missing or destroyed object does nothing. A captured object ignores commands from its former owner.
@@ -55,6 +56,7 @@ Other commands have these rules:
 - A move order can pack up a building only if it meets the [undeployment conditions](/keys/undeploysinto/). A rejected undeploy order produces no public warning.
 - Selling a vehicle or aircraft requires it to be docked at a building with [`UnitRepair=yes`](/keys/unitrepair/).
 - Starting a repair requires a building the repair cursor accepts: a damaged building with [`Repairable=yes`](/keys/repairable/), or one carrying a limpet drone. Stopping a repair is always allowed.
+- Changing the repair pause preference applies only to the sender's own house.
 - Turning a building's power on or off requires [`TogglePower=yes`](/keys/togglepower/) and a building that uses or needs power.
 - Selling a wall requires the sender to own the wall, with its cell clear of the sender's shroud.
 - A mission order gives one of the missions a player can order: move, queued move, attack, guard, area guard, enter, capture, sabotage, harvest, patrol, or unload. An order with no mission is also accepted.

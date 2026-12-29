@@ -130,6 +130,7 @@ namespace {
 		"control grant the match does not allow",
 		"invalid production category",
 		"building is not allowed to undeploy",
+		"invalid repair pause value",
 	};
 
 	static_assert(ARRAY_SIZE(RejectReasonNames) == (int)Reason::Count);
@@ -163,6 +164,7 @@ namespace {
 			case Reason::AllianceNotAllowed:
 			case Reason::InvalidGrantHouse:
 			case Reason::InvalidProductionCategory:
+			case Reason::InvalidPauseRepairs:
 				return(true);
 
 			default:
@@ -816,6 +818,7 @@ void EventClass::Execute(void)
 		case GRANT_CONTROL: Execute_GRANT_CONTROL(); break;
 		case SELECTED:      Execute_SELECTED(); break;
 		case UNDEPLOY:      Execute_UNDEPLOY(); break;
+		case PAUSE_REPAIRS: Execute_PAUSE_REPAIRS(); break;
 		default:            break;
 	}
 }
@@ -1690,4 +1693,18 @@ void EventClass::Execute_SELECTED(void)
 	if (techno->Tag != NULL) {
 		techno->Tag->Spring(TEVENT_SELECTED, techno);
 	}
+}
+
+
+/// <summary>
+/// Sets the sender's house repair pause preference from a value of zero or one.
+/// </summary>
+void EventClass::Execute_PAUSE_REPAIRS(void)
+{
+	if (Data.General.Value != 0 && Data.General.Value != 1) {
+		Reject(RejectReason::InvalidPauseRepairs, Data.General.Value);
+		return;
+	}
+
+	Houses[ID]->PauseRepairs = Data.General.Value != 0;
 }

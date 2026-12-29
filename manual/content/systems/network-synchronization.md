@@ -99,7 +99,7 @@ When a timing event executes with a target in a different tier from the previous
 
 ## Compatibility
 
-`NETWORK_REPORT` is a network event that OpenTS adds, so every player needs the same OpenTS snapshot. The events that Tiberian Sun already had keep their IDs.
+`NETWORK_REPORT` and `PAUSE_REPAIRS` are network events that OpenTS adds, so every player needs the same OpenTS snapshot. The events that Tiberian Sun already had keep their IDs.
 
 OpenTS 0.3.0 ignores the network games of earlier versions, and they ignore its games. Neither lists a LAN game the other hosts, and in a game a client starts across the two, the machines never connect.
 

@@ -28,6 +28,7 @@ class UIGameControlsServiceClass
 		virtual void Set_Cameo_Text(bool on) = 0;
 		virtual void Set_Action_Lines(bool on) = 0;
 		virtual void Set_Tool_Tips(bool on) = 0;
+		virtual void Set_Pause_Repairs(bool on) = 0;
 		virtual void Set_Scroll_Coasting(bool on) = 0;
 		virtual void Set_Edge_Scroll(bool on) = 0;
 		virtual void Set_Difficulty(int difficulty) = 0;
@@ -44,6 +45,7 @@ struct UIGameControlsState
 	bool CameoText = false;
 	bool ActionLines = false;
 	bool ToolTips = false;
+	bool PauseRepairs = false;
 	bool Coasting = false;
 	bool EdgeScroll = false;
 	bool InGame = false;

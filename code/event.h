@@ -116,6 +116,7 @@ class EventClass
 			CHAT_PROOF,			// A chat line's fingerprint. Reserved: nothing sends it, and executing it changes nothing.
 			SELECTED,			// The owner selected the object, which springs its tag's "selected by player" event.
 			UNDEPLOY,			// Undeploy a building.
+			PAUSE_REPAIRS,		// Set the sender's house repair pause preference.
 
 			LAST_EVENT,			// one past the last event
 		};
@@ -326,6 +327,7 @@ class EventClass
 			ControlGrantNotAllowed,
 			InvalidProductionCategory,
 			UndeployNotAllowed,
+			InvalidPauseRepairs,
 			Count,
 		};
 
@@ -388,5 +390,6 @@ class EventClass
 		void Execute_GRANT_CONTROL(void);
 		void Execute_SELECTED(void);
 		void Execute_UNDEPLOY(void);
+		void Execute_PAUSE_REPAIRS(void);
 };
 #pragma pack(pop)

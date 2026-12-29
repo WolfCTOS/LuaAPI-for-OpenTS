@@ -374,6 +374,12 @@ class HouseClass : public AbstractClass
 		bool DidRepair;
 
 		/*
+		 * If this house's structure repairs pause when it cannot pay for the next step and
+		 * resume when they become affordable, then this flag will be true.
+		 */
+		bool PauseRepairs;
+
+		/*
 		**	If the JustBuilt??? variable has changed, then this flag will
 		**	be set to true.
 		*/

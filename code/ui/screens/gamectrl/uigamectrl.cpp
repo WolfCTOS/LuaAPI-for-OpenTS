@@ -59,6 +59,8 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.ActionLines = (intent.Value != 0);
 	} else if (intent.Name == "tooltips") {
 		State.ToolTips = (intent.Value != 0);
+	} else if (intent.Name == "pauserepairs") {
+		State.PauseRepairs = (intent.Value != 0);
 	} else if (intent.Name == "coasting") {
 		State.Coasting = (intent.Value != 0);
 	} else if (intent.Name == "edge") {
@@ -97,6 +99,7 @@ void UIGameControlsPresenterClass::Apply(void)
 	Service.Set_Cameo_Text(State.CameoText);
 	Service.Set_Action_Lines(State.ActionLines);
 	Service.Set_Tool_Tips(State.ToolTips);
+	Service.Set_Pause_Repairs(State.PauseRepairs);
 	Service.Set_Scroll_Coasting(State.Coasting);
 	Service.Set_Edge_Scroll(State.EdgeScroll);
 	if (State.HasDifficulty) {
@@ -136,6 +139,7 @@ class UIGameControlsViewClass : public UIRmlViewClass
 			Model.DirtyVariable("cameo");
 			Model.DirtyVariable("lines");
 			Model.DirtyVariable("tooltips");
+			Model.DirtyVariable("pauserepairs");
 			Model.DirtyVariable("coasting");
 			Model.DirtyVariable("edge");
 			Model.DirtyVariable("speedname");
@@ -155,6 +159,7 @@ class UIGameControlsViewClass : public UIRmlViewClass
 				&& model.Bind("cameo", &state.CameoText)
 				&& model.Bind("lines", &state.ActionLines)
 				&& model.Bind("tooltips", &state.ToolTips)
+				&& model.Bind("pauserepairs", &state.PauseRepairs)
 				&& model.Bind("coasting", &state.Coasting)
 				&& model.Bind("edge", &state.EdgeScroll)
 				&& model.Bind("ingame", &state.InGame)

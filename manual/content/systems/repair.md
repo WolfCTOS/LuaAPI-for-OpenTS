@@ -18,6 +18,7 @@ keys:
   - ManualReload
   - Mechanic
   - OmniHealer
+  - PauseRepairs
   - ReloadRate
   - RepairBay
   - RepairDelay
@@ -107,6 +108,8 @@ A structure under repair takes a step on every frame that is a multiple of `Repa
 
 Each step charges the owner before it heals. If the owner's available money covers [the cost of one step](#the-cost-of-one-step), the money is spent and `RepairStep` strength is added. A step that reaches maximum strength caps the strength there and ends the repair.
 
+If the owner cannot pay for a step, the repair ends on that step by default. With [`PauseRepairs=yes`](/keys/pauserepairs/) for the owning house, the step spends nothing and the repair keeps its request. It continues on the first later step the owner can afford. While a requested repair cannot pay for its next step, its repair wrench stays on its first frame instead of cycling. The paused indicator disappears when the step becomes affordable, or when the repair completes or is cancelled.
+
 After each paid step, the structure's damaged animations and damage smoke are updated. A structure that rises above [`ConditionYellow`](/keys/conditionyellow/) loses its damage smoke and returns to its undamaged artwork on that step.
 
 ### The cost of one step
@@ -143,11 +146,13 @@ Keep `RepairRate` at `1/900` (about `0.0011`) or above. A smaller value crashes 
 ### What stops a repair
 
 - Reaching maximum strength.
-- A step the owner cannot pay for. The repair ends on that step.
+- A step the owner cannot pay for, when `PauseRepairs` is off. The repair ends on that step. With `PauseRepairs=yes`, the repair pauses instead and keeps its request.
 - Another click.
 - Selling the structure.
 - Capture. The new owner receives the structure with repair off.
 - An engineer. It restores the structure to maximum strength at no cost and switches repair off.
+
+A paused repair follows the same endings. Completing it, cancelling it, selling or losing the structure, capturing it, or renovating it with an engineer clears the request and the paused indicator. Later credits do not resume that request.
 
 A limpet mine does not stop a repair, and repairing does not remove it. A mined structure at maximum strength therefore stays a candidate. If the player switches repair on, the next step charges one step's cost, caps the strength at the maximum again, and ends the repair. The mine stays.
 

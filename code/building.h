@@ -276,8 +276,8 @@ class BuildingClass : public TechnoClass
 		/*
 		**	If this building is currently spending money to repair itself, then
 		**	this flag is true. It will automatically be set to false when the building
-		**	has reached full strength, when money is exhausted, or if the player
-		**	specifically stops the repair process.
+		**	has reached full strength, when money is exhausted and the owner does not
+		**	pause repairs, or if the player specifically stops the repair process.
 		*/
 		bool IsRepairing;
 
@@ -394,6 +394,7 @@ class BuildingClass : public TechnoClass
 		virtual ActionType What_Action(ObjectClass const * target, bool disallow_force = false) const override;
 		virtual ActionType What_Action(Cell const & cell, bool check_fog = false, bool disallow_force = false) const override;
 		virtual bool Can_Repair(void) const override;
+		bool Is_Repair_Paused(void) const;
 		virtual bool Can_Demolish(void) const override;
 		bool Can_Upgrade(BuildingTypeClass const * upgrade, HouseClass const * upgrader) const;
 		bool Can_Redeploy(void) const;

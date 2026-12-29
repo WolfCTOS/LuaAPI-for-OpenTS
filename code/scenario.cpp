@@ -2272,6 +2272,17 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 
 	Map.Complete_Radar_Refresh();
 
+	// A network game sends every player's preference as an event so all machines agree.
+	if (PlayerPtr != NULL) {
+		if (Session.Is_Network_Game()) {
+			if (Options.PauseRepairs) {
+				OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PAUSE_REPAIRS, 1));
+			}
+		} else {
+			PlayerPtr->PauseRepairs = Options.PauseRepairs;
+		}
+	}
+
 	return(ScenarioState::Ok);
 }
 

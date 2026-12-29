@@ -77,6 +77,12 @@ Keep event 80, [Building does not exist](/mapping/events/tevent-building-does-no
 | `IntroMovie` in a campaign's section of `BATTLE.INI` | Not read. Name the movie `INTR<n>.VQA`, where `n` is the campaign's `CD=`. Every campaign whose `CD=` is below `2` plays an introduction, including one that played none in Vinifera because it was not an original campaign; see [The campaign level number](/systems/campaign-progression/#the-campaign-level-number). |
 | A `[Tutorial]` key in `TUTORIAL.INI` or a scenario that is not a whole number | OpenTS skips the line. Number it, and name that number in the Text Trigger action; see [TUTORIAL.INI](/formats/tutorial-ini/). |
 
+## SUN.INI
+
+| In the Vinifera file | Change for OpenTS |
+| --- | --- |
+| No `PauseRepairs` under `[Options]`, relying on Vinifera's repair pausing | Set [`PauseRepairs=yes`](/keys/pauserepairs/). OpenTS defaults to `no`, which ends a structure repair the owner cannot pay for, as Vinifera does with `PauseRepairs=no`. |
+
 ## THEME.INI
 
 | In the Vinifera file | Change for OpenTS |
