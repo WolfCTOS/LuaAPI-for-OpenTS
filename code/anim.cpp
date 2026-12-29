@@ -78,6 +78,7 @@
 #include "lightcon.h"
 #include "overlay.h"
 #include "overtype.h"
+#include "particle.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -1176,6 +1177,19 @@ void AnimClass::Middle(void)
 					newanim->Attach_To(xObject);
 				}
 			}
+		}
+	}
+
+	/*
+	**	Spawn the configured particles at the animation location plus the configured offset.
+	*/
+	if (Class->SpawnsParticle != NULL && Class->NumParticles > 0) {
+		Coord spawn = Center_Coord();
+		spawn.X += Class->SpawnsParticleOffset.X;
+		spawn.Y += Class->SpawnsParticleOffset.Y;
+		spawn.Z += Class->SpawnsParticleOffset.Z;
+		for (int i = 0; i < Class->NumParticles; i++) {
+			new ParticleClass(Class->SpawnsParticle, spawn);
 		}
 	}
 }

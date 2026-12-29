@@ -16,9 +16,11 @@
 #include "objtype.h"
 
 #include "anim.hh"
+#include "point.h"
 
 class WarheadTypeClass;
 class OverlayTypeClass;
+class ParticleTypeClass;
 class ShapeSet;
 struct AnimSequence;
 
@@ -148,6 +150,21 @@ class AnimTypeClass : public ObjectTypeClass
 		 * the sum of two random picks up to this value, so it clusters about the middle.
 		 */
 		int SpawnCount;
+
+		/*
+		 * This is the particle type spawned at each eligible Middle event.
+		 */
+		ParticleTypeClass const * SpawnsParticle;
+
+		/*
+		 * This is the number of SpawnsParticle particles to create at each eligible Middle event.
+		 */
+		int NumParticles;
+
+		/*
+		 * This is the offset added to the animation location when spawning particles.
+		 */
+		Point3D SpawnsParticleOffset;
 
 		/// Unused
 		VocType StartSound;

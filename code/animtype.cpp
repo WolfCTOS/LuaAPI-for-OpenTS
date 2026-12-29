@@ -54,6 +54,7 @@
 #include "incdec.h"
 #include "mixfile.h"
 #include "overtype.h"
+#include "ptype.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -111,6 +112,9 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	Translucency(0),
 	Spawns(NULL),
 	SpawnCount(0),
+	SpawnsParticle(NULL),
+	NumParticles(0),
+	SpawnsParticleOffset(0, 0, 0),
 	StartSound(VOC_NONE),
 	BounceSound(VOC_NONE),
 	ExpireSound(VOC_NONE),
@@ -456,6 +460,9 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 
 		Spawns = TGet_Class(ini, Name(), "Spawns", Spawns);
 		SpawnCount = ini.Get_Int(Name(), "SpawnCount", SpawnCount);
+		SpawnsParticle = TGet_Class(ini, Name(), "SpawnsParticle", SpawnsParticle);
+		NumParticles = ini.Get_Int(Name(), "NumParticles", NumParticles);
+		SpawnsParticleOffset = ini.Get_Offset(Name(), "SpawnsParticleOffset", SpawnsParticleOffset);
 		IsMeteor = ini.Get_Bool(Name(), "IsMeteor", IsMeteor);
 		IsVeins = ini.Get_Bool(Name(), "IsVeins", IsVeins);
 		TiberiumSpreadRadius = ini.Get_Int(Name(), "TiberiumSpreadRadius", TiberiumSpreadRadius);
@@ -587,6 +594,9 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPingPong);
 	stream.Serialize(IsReverse);
 	stream.Serialize(IsShouldFogRemove);
+	stream.Serialize(SpawnsParticle);
+	stream.Serialize(NumParticles);
+	stream.Serialize(SpawnsParticleOffset);
 }
 
 
@@ -654,6 +664,11 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(Translucency);
 	if (Spawns != NULL) crc(Spawns->Fetch_ID());
 	crc(SpawnCount);
+	if (SpawnsParticle != NULL) crc(SpawnsParticle->Fetch_ID());
+	crc(NumParticles);
+	crc(SpawnsParticleOffset.X);
+	crc(SpawnsParticleOffset.Y);
+	crc(SpawnsParticleOffset.Z);
 	if (BounceAnim != NULL) crc(BounceAnim->Fetch_ID());
 	if (ExpireAnim != NULL) crc(ExpireAnim->Fetch_ID());
 	if (TrailerAnim != NULL) crc(TrailerAnim->Fetch_ID());
@@ -711,5 +726,8 @@ void AnimTypeClass::Detach(AbstractClass const * target, bool all)
 {
 	if (ChainTo == target) {
 		ChainTo = NULL;
+	}
+	if (SpawnsParticle == target) {
+		SpawnsParticle = NULL;
 	}
 }
