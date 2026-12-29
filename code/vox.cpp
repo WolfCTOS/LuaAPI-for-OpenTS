@@ -743,7 +743,9 @@ void Speak_AI(void)
 	VoxType next;
 	while (Queue.Next(next)) {
 		char name[_MAX_FNAME + _MAX_EXT];
-		_makepath(name, NULL, NULL, Speech[next], ".AUD");
+		if (!AudioEngineClass::Find_Named_File(Speech[next], name, sizeof(name))) {
+			continue;
+		}
 		Current = AudioEngine.Open_Stream(name, AUDIO_GROUP_SPEECH, 1.0f, false);
 		if (Current.Is_Valid()) {
 			CurrentVoice = next;

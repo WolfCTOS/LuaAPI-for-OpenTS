@@ -9,7 +9,7 @@ Every line spoken during a game goes through one queue and plays one at a time. 
 
 When a line is requested while nothing is speaking or waiting, the game waits about a second before playing it. The other lines an event requests over the next few frames join the queue during that second. After each line ends, the next one waits half a second.
 
-A line whose file cannot be opened is skipped, and the next waiting line plays in its place.
+A line whose file cannot be opened is skipped, and the next waiting line plays in its place. [AUD audio](/formats/aud/#how-a-sample-is-found) lists the file extensions the game tries for a line.
 
 A line can also be requested to play at once. It ends the one-second wait and goes ahead of the ordinary waiting lines, but it does not cut a line that is already speaking, and it still waits out the half-second gap. The incoming-transmission call that opens a radar movie is requested this way.
 
