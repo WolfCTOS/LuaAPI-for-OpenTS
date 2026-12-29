@@ -19,7 +19,6 @@
 #include "dbgprint.h"
 #include "globals.h"
 #include "goptions.h"
-#include "mixfile.h"
 #include "movies.h"
 #include "sdl/sdlwindow.h"
 #include "session.h"
@@ -178,6 +177,8 @@ VQAClass::VQAClass(char const * filename, int flags, VQA_SURF_LOCK_CALLBACK surf
 	//-------------------------------------------------------------------------
 	// Initialize private class variables.
 	//-------------------------------------------------------------------------
+
+	Handle = NULL;
 
 	// Initialize starting frame number to first frame of movie.
 	CurrentFrame = 0;
@@ -343,6 +344,11 @@ bool VQAClass::Open_And_Load_Buffers(void)
 	// load the buffers.
 	//
 	if (VQA_Open(Filename, &Config, &Handle) != VQAERR_NONE) {
+		if (IsFileOpen) {
+			FileHandle.Close();
+			IsFileOpen = false;
+		}
+		Handle = NULL;
 		IsOpen = false;
 		return(false);
 	}
@@ -795,6 +801,41 @@ bool VQAClass::Handle_Unlock_Event(void)
 }
 
 
+static long Seek_Stream(CCFileClass & file, long position, int origin)
+{
+	if (!file.Is_Open()) {
+		return(1);
+	}
+
+	int const size = file.Size();
+	int const current = file.Seek(0, SEEK_CUR);
+	long long target = 0;
+
+	switch (origin) {
+		case SEEK_SET:
+			target = position;
+			break;
+
+		case SEEK_CUR:
+			target = (long long)current + position;
+			break;
+
+		case SEEK_END:
+			target = (long long)size + position;
+			break;
+
+		default:
+			return(1);
+	}
+
+	if (target < 0 || target > size) {
+		return(1);
+	}
+
+	return(file.Seek((int)target, SEEK_SET) != (int)target);
+}
+
+
 long VQAClass::CCFileHandler(long action, void * buffer, long nbytes)
 {
 	long error = 1;
@@ -809,7 +850,15 @@ long VQAClass::CCFileHandler(long action, void * buffer, long nbytes)
 		**	VQACMD_OPEN asks that you open your stream for access.
 		*/
 		case VQACMD_OPEN:
-			IsFileOpen = FileHandle.Open((char *)buffer, FileClass::READ) != 0;
+			if (buffer == NULL) {
+				FileHandle.Close();
+				IsFileOpen = false;
+			} else {
+				IsFileOpen = FileHandle.Open((char *)buffer, FileClass::READ) != 0 && FileHandle.Is_Open();
+				if (!IsFileOpen) {
+					FileHandle.Close();
+				}
+			}
 			error = IsFileOpen == false;
 			break;
 
@@ -821,10 +870,10 @@ long VQAClass::CCFileHandler(long action, void * buffer, long nbytes)
 		**	VQAERR_READ.
 		*/
 		case VQACMD_READ:
-			if (FileHandle.Read(buffer, nbytes) != nbytes) {
-				error = 1;
-			} else {
+			if (IsFileOpen && FileHandle.Read(buffer, nbytes) == nbytes) {
 				error = 0;
+			} else {
+				error = 1;
 			}
 			break;
 
@@ -848,29 +897,35 @@ long VQAClass::CCFileHandler(long action, void * buffer, long nbytes)
 		**	VQAERR_SEEK.
 		*/
 		case VQACMD_SEEK:
-			error = (FileHandle.Seek(nbytes, (int)(intptr_t)buffer) == 0);
+			if (IsFileOpen) {
+				error = Seek_Stream(FileHandle, nbytes, (int)(intptr_t)buffer);
+			}
 			break;
 
 		case VQACMD_SEEKPEEK:
-			if (nbytes > 0) {
-				error = FileHandle.Seek(nbytes - sizeof(tmp), (int)(intptr_t)buffer) == 0;
+			if (!IsFileOpen) {
+				error = 1;
+			} else if (nbytes > 0) {
+				error = Seek_Stream(FileHandle, nbytes - (long)sizeof(tmp), (int)(intptr_t)buffer);
 				if (error == 0) {
 					error = FileHandle.Read(&tmp, sizeof(tmp)) != sizeof(tmp);
 				}
 			} else {
-				error = FileHandle.Seek(nbytes, (int)(intptr_t)buffer) == 0;
+				error = Seek_Stream(FileHandle, nbytes, (int)(intptr_t)buffer);
 				if (error == 0) {
 					error = FileHandle.Read(&tmp, sizeof(tmp)) != sizeof(tmp);
 					if (error == 0) {
-						error = FileHandle.Seek(-((int)sizeof(tmp)), SEEK_CUR) == 0;
+						error = Seek_Stream(FileHandle, -(long)sizeof(tmp), SEEK_CUR);
 					}
 				}
 			}
 			break;
 
 		case VQACMD_SIZE:
-			*((int *)buffer) = FileHandle.Size();
-			error = 0;
+			if (IsFileOpen) {
+				*((int *)buffer) = FileHandle.Size();
+				error = 0;
+			}
 			break;
 
 		case VQACMD_CLOSE:
@@ -917,118 +972,9 @@ intptr_t __cdecl VQACCFileHandler(VQAHandle * vqa, long action, void * buffer, l
 
 long VQAClass::MixFileHandler(long action, void * buffer, long nbytes)
 {
-	long error = 1;
-	unsigned char tmp;
-
-	/*
-	**	Perform the action specified by the stream command.
-	*/
-	switch (action) {
-
-		/*
-		**	VQACMD_OPEN asks that you open your stream for access.
-		*/
-		case VQACMD_OPEN: {
-			int offset = 0;
-			MixFileClass * mixfile = NULL;
-			if (MixFileClass::Offset(Filename, NULL, &mixfile, &offset)) {
-				IsFileOpen = FileHandle.Open(mixfile->Filename, FileClass::READ) != 0;
-				error = FileHandle.Seek(offset, SEEK_CUR) == 0;
-			} else {
-				error = 1;
-			}
-			break;
-		}
-
-		/*
-		**	VQACMD_READ means read NBytes from the stream and place it in the
-		**	memory pointed to by Buffer.
-		**
-		**	Any error code returned will be remapped by VQA library into
-		**	VQAERR_READ.
-		*/
-		case VQACMD_READ:
-			if (FileHandle.Read(buffer, nbytes) != nbytes) {
-				error = 1;
-			} else {
-				error = 0;
-			}
-			break;
-
-		/*
-		**	VQACMD_WRITE is analogous to VQACMD_READ.
-		**
-		**	Writing is not allowed to the VQA file, VQA library will remap the
-		**	error into VQAERR_WRITE.
-		*/
-		case VQACMD_WRITE:
-			error = 1;
-			break;
-
-		/*
-		**	VQACMD_SEEK asks that you perform a seek relative to the current
-		**	position. NBytes is a signed number, indicating seek direction
-		** (positive for forward, negative for backward). Buffer has no meaning
-		**	here.
-		**
-		**	Any error code returned will be remapped by VQA library into
-		**	VQAERR_SEEK.
-		*/
-		case VQACMD_SEEK:
-			error = (FileHandle.Seek(nbytes, (int)(intptr_t)buffer) == 0);
-			break;
-
-		case VQACMD_SEEKPEEK:
-			if (nbytes > 0) {
-				error = FileHandle.Seek(nbytes - sizeof(tmp), (int)(intptr_t)buffer) == 0;
-				if (error == 0) {
-					error = FileHandle.Read(&tmp, sizeof(tmp)) != sizeof(tmp);
-				}
-			} else {
-				error = FileHandle.Seek(nbytes, (int)(intptr_t)buffer) == 0;
-				if (error == 0) {
-					error = FileHandle.Read(&tmp, sizeof(tmp)) != sizeof(tmp);
-					if (error == 0) {
-						error = FileHandle.Seek(-((int)sizeof(tmp)), SEEK_CUR) == 0;
-					}
-				}
-			}
-			break;
-
-		case VQACMD_SIZE:
-			*((int *)buffer) = FileHandle.Size();
-			error = 0;
-			break;
-
-		case VQACMD_CLOSE:
-			FileHandle.Close();
-			IsFileOpen = false;
-			error = 0;
-			break;
-
-		/*
-		**	VQACMD_INIT means to prepare your stream for reading. This is used for
-		**	certain streams that can't be read immediately upon opening, and need
-		**	further preparation. This operation is allowed to fail; the error code
-		**	will be returned directly to the client.
-		*/
-		case VQACMD_INIT:
-
-		/*
-		**	IFFCMD_CLEANUP means to terminate the transaction with the associated
-		**	stream. This is used for streams that can't simply be closed. This
-		**	operation is not allowed to fail; any error returned will be ignored.
-		*/
-		case VQACMD_CLEANUP:
-			error = 0;
-			break;
-
-		default:
-			//error = 1;
-			break;
-	}
-
-	return(error);
+	// Movies can come from loose files, search paths or archives, so both handlers use
+	// the game file layer.
+	return CCFileHandler(action, buffer, nbytes);
 }
 
 

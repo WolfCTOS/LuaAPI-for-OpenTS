@@ -62,13 +62,7 @@ The game builds a registered movie's file name in a 20-byte buffer that holds th
 
 ## Finding the file
 
-Put movies in a [MIX archive](/formats/mix/). A loose `.VQA` file in a game folder passes the check that the movie exists, but the game reads movies only from archives, so a loose movie does not play. When a movie exists both loose and in an archive, the archived copy plays.
-
-`SIZZLE1.VQA`, which the main menu's intro choice plays after the side's intro, is the one exception. The game reads it like any other file, so a loose copy plays and is used in place of an archived one.
-
-:::caution[Keep movies out of cached archives]
-A movie inside an archive the game caches at startup does not play. Among the patch and expansion archives, put movies in `PATCH.MIX` or an `EXPAND` archive, which are not cached, and not in `PCACHE.MIX` or an `ECACHE` archive, which are. [MIX archives](/formats/mix/#caching) lists which archives the game caches.
-:::
+The game finds a movie through the [normal file search](/formats/opents-ini/#the-order-files-are-searched-for-in). A loose `.VQA` file in the user data directory, the game directory or a configured search path plays, and it takes precedence over a movie of the same name in a [MIX archive](/formats/mix/). A movie inside a cached or uncached archive also plays; [MIX archives](/formats/mix/) lists which archives the game caches.
 
 ## When a movie plays
 
@@ -76,7 +70,7 @@ A full-screen movie plays only when all of these hold, tested in this order:
 
 1. The game is a campaign, or the launch file asked for movies. The menus count as a campaign, so the startup and main-menu movies pass. [Multiplayer movies](/systems/multiplayer-movies/) covers the launch file's key and how a movie ends in a game against other machines.
 2. The file is found, loose or in an archive.
-3. The movie opens. It must be an archive member, except `SIZZLE1.VQA`. Its chunks and header must be accepted as described below, and when the game has an audio device, its sound track must meet the limits in [Sound and picture](#sound-and-picture).
+3. The movie opens. Its chunks and header must be accepted as described below, and when the game has an audio device, its sound track must meet the limits in [Sound and picture](#sound-and-picture).
 4. Its frame is at least 320 pixels wide or at least 200 pixels tall. A movie smaller than 320 by 200 in both directions is opened and then discarded.
 
 A movie in the radar pane must pass the first three tests but not the size test. A movie shown by a graphical menu or the campaign map-selection screen needs to pass only the second and third.
