@@ -8,4 +8,4 @@ The `Screenshots` folder is in the [user directory](/using/game-data/#keeping-th
 
 The picture is the whole frame at the game's render resolution, whatever the window size. It includes the sidebar. It does not show the mouse pointer, or any menu, dialog or developer tool drawn over the game.
 
-If the file cannot be written, any partial file is deleted and the failure is recorded in the [debug log](/using/debug-logging/).
+A successful capture shows the message `Screen capture saved: SCRN0000.png` in the tactical view for four seconds; the message names the file without its folder. If the file cannot be written, any partial file is deleted, the message `Screen capture failed` is shown for four seconds, and the failure is recorded in the [debug log](/using/debug-logging/).

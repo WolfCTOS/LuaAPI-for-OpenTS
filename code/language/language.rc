@@ -1091,6 +1091,8 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_SCREENSHOT_SAVED   "Screen capture saved: %s"
+    TXT_SCREENSHOT_FAILED  "Screen capture failed"
 END
 
 #endif    // English (U.S.) resources

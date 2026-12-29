@@ -4482,7 +4482,13 @@ class ScreenCaptureCommandClass : public CommandClass
 				if (!Write_PNG_File(file, surface->Get_Width(), surface->Get_Height(), surface->Stride(), pixels)) {
 					DebugString("Failed to write screen capture %s!\n", path.c_str());
 					file.Delete();
+					Session.Messages.Add_Message(NULL, 0, Fetch_String(TXT_SCREENSHOT_FAILED), PlayerPtr->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), TICKS_PER_SECOND * 4);
+					return;
 				}
+
+				char buffer[128];
+				snprintf(buffer, sizeof(buffer), Fetch_String(TXT_SCREENSHOT_SAVED), fname);
+				Session.Messages.Add_Message(NULL, 0, buffer, PlayerPtr->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), TICKS_PER_SECOND * 4);
 			}
 		}
 };
