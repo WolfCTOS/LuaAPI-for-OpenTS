@@ -27,6 +27,7 @@ void DeploymentConfigClass::Read_INI(INIClass const & ini)
 {
 	SearchPaths = ini.Get_String("Paths", "SearchPaths", SearchPaths.c_str());
 	CarryScenarioFile = ini.Get_Bool("Saves", "CarryScenarioFile", CarryScenarioFile);
+	SavedGamesFolder = ini.Get_String("Saves", "SavedGamesFolder", SavedGamesFolder.c_str());
 	RulesFile = ini.Get_String("Files", "Rules", RulesFile.c_str());
 	RulesExpansionFile = ini.Get_String("Files", "RulesExpansion", RulesExpansionFile.c_str());
 	ArtFile = ini.Get_String("Files", "Art", ArtFile.c_str());

@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
+#include <system_error>
 #include <windows.h>
 
 /*
@@ -28,8 +29,53 @@ static std::string UserDirectory;
 
 /*
  * The folder saved games are kept in, under whichever directory the player's own files go.
+ * A deployment can name another relative subfolder; invalid names keep this default.
  */
-static char const * const SavedGamesFolder = "Saved Games";
+static char const * const DefaultSavedGamesFolder = "Saved Games";
+static std::string SavedGamesFolder = DefaultSavedGamesFolder;
+
+
+static bool Is_Safe_Relative_Subfolder(std::string const & path)
+{
+	if (path.empty()) {
+		return(false);
+	}
+
+	std::filesystem::path const p(path);
+	if (p.is_absolute() || p.has_root_name() || p.has_root_directory()) {
+		return(false);
+	}
+
+	for (std::filesystem::path::const_iterator it = p.begin(); it != p.end(); ++it) {
+		std::string const part = it->string();
+		if (part.empty() || part == "." || part == "..") {
+			return(false);
+		}
+	}
+
+	return(true);
+}
+
+
+void Set_Saved_Games_Folder(char const * folder)
+{
+	std::string name = folder != NULL ? folder : "";
+	while (!name.empty() && (name.front() == ' ' || name.front() == '\t')) name.erase(name.begin());
+	while (!name.empty() && (name.back() == ' ' || name.back() == '\t' || name.back() == '\r' || name.back() == '\n')) name.pop_back();
+
+	if (name.empty()) {
+		SavedGamesFolder = DefaultSavedGamesFolder;
+		return;
+	}
+
+	if (!Is_Safe_Relative_Subfolder(name)) {
+		DebugString("[GameDirs] Saved games folder \"%s\" is not a safe relative subfolder, using \"%s\".\n", name.c_str(), DefaultSavedGamesFolder);
+		SavedGamesFolder = DefaultSavedGamesFolder;
+		return;
+	}
+
+	SavedGamesFolder = name;
+}
 
 static char const * const ScreenshotsFolder = "Screenshots";
 
@@ -290,7 +336,11 @@ static std::string Own_Folder_Name(char const * folder, char const * filename)
 {
 	std::string const path = UserDirectory + folder;
 
-	CreateDirectory(path.c_str(), NULL);
+	std::error_code ec;
+	std::filesystem::create_directories(std::filesystem::path(path), ec);
+	if (ec) {
+		DebugString("[GameDirs] Could not create folder %s: %s\n", path.c_str(), ec.message().c_str());
+	}
 
 	return(path + (char)std::filesystem::path::preferred_separator + filename);
 }
@@ -304,7 +354,7 @@ static std::string Own_Folder_Name(char const * folder, char const * filename)
 /// <returns>The name to open, delete or scan for.</returns>
 std::string Saved_Game_Name(char const * filename)
 {
-	return(Own_Folder_Name(SavedGamesFolder, filename));
+	return(Own_Folder_Name(SavedGamesFolder.c_str(), filename));
 }
 
 

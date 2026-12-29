@@ -26,6 +26,9 @@ class DeploymentConfigClass
 		// Whether a save carries the scenario file it was played from, which enlarges a save by half again.
 		bool CarryScenarioFile = false;
 
+		// The folder saved games are kept in, under the user's directory.
+		std::string SavedGamesFolder = "Saved Games";
+
 		// The files the game reads its rules, artwork and text from. Whether the expansion is
 		// installed at all is decided by looking for the rules expansion.
 		std::string RulesFile = "RULES.INI";

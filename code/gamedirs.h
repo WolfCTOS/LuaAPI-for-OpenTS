@@ -46,6 +46,12 @@ std::string User_File_Write_Name(char const * filename);
 std::string Launcher_File_Name(char const * path);
 
 /*
+ * Names the folder saved games are kept in, relative to the user directory. A missing or
+ * invalid name keeps the default folder.
+ */
+void Set_Saved_Games_Folder(char const * folder);
+
+/*
  * Where the player's saved games are. They are never searched for: the folder is named
  * outright wherever a saved game is opened, listed or removed.
  */

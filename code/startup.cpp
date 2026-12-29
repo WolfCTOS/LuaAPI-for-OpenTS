@@ -526,6 +526,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		 * the deployment's own file is read, then the folders it names are installed.
 		 */
 		DeploymentConfig.Read_File(Data_Directory().c_str());
+		Set_Saved_Games_Folder(DeploymentConfig.SavedGamesFolder.c_str());
 		Init_Search_Folders(DeploymentConfig.SearchPaths.c_str());
 
 		std::string uidirectory = path;
