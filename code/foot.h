@@ -90,6 +90,13 @@ class FootClass : public TechnoClass
 		int TotalFramesWalked;
 
 		/*
+		 * This is the running count of idle animation steps a vehicle has taken. While a
+		 * vehicle stands still and its type has a positive IdleRate, it advances once every
+		 * IdleRate game frames. Shape-drawn vehicles index their idle artwork from it.
+		 */
+		int TotalFramesIdled;
+
+		/*
 		 * This is the cell this object was standing in when it last found a path, or the
 		 * cell it is currently stepping toward once a locomotor takes over. A faster object
 		 * that finds this one in its way reads this to learn where it is committed to going,

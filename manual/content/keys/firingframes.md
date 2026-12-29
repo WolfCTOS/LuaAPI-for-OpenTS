@@ -14,7 +14,7 @@ The value also changes two other defaults in the same section:
 - At `0`, [`StandingFrames`](/keys/standingframes/) defaults to `0`, and [`Facings`](/keys/facings/) defaults to `1` unless the vehicle has [`Turret=yes`](/keys/turret/).
 - Above `0`, `StandingFrames` defaults to `1` and `Facings` to `8`.
 
-The animation plays once each time the vehicle fires, for twice this many game frames: each frame is held for two game frames. `FiringFrames=6` lasts 12 game frames, a little under a second. The run plays backward, from its last frame to its first. A moving vehicle shows its walk frames instead.
+The animation plays once each time the vehicle fires, for twice this many game frames: each frame is held for two game frames. `FiringFrames=6` lasts 12 game frames, a little under a second. The run plays backward, from its last frame to its first. A moving vehicle shows its walk frames instead, and a standing vehicle shows these frames before its idle animation.
 
 For each facing the run starts at [`StartFiringFrame`](/keys/startfiringframe/) plus the facing number times this count.
 

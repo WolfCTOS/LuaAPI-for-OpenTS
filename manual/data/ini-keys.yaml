@@ -10949,7 +10949,7 @@ High:
 HighRadarBrightness:
   key: HighRadarBrightness
   scopes:
-  - applies_to: &id025
+  - applies_to: &id026
     - Theater
     file: rules.ini
     section:
@@ -11601,6 +11601,52 @@ IdleActionFrequency:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+IdleFrames:
+  key: IdleFrames
+  scopes:
+  - applies_to: *id015
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: IdleFrames
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
+IdleRate:
+  key: IdleRate
+  scopes:
+  - applies_to: *id004
+    file: art.ini
+    section: &id025
+      kind: image
+      fallback: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: TechnoTypeClass
+      member: IdleRate
+      source: code/techtype.cpp
+      guard: null
+    read_from:
+    - file: rules.ini
+      section:
+        kind: identifier
+        source: object-type
+      value_type: integer
+      applies_to: *id004
+    - file: art.ini
+      section: *id025
+      value_type: integer
+      applies_to: *id004
+    precedence: read more than once -- the art.ini value is applied last and overrides the others
+    level: TechnoTypeClass
 IgnoreGlobalAITriggers:
   key: IgnoreGlobalAITriggers
   scopes:
@@ -11714,7 +11760,7 @@ Image:
 ImageLetter:
   key: ImageLetter
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -12750,7 +12796,7 @@ IsAnimatedTiberium:
 IsArctic:
   key: IsArctic
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -12897,7 +12943,7 @@ IsFlammable:
 IsIceGrowthEnabled:
   key: IsIceGrowthEnabled
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -13366,7 +13412,7 @@ IsWebImmune:
 IsoRoot:
   key: IsoRoot
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -14183,7 +14229,7 @@ Lose:
 LowRadarBrightness:
   key: LowRadarBrightness
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -14236,7 +14282,7 @@ MMRampBase:
 MMSuffix:
   key: MMSuffix
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -15872,7 +15918,7 @@ NewTheater:
     level: ObjectTypeClass
   - applies_to: *id006
     file: art.ini
-    section: &id026
+    section: &id027
       kind: identifier
       source: object-type
     value_type: boolean
@@ -15891,7 +15937,7 @@ NewTheater:
       value_type: boolean
       applies_to: *id006
     - file: art.ini
-      section: *id026
+      section: *id027
       value_type: boolean
       applies_to: *id006
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -19671,7 +19717,7 @@ RollAngle:
 Root:
   key: Root
   scopes:
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -22789,6 +22835,23 @@ StartFrame:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
+StartIdleFrame:
+  key: StartIdleFrame
+  scopes:
+  - applies_to: *id015
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: StartIdleFrame
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 StartPitch:
   key: StartPitch
   scopes:
@@ -23101,7 +23164,7 @@ Suffix:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
-  - applies_to: *id025
+  - applies_to: *id026
     file: rules.ini
     section:
       kind: identifier
@@ -24089,7 +24152,7 @@ Theater:
     level: ObjectTypeClass
   - applies_to: *id006
     file: art.ini
-    section: &id027
+    section: &id028
       kind: identifier
       source: object-type
     value_type: boolean
@@ -24108,7 +24171,7 @@ Theater:
       value_type: boolean
       applies_to: *id006
     - file: art.ini
-      section: *id027
+      section: *id028
       value_type: boolean
       applies_to: *id006
     precedence: accepted under more than one entry heading; the last one the engine reads wins

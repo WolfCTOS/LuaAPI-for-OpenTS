@@ -11,7 +11,7 @@ The walk animation starts at this frame, with one run of [`WalkFrames`](/keys/wa
 
 A vehicle with no standing frames also rests on these runs ([`StandingFrames`](/keys/standingframes/) explains).
 
-Setting `StartWalkFrame` moves no other default. The default standing, firing, death and turret start frames are counted from frame 0 whatever this key holds, so set them too when they must follow the moved walk runs.
+Setting `StartWalkFrame` moves [`StartIdleFrame`](/keys/startidleframe/) with it, because the idle animation defaults to the walk runs when [`IdleRate`](/keys/idlerate/) is above `0`. The default standing, firing, death and turret start frames are counted from frame 0 whatever this key holds, so set them too when they must follow the moved walk runs.
 
 ```ini title="art.ini"
 [REAPER] ; the Image ID of the stock Cyborg Reaper

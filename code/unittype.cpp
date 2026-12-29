@@ -143,6 +143,8 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	StartTurretFrame(-1),
 	WalkFrames(12),
 	FiringFrames(0),
+	StartIdleFrame(-1),
+	IdleFrames(-1),
 	HeapID(UNIT_NONE),
 	AltImageFile()
 {
@@ -465,6 +467,17 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		StartDeathFrame = ArtINI.Get_Int(Graphic_Name(), "StartDeathFrame", StartDeathFrame);
 		MaxDeathCounter = ArtINI.Get_Int(Graphic_Name(), "MaxDeathCounter", MaxDeathCounter);
 
+		if (StartIdleFrame == -1) {
+			StartIdleFrame = StartWalkFrame;
+		}
+
+		if (IdleFrames == -1) {
+			IdleFrames = WalkFrames;
+		}
+
+		StartIdleFrame = ArtINI.Get_Int(Graphic_Name(), "StartIdleFrame", StartIdleFrame);
+		IdleFrames = ArtINI.Get_Int(Graphic_Name(), "IdleFrames", IdleFrames);
+
 		FiringSyncFrame[0] = ArtINI.Get_Int(Graphic_Name(), "FiringSyncFrame1", FiringSyncFrame[0]);
 		FiringSyncFrame[1] = ArtINI.Get_Int(Graphic_Name(), "FiringSyncFrame2", FiringSyncFrame[1]);
 
@@ -579,6 +592,8 @@ void UnitTypeClass::Compute_CRC(CRCEngine & crc) const
 	}
 	crc(MaxDeathCounter);
 	crc(FiringFrames);
+	crc(StartIdleFrame);
+	crc(IdleFrames);
 }
 
 
@@ -655,6 +670,8 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(StartTurretFrame);
 	stream.Serialize(WalkFrames);
 	stream.Serialize(FiringFrames);
+	stream.Serialize(StartIdleFrame);
+	stream.Serialize(IdleFrames);
 	stream.Serialize(AltImageFile);
 }
 

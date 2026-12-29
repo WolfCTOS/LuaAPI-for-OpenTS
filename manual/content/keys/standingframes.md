@@ -6,7 +6,7 @@ when_omitted:
   kind: computed
   note: 1 for a vehicle whose FiringFrames is above 0, and 0 otherwise.
 ---
-The standing artwork is what a vehicle shows while it stands still in its cell and is neither firing nor dying.
+The standing artwork is what a vehicle shows while it stands still in its cell and is neither firing nor dying, unless [`IdleRate`](/keys/idlerate/) above `0` draws its idle artwork instead.
 
 At `0` the vehicle has no standing artwork, and it is drawn from the first frame of its facing's walk run instead. At any other value it is drawn at frame [`StartStandFrame`](/keys/startstandframe/) plus its facing number times this count. The count is therefore also the spacing between one facing's standing run and the next.
 
@@ -23,6 +23,6 @@ WalkFrames=12
 StartWalkFrame=8  ; the walk block follows the standing frames, frames 8-103
 ```
 
-:::caution[The standing artwork never animates]
-Only the first frame of a facing's standing run is ever drawn. A count above `1` reserves frames the vehicle never shows, and it pushes the default [`StartFiringFrame`](/keys/startfiringframe/) further into the file.
+:::caution[The standing artwork itself does not animate]
+Without idle animation, only the first frame of a facing's standing run is drawn. A stationary vehicle animates only through [`IdleRate`](/keys/idlerate/), which draws from [`StartIdleFrame`](/keys/startidleframe/) and [`IdleFrames`](/keys/idleframes/) instead; those default to the walk runs, so point them at the standing run to animate it. A count above `1` without idle frames reserves frames the vehicle never shows, and it pushes the default [`StartFiringFrame`](/keys/startfiringframe/) further into the file.
 :::

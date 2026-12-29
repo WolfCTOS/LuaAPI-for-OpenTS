@@ -25,4 +25,4 @@ WalkFrames=3
 StartWalkFrame=56 ; the 32 walk runs start after them
 ```
 
-Moving the walk runs moves no other default ([`StartWalkFrame`](/keys/startwalkframe/) lists them). This vehicle has no standing frames, so it rests on its walk runs and needs nothing more. Standing, firing or death frames placed after the turret frames need their start frames set.
+Moving the walk runs moves no other start frame except [`StartIdleFrame`](/keys/startidleframe/), which follows [`StartWalkFrame`](/keys/startwalkframe/). This vehicle has no standing frames, so it rests on its walk runs and needs nothing more. Standing, firing or death frames placed after the turret frames need their start frames set.

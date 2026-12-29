@@ -123,6 +123,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	Points(0),
 	CollateralDamageCoefficient(.33f),
 	WalkRate(1),
+	IdleRate(0),
 	SpecialThreatValue(0),
 	MyEffectivenessCoefficient(0),
 	TargetEffectivenessCoefficient(0),
@@ -565,6 +566,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		IsTypeImmune = ini.Get_Bool(Name(), "TypeImmune", IsTypeImmune);
 		IsDetectDisguise = ini.Get_Bool(Name(), "DetectDisguise", IsDetectDisguise);
 		WalkRate = ini.Get_Int(Name(), "WalkRate", WalkRate);
+		IdleRate = ini.Get_Int(Name(), "IdleRate", IdleRate);
 		IsMoveToShroud = ini.Get_Bool(Name(), "MoveToShroud", IsMoveToShroud);
 		IsTrain = ini.Get_Bool(Name(), "IsTrain", IsTrain);
 		IsDoubleOwned = ini.Get_Bool(Name(), "DoubleOwned", IsDoubleOwned);
@@ -741,6 +743,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		IsRegulated = ArtINI.Get_Bool(Graphic_Name(), "Normalized", IsRegulated);
 		IsVisibleLoad = ArtINI.Get_Bool(Graphic_Name(), "VisibleLoad", IsVisibleLoad);
 		ShadowIndex = ArtINI.Get_Int(Graphic_Name(), "ShadowIndex", ShadowIndex);
+		IdleRate = ArtINI.Get_Int(Graphic_Name(), "IdleRate", IdleRate);
 
 		TStringID<24> cameo;
 		if (ArtINI.Get_String(Graphic_Name(), "Cameo", "", cameo) > 0) {
@@ -999,6 +1002,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 
 	stream.Serialize(CollateralDamageCoefficient);
 	stream.Serialize(WalkRate);
+	stream.Serialize(IdleRate);
 	stream.Serialize(VeteranAbilities);
 	stream.Serialize(EliteAbilities);
 	stream.Serialize(SpecialThreatValue);
@@ -1157,6 +1161,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 {
 	BASECLASS::Compute_CRC(crc);
 	crc(CollateralDamageCoefficient);
+	crc(IdleRate);
 	for (int i = ABILITY_FIRST; i < ABILITY_COUNT; i++) {
 		crc(VeteranAbilities[(AbilityType)i]);
 		crc(EliteAbilities[(AbilityType)i]);

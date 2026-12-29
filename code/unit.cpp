@@ -2875,7 +2875,10 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 				}
 				shapenum = deathframe + StartDeathFrame;
 			} else if (IsOccupyingCell) {
-				if (Class->StandingFrames == 0) {
+				// IdleFrames must be positive before the modulo, and non-positive disables idle animation.
+				if (Class->IdleRate > 0 && Class->IdleFrames > 0) {
+					shapenum = Class->StartIdleFrame + shapenum * Class->IdleFrames + TotalFramesIdled % Class->IdleFrames;
+				} else if (Class->StandingFrames == 0) {
 					shapenum = Class->StartWalkFrame + shapenum * Class->WalkFrames;
 				} else {
 					shapenum = Class->StartStandFrame + shapenum * Class->StandingFrames;

@@ -184,6 +184,7 @@ FootClass::FootClass(HouseClass * house) :
 	WaypointTargetCell(0,0),
 	ThreatAvoidanceCoefficient(0),
 	TotalFramesWalked(0),
+	TotalFramesIdled(0),
 	LastPathingCell(0,0),
 	LastAdjacencyCell(0,0),
 	LastTubeCoord(0,0,0),
@@ -3238,8 +3239,12 @@ void FootClass::AI(void)
 			if (!IsActive) {
 				return;
 			}
-			if (Locomotion->Is_Moving_Now() && (Frame % TClass->WalkRate) == 0) {
-				TotalFramesWalked++;
+			if (Locomotion->Is_Moving_Now()) {
+				if ((Frame % TClass->WalkRate) == 0) {
+					TotalFramesWalked++;
+				}
+			} else if (RTTI == RTTI_UNIT && !Locomotion->Is_Moving() && TClass->IdleRate > 0 && (Frame % TClass->IdleRate) == 0) {
+				TotalFramesIdled++;
 			}
 		}
 
@@ -3431,6 +3436,7 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WaypointTargetCell);
 	stream.Serialize(ThreatAvoidanceCoefficient);
 	stream.Serialize(TotalFramesWalked);
+	stream.Serialize(TotalFramesIdled);
 	stream.Serialize(LastPathingCell);
 	stream.Serialize(LastAdjacencyCell);
 	stream.Serialize(LastTubeCoord);
@@ -3602,6 +3608,7 @@ void FootClass::Compute_CRC(CRCEngine & crc) const
 {
 	BASECLASS::Compute_CRC(crc);
 	crc(ThreatAvoidanceCoefficient);
+	crc(TotalFramesIdled);
 	crc(LastPathingCell.Length());
 	crc(LastAdjacencyCell.X);
 	crc(LastAdjacencyCell.Y);

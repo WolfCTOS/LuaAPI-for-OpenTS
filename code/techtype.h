@@ -65,6 +65,13 @@ class TechnoTypeClass : public ObjectTypeClass
 		int WalkRate;
 
 		/*
+		 * This is the number of game frames that each step of a standing object's idle
+		 * animation holds for. Zero or less disables idle animation. Only shape-drawn
+		 * vehicles draw idle frames.
+		 */
+		int IdleRate;
+
+		/*
 		 * These are the abilities an object of this type gains as its crew is promoted. A
 		 * veteran has the veteran set; an elite has both, so nothing is lost on promotion.
 		 */

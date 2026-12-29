@@ -11,6 +11,8 @@ A moving vehicle loops through the walk run for its facing, one frame per step. 
 
 A vehicle with no standing frames also rests on these runs ([`StandingFrames`](/keys/standingframes/) explains).
 
+This value is also the default for [`IdleFrames`](/keys/idleframes/), the number of frames in each facing's idle animation. Setting [`IdleRate`](/keys/idlerate/) above `0` therefore animates these walk runs while the vehicle stands still unless `StartIdleFrame` or `IdleFrames` moves the idle artwork.
+
 ```ini title="art.ini"
 [MMCH] ; the Image ID of the stock Titan
 Voxel=no

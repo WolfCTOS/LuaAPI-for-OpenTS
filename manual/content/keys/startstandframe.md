@@ -7,7 +7,7 @@ when_omitted:
   note: Facings × WalkFrames, counted from frame 0 whatever StartWalkFrame holds; 0 for a vehicle with no standing frames, which is drawn from its walk runs instead.
 ---
 
-The standing frames start at this frame, with one run of [`StandingFrames`](/keys/standingframes/) frames for each facing in turn. A vehicle standing still in its cell shows the first frame of its facing's run.
+The standing frames start at this frame, with one run of [`StandingFrames`](/keys/standingframes/) frames for each facing in turn. A vehicle standing still in its cell shows the first frame of its facing's run, unless [`IdleRate`](/keys/idlerate/) above `0` makes it draw idle frames instead.
 
 The default places the standing runs right after the walk runs. It is computed from the [`Facings`](/keys/facings/) and [`WalkFrames`](/keys/walkframes/) values in the same section, so changing either moves it.
 

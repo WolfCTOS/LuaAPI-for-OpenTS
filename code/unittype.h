@@ -314,6 +314,20 @@ class UnitTypeClass : public TechnoTypeClass
 		char FiringFrames;
 
 		/*
+		 * This is the frame that the idle animation begins at within the shape file. It
+		 * defaults to StartWalkFrame so that setting IdleRate alone animates the walk
+		 * frames while the vehicle stands still.
+		 */
+		int StartIdleFrame;
+
+		/*
+		 * This is the number of frames in one facing's idle animation. It defaults to
+		 * WalkFrames and doubles as the stride from one facing to the next. A value of
+		 * zero or less disables idle animation instead of dividing by zero.
+		 */
+		int IdleFrames;
+
+		/*
 		 * This is the name of an alternate shape file for this unit, without its
 		 * extension. The shape set itself is fetched into the AltImageData whenever the
 		 * type is read or loaded, so only the name has to be kept.
