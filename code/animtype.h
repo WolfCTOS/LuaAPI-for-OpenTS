@@ -395,6 +395,12 @@ class AnimTypeClass : public ObjectTypeClass
 		bool IsCraterForming;
 
 		/*
+		**	When this animation forms a crater, force a large crater that can span
+		**	several cells.
+		*/
+		bool IsForceBigCraters;
+
+		/*
 		**	If this animation should attach itself to any unit that is in the same
 		**	location as itself, then this flag will be true. Most vehicle impact
 		**	explosions are of this type.

@@ -1148,7 +1148,7 @@ void AnimClass::Middle(void)
 			**	If there already is a crater in the cell, then just expand the
 			**	crater.
 			*/
-			SmudgeTypeClass::Crater_The_Ground(Center_Coord(), width, height);
+			SmudgeTypeClass::Crater_The_Ground(Center_Coord(), width, height, Class->IsForceBigCraters);
 		}
 	}
 
