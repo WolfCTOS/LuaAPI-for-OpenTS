@@ -448,6 +448,16 @@ bool Main_Window_Minimized(void)
 }
 
 
+bool Main_Window_Visible(void)
+{
+	if (_Window == nullptr) {
+		return(false);
+	}
+	SDL_WindowFlags const flags = SDL_GetWindowFlags(_Window);
+	return((flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) == 0);
+}
+
+
 bool Main_Window_Client_Rect(int & x, int & y, int & width, int & height)
 {
 	if (_Window == nullptr || !SDL_GetWindowPosition(_Window, &x, &y)) {

@@ -40,6 +40,8 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 NativeWindow Main_Window_Native(void);
 bool Main_Window_Drawable_Size(int & width, int & height);
 bool Main_Window_Minimized(void);
+// True when the main window exists and is neither minimized nor hidden.
+bool Main_Window_Visible(void);
 
 // The desktop position and size, in pixels, of the main window's client area.
 bool Main_Window_Client_Rect(int & x, int & y, int & width, int & height);

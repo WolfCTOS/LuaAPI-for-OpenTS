@@ -57,6 +57,7 @@
 #include "savemgr.h"
 #include "scenario.h"
 #include "scheme.h"
+#include "sdl/sdlwindow.h"
 #include "session.h"
 #include "statehash.h"
 #include "stats.h"
@@ -235,6 +236,18 @@ static int Target_Frame_Rate(void)
 	return(Session.DesiredFrameRate);
 }
 
+
+/// <summary>
+/// Whether the game should keep drawing while another window has the focus.
+/// A network game keeps running in the background, so its view stays current unless its window
+/// is minimized or hidden. Solo and skirmish games keep their focus policy and do not draw
+/// without the focus.
+/// </summary>
+static bool Can_Render_Unfocused(void)
+{
+	return(Session.Is_Network_Game() && Main_Window_Visible());
+}
+
 /***********************************************************************************************
  * Main_Loop -- This is the main game loop (as a single loop).                                 *
  *                                                                                             *
@@ -311,17 +324,20 @@ bool Main_Loop(void)
 	FrameTimer = pacer.Next_Wait(Target_Frame_Rate());
 
 	/*
-	**	Update the display, unless we're inside a dialog.
+	**	Update the display, unless we're inside a dialog. A network game keeps drawing while
+	**	its window is unfocused, but takes no input there.
 	*/
-	if (SpecialDialog == SDLG_NONE && GameInFocus) {
+	if (SpecialDialog == SDLG_NONE && (GameInFocus || Can_Render_Unfocused())) {
 		UI_Diplomacy_Update();
 		UIShell.Tick();
-		Map.Input(input, x, y);
-		if (input) {
-			Keyboard_Process(input);
-		}
-		if ((Frame & 7) == 7 && Session.Type == GAME_INTERNET) {
-			Ipx.Store_Stats();
+		if (GameInFocus) {
+			Map.Input(input, x, y);
+			if (input) {
+				Keyboard_Process(input);
+			}
+			if ((Frame & 7) == 7 && Session.Type == GAME_INTERNET) {
+				Ipx.Store_Stats();
+			}
 		}
 		Update_Fogged_Objects();
 		Map.Render();
@@ -559,12 +575,15 @@ void Sync_Delay(void)
 
 	while (FrameTimer) {
 		Call_Back();
-		if (SpecialDialog == SDLG_NONE && GameInFocus == true) {
+		bool const drawing = SpecialDialog == SDLG_NONE && (GameInFocus || Can_Render_Unfocused());
+		if (drawing) {
 			KeyNumType input = KN_NONE;
 			int x, y;
 			if (FrameTimer > 10) {
-				Map.Input(input, x, y);
-				Keyboard_Process(input);
+				if (GameInFocus) {
+					Map.Input(input, x, y);
+					Keyboard_Process(input);
+				}
 				TacticalMap->AI();
 				Map.Render();
 			} else {
@@ -577,8 +596,9 @@ void Sync_Delay(void)
 			UI_Serve_Screen();
 		}
 
-		// Out of focus nothing is drawn, so the wait gives the processor back.
-		if (GameInFocus) {
+		// A focused window or a frame drawn in the background waits by yielding; an undrawn
+		// background window gives the processor back.
+		if (GameInFocus || drawing) {
 			std::this_thread::yield();
 		} else {
 			std::this_thread::sleep_for(std::chrono::milliseconds(1));
