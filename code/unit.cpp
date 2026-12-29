@@ -2123,6 +2123,13 @@ bool UnitClass::Try_To_Deploy(void)
 					**	the owner house's flag home cell (since the house's FlagHome is
 					**	presumably 0 at this point).
 					*/
+					// Move the tag before Stun lets the team remove it from a computer-owned vehicle.
+					if (Tag != NULL && Rule->IsPersistTagsOnAIDeploy && !House->Is_Human_Player()) {
+						building->Attach_Tag(Tag);
+						Tag->AttachCount--;
+						Tag = NULL;
+					}
+
 					Stun();
 
 					if (Tag != NULL) {

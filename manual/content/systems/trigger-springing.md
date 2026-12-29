@@ -4,6 +4,7 @@ summary: "What makes a trigger fire when its tag is sprung, which occurrences ca
 category: maps-scenarios
 keys:
   - CellTagsIgnoreStealth
+  - PersistTagsOnAIDeploy
 related:
   - type: system
     id: campaign-progression
@@ -162,6 +163,8 @@ A tag's persistence decides what happens after its triggers fire. It is the numb
 | Persistent | Fires on every check that satisfies the trigger | Nothing changes. The tag stays where it is and can fire again |
 
 Semi-persistent fires on the last of a group instead of the first. A team's tag, for example, goes onto every member the team accepts. A member drops out of the count when it satisfies the trigger. A member of a computer player's team also drops out when it leaves the team, which includes being destroyed. The trigger fires for the last member still counted. A team can restrict its tag to members that can carry passengers. Only those members then receive the tag and count toward it.
+
+When a computer house's vehicle deploys into a structure while [`PersistTagsOnAIDeploy=yes`](/keys/persisttagsonaideploy/), its tag moves to the structure before the vehicle leaves its team, so the structure is the holder of the tag.
 
 Any other object holding the tag that leaves the game without satisfying the trigger still counts. The count then never falls to one while a living holder remains, so the tag never fires.
 

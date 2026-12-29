@@ -25,6 +25,8 @@ If the structure can be placed, the vehicle first turns to the structure's deplo
 
 The structure belongs to the vehicle's house and takes over the vehicle's selection group, experience, current target, any limpet drone attached to it, and the country the vehicle was built for. With [`MultiMCV=no`](/keys/multimcv/), that country decides what a deployed construction yard can build.
 
+The structure also takes over the vehicle's trigger tag. For a computer house's vehicle, [`PersistTagsOnAIDeploy`](/keys/persisttagsonaideploy/) decides whether the vehicle's team tag survives long enough to move.
+
 Objects that were attacking the vehicle attack the structure instead. The exception is a [`VehicleThief=`](/keys/vehiclethief/) infantryman: when the structure is a construction yard or has [`IsMobileWar=yes`](/keys/ismobilewar/), it drops its target.
 
 Naming a structure also has these effects:

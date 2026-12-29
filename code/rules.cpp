@@ -627,6 +627,7 @@ RulesClass::RulesClass(void) :
 	ComesNearWaypointDistance(CELL_LEPTON_W * 5),
 	IsCellTagsIgnoreStealth(true),
 	IsAIRepairBaseNodes(false),
+	IsPersistTagsOnAIDeploy(false),
 	Ground(),
 	CratePowerups{
 		{50},   // CRATE_MONEY
@@ -1442,6 +1443,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		TalkBubbleTime = int(TIMER_SECOND * ini.Get_Float(GENERAL, "TalkBubbleTime", TalkBubbleTime * (1.0f/TIMER_SECOND)));
 		ComesNearWaypointDistance = ini.Get_Int(GENERAL, "ComesNearWaypointDistance", ComesNearWaypointDistance);
 		IsCellTagsIgnoreStealth = ini.Get_Bool(GENERAL, "CellTagsIgnoreStealth", IsCellTagsIgnoreStealth);
+		IsPersistTagsOnAIDeploy = ini.Get_Bool(GENERAL, "PersistTagsOnAIDeploy", IsPersistTagsOnAIDeploy);
 		return(true);
 	}
 	return(false);
@@ -2767,6 +2769,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ComesNearWaypointDistance);
 	stream.Serialize(IsCellTagsIgnoreStealth);
 	stream.Serialize(IsAIRepairBaseNodes);
+	stream.Serialize(IsPersistTagsOnAIDeploy);
 	stream.Serialize(Ground);
 	stream.Serialize(CratePowerups);
 	stream.Serialize(MissionControl);
@@ -3193,6 +3196,7 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(ComesNearWaypointDistance);
 	crc(IsCellTagsIgnoreStealth);
 	crc(IsAIRepairBaseNodes);
+	crc(IsPersistTagsOnAIDeploy);
 	checkpoint("[General]");
 	for (int i = 0; i < MISSION_COUNT; i++) {
 		Add_Mission_Control(crc, MissionControl[i]);

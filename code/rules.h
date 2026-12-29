@@ -2354,6 +2354,9 @@ class RulesClass
 		// Campaign repairs also apply to structures outside the base plan.
 		bool IsAIRepairBaseNodes;
 
+		// Computer-owned vehicles keep their trigger tag when they deploy into a structure.
+		bool IsPersistTagsOnAIDeploy;
+
 		/*
 		 * For each land type, the fraction of full speed each speed type moves at on it, and
 		 * whether it can be built on.
