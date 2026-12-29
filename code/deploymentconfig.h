@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <string>
 
 class INIClass;
@@ -55,6 +56,14 @@ class DeploymentConfigClass
 		std::string SchemePaletteFile = "UNITSNO.PAL";
 		std::string GamePaletteFile = "TEMPERAT.PAL";
 
+		// The name and version shown in the main window title. An empty version is omitted; an
+		// empty name falls back to "Tiberian Sun". Values are capped to these byte limits.
+		static constexpr std::size_t ProjectNameMaxBytes = 63;
+		static constexpr std::size_t ProjectVersionMaxBytes = 31;
+
+		std::string ProjectName = "Tiberian Sun";
+		std::string ProjectVersion;
+
 		void Read_INI(INIClass const & ini);
 
 		/*
@@ -62,4 +71,7 @@ class DeploymentConfigClass
 		 * empty or separator-terminated, or from its INI or MIX folder; false when there is none.
 		 */
 		bool Read_File(char const * directory);
+
+		// The window title composed from ProjectName and ProjectVersion.
+		std::string Window_Title() const;
 };

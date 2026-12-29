@@ -365,7 +365,7 @@ void Main_Window_Destroy(void)
 /// left edges; otherwise the window covers the display without changing its mode.
 /// </summary>
 /// <returns>False when SDL could not start or the window could not be created.</returns>
-bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon const * icon)
+bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon const * icon, char const * title)
 {
 	if (!Start_SDL() || _Window != nullptr) {
 		return(false);
@@ -374,7 +374,8 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 	SDL_WindowFlags flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 	flags |= windowed ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_FULLSCREEN;
 
-	_Window = SDL_CreateWindow("Tiberian Sun", width, height, flags);
+	char const * window_title = (title != nullptr && title[0] != '\0') ? title : "Tiberian Sun";
+	_Window = SDL_CreateWindow(window_title, width, height, flags);
 	if (_Window == nullptr) {
 		DebugString("SDL: the window was not created: %s\n", SDL_GetError());
 		return(false);

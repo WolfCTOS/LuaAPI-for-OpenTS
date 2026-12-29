@@ -11,6 +11,8 @@
 
 #include "gamewindow.h"
 
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_surface.h"
@@ -260,7 +262,8 @@ bool Game_Window_Open(int width, int height)
 	int iconheight = 0;
 	UIImageResult const loaded = UI_Load_Image("icon.png", pixels, iconwidth, iconheight, false);
 	MainWindowIcon const icon = { pixels, iconwidth, iconheight };
-	if (!Main_Window_Create(WindowedMode, clientwidth, clientheight, loaded == UI_IMAGE_LOADED ? &icon : nullptr)) {
+	std::string const window_title = DeploymentConfig.Window_Title();
+	if (!Main_Window_Create(WindowedMode, clientwidth, clientheight, loaded == UI_IMAGE_LOADED ? &icon : nullptr, window_title.c_str())) {
 		return(false);
 	}
 

@@ -53,6 +53,8 @@
 #include "proto/wire.h"
 #include "resource.h"
 #include "version.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "win.h"
 
 #include <commctrl.h>
@@ -1222,6 +1224,11 @@ static void Build_Exception_Report(EXCEPTION_POINTERS * e_info, DWORD crashed_th
 				CrashTime.wYear, CrashTime.wMonth, CrashTime.wDay,
 				CrashTime.wHour, CrashTime.wMinute, CrashTime.wSecond);
 	Exception_Printf("Version     : %s\r\n", Version_Name());
+	Exception_Printf("Project     : %s", DeploymentConfig.ProjectName.c_str());
+	if (!DeploymentConfig.ProjectVersion.empty()) {
+		Exception_Printf(" %s", DeploymentConfig.ProjectVersion.c_str());
+	}
+	Exception_Printf("\r\n");
 
 	SYSTEMTIME link_time;
 	if (Get_Link_Time(&link_time)) {

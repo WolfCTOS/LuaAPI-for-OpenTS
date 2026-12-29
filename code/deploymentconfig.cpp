@@ -23,6 +23,47 @@ static char const * const ConfigName = "OPENTS.INI";
 static char const * const ConfigProbes[] = {"", "INI\\", "MIX\\"};
 
 
+static std::string Sanitized_Config_Text(char const * value, std::size_t maxbytes, char const * fallback)
+{
+	std::string text = value != NULL ? value : "";
+
+	std::size_t start = 0;
+	while (start < text.size() && (text[start] == ' ' || text[start] == '\t' || text[start] == '\r' || text[start] == '\n')) {
+		start++;
+	}
+	std::size_t end = text.size();
+	while (end > start && (text[end - 1] == ' ' || text[end - 1] == '\t' || text[end - 1] == '\r' || text[end - 1] == '\n')) {
+		end--;
+	}
+	text = text.substr(start, end - start);
+
+	std::string clean;
+	clean.reserve(text.size());
+	for (unsigned char c : text) {
+		if (c >= 0x20) {
+			clean.push_back((char)c);
+		}
+	}
+	text.swap(clean);
+
+	if (text.size() > maxbytes) {
+		std::size_t cut = maxbytes;
+		while (cut > 0 && ((static_cast<unsigned char>(text[cut]) & 0xC0) == 0x80)) {
+			cut--;
+		}
+		text.resize(cut);
+		while (!text.empty() && (text.back() == ' ' || text.back() == '\t')) {
+			text.pop_back();
+		}
+	}
+
+	if (text.empty() && fallback != NULL) {
+		text = fallback;
+	}
+	return(text);
+}
+
+
 void DeploymentConfigClass::Read_INI(INIClass const & ini)
 {
 	SearchPaths = ini.Get_String("Paths", "SearchPaths", SearchPaths.c_str());
@@ -48,6 +89,23 @@ void DeploymentConfigClass::Read_INI(INIClass const & ini)
 	SettingsFile = ini.Get_String("Files", "Settings", SettingsFile.c_str());
 	SchemePaletteFile = ini.Get_String("Palettes", "Scheme", SchemePaletteFile.c_str());
 	GamePaletteFile = ini.Get_String("Palettes", "Game", GamePaletteFile.c_str());
+
+	ProjectName = Sanitized_Config_Text(
+		ini.Get_String("Identity", "ProjectName", ProjectName.c_str()).c_str(),
+		ProjectNameMaxBytes, "Tiberian Sun");
+	ProjectVersion = Sanitized_Config_Text(
+		ini.Get_String("Identity", "ProjectVersion", ProjectVersion.c_str()).c_str(),
+		ProjectVersionMaxBytes, NULL);
+}
+
+
+std::string DeploymentConfigClass::Window_Title() const
+{
+	std::string name = ProjectName.empty() ? "Tiberian Sun" : ProjectName;
+	if (ProjectVersion.empty()) {
+		return(name);
+	}
+	return(name + " " + ProjectVersion);
 }
 
 

@@ -85,6 +85,8 @@
 #include "vanim.h"
 #include "vanimtype.h"
 #include "version.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "warhead.h"
 #include "waypoint.h"
 #include "weapon.h"
@@ -220,6 +222,11 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 
 	fprintf(fp, "\nVersion %s\n", Version_Name());
 	fprintf(fp, "Internal Version %s\n", VerNum.Version_Name());
+	fprintf(fp, "Project %s", DeploymentConfig.ProjectName.c_str());
+	if (!DeploymentConfig.ProjectVersion.empty()) {
+		fprintf(fp, " %s", DeploymentConfig.ProjectVersion.c_str());
+	}
+	fprintf(fp, "\n");
 
 	fprintf(fp, "Release Build: %s - %s\r\n", OPENTS_BUILD_DESCRIPTION, OPENTS_COMMIT_DATE);
 
