@@ -64,6 +64,30 @@
 #include "terrtype.h"
 #include "tracker.h"
 
+#include <algorithm>
+#include <cstdio>
+#include <utility>
+
+
+// Reads a one- or two-number interval from a key value. A single number sets both bounds.
+static void Parse_Interval(char const * text, int & minvalue, int & maxvalue)
+{
+	int first = 0;
+	int second = 0;
+	int const scanned = sscanf(text, "%d , %d", &first, &second);
+	if (scanned == 1) {
+		minvalue = first;
+		maxvalue = first;
+	} else if (scanned >= 2) {
+		if (second < first) {
+			std::swap(first, second);
+		}
+		minvalue = first;
+		maxvalue = second;
+	}
+}
+
+
 static Cell const _OccupyLists[BSIZE_COUNT][10] = {
 	/* BSIZE_11,	*/	{ Cell(0, 0), REFRESH_EOL },
 	/* BSIZE_21,	*/	{ Cell(0, 0), Cell(1, 0), REFRESH_EOL },
@@ -116,6 +140,11 @@ TerrainTypeClass::TerrainTypeClass(char const * ininame) :
 	AnimationProbability(0),
 	YDrawFudge(0),
 	TiberiumToSpawn(0),
+	TiberiumSpawnRange(1),
+	TiberiumSpawnStage(5, 5),
+	TiberiumSpawnStageFalloff(0.0f),
+	TiberiumSpawnCount(1, 1),
+	IsTiberiumScatterSpawn(false),
 	IsWaterBased(false),
 	IsTiberiumSpawn(false),
 	IsFlammable(false),
@@ -347,6 +376,29 @@ bool TerrainTypeClass::Read_INI(CCINIClass const & ini)
 		YDrawFudge = ini.Get_Int(IniName, "YDrawFudge", YDrawFudge);
 		TiberiumToSpawn = ini.Get_Int(IniName, "TiberiumToSpawn", TiberiumToSpawn);
 
+		TiberiumSpawnRange = ini.Get_Int(IniName, "SpawnsTiberiumRange", TiberiumSpawnRange);
+		TiberiumSpawnRange = std::clamp(TiberiumSpawnRange, TIBERIUM_SPAWN_RANGE_MIN, TIBERIUM_SPAWN_RANGE_MAX);
+
+		char buffer[128];
+		if (ini.Get_String(IniName, "SpawnsTiberiumStage", "", buffer, sizeof(buffer)) > 0) {
+			Parse_Interval(buffer, TiberiumSpawnStage.X, TiberiumSpawnStage.Y);
+		}
+		TiberiumSpawnStage.X = std::clamp(TiberiumSpawnStage.X, TIBERIUM_SPAWN_STAGE_MIN, TIBERIUM_SPAWN_STAGE_MAX);
+		TiberiumSpawnStage.Y = std::clamp(TiberiumSpawnStage.Y, TIBERIUM_SPAWN_STAGE_MIN, TIBERIUM_SPAWN_STAGE_MAX);
+
+		TiberiumSpawnStageFalloff = ini.Get_Float(IniName, "SpawnsTiberiumStageFalloff", TiberiumSpawnStageFalloff);
+		if (TiberiumSpawnStageFalloff < 0.0f) {
+			TiberiumSpawnStageFalloff = 0.0f;
+		}
+
+		if (ini.Get_String(IniName, "SpawnsTiberiumCount", "", buffer, sizeof(buffer)) > 0) {
+			Parse_Interval(buffer, TiberiumSpawnCount.X, TiberiumSpawnCount.Y);
+		}
+		TiberiumSpawnCount.X = std::clamp(TiberiumSpawnCount.X, TIBERIUM_SPAWN_COUNT_MIN, TIBERIUM_SPAWN_COUNT_MAX);
+		TiberiumSpawnCount.Y = std::clamp(TiberiumSpawnCount.Y, TIBERIUM_SPAWN_COUNT_MIN, TIBERIUM_SPAWN_COUNT_MAX);
+
+		IsTiberiumScatterSpawn = ini.Get_Bool(IniName, "SpawnsTiberiumScattered", IsTiberiumScatterSpawn);
+
 		return(true);
 	}
 	return(false);
@@ -382,6 +434,13 @@ void TerrainTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(AnimationRate);
 	crc(AnimationProbability);
 	crc(TiberiumToSpawn);
+	crc(TiberiumSpawnRange);
+	crc(TiberiumSpawnStage.X);
+	crc(TiberiumSpawnStage.Y);
+	crc(TiberiumSpawnStageFalloff);
+	crc(TiberiumSpawnCount.X);
+	crc(TiberiumSpawnCount.Y);
+	crc(IsTiberiumScatterSpawn);
 	crc(TemperateOccupationBits);
 	crc(SnowOccupationBits);
 	crc(IsWaterBased);
@@ -421,6 +480,11 @@ void TerrainTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimationProbability);
 	stream.Serialize(YDrawFudge);
 	stream.Serialize(TiberiumToSpawn);
+	stream.Serialize(TiberiumSpawnRange);
+	stream.Serialize(TiberiumSpawnStage);
+	stream.Serialize(TiberiumSpawnStageFalloff);
+	stream.Serialize(TiberiumSpawnCount);
+	stream.Serialize(IsTiberiumScatterSpawn);
 	stream.Serialize(TemperateOccupationBits);
 	stream.Serialize(SnowOccupationBits);
 	stream.Serialize(IsWaterBased);

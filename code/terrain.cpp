@@ -79,15 +79,45 @@
 #include "sun.h"
 #include "tactical.h"
 #include "terrtype.h"
+#include "tiberium.h"
 #include "tracker.h"
 #include "warhead.h"
 
 #include "draw.hh"
 
+#include <algorithm>
 #include <cstdio>
+#include <utility>
+#include <vector>
 
 
 char const * const TerrainClass::INI_NAME = "Terrain";
+
+
+namespace
+{
+	// Rounds down to the stage the Tiberium type actually holds.
+	int Clamp_Tiberium_Stage(double stage, TiberiumClass const * tiberium)
+	{
+		int const maxstage = (tiberium != NULL && tiberium->FrameCount > 0) ? tiberium->FrameCount - 1 : 0;
+		if (stage <= 0.0) {
+			return(0);
+		}
+		if (stage >= maxstage) {
+			return(maxstage);
+		}
+		return((int)stage);
+	}
+
+
+	void Shuffle_Cells(std::vector<Cell> & cells)
+	{
+		for (std::size_t index = cells.size(); index > 1; index--) {
+			std::size_t const pick = (std::size_t)Scen->RandomNumber(0, (int)index - 1);
+			std::swap(cells[index - 1], cells[pick]);
+		}
+	}
+}
 
 
 /***********************************************************************************************
@@ -651,7 +681,7 @@ void TerrainClass::AI(void)
 		if (Class->IsTiberiumSpawn && Class->IsAnimated && image != NULL && Fetch_Stage() == image->Get_Count() / 2) {
 			Set_Stage(0);
 			Set_Rate(0);
-			Map[Get_Coord()].Spread_Tiberium(true);
+			Spread_Tiberium();
 		}
 	}
 
@@ -666,6 +696,134 @@ void TerrainClass::AI(void)
 				if (terrain && !terrain->IsOnFire && Random_Double(0.0, 1.0) < Rule->TreeFlammability) {
 					terrain->Catch_Fire();
 				}
+			}
+		}
+	}
+}
+
+
+/// <summary>
+/// Seeds Tiberium from this terrain object according to its type's spreader settings.
+/// </summary>
+void TerrainClass::Spread_Tiberium(void)
+{
+	TerrainTypeClass const * type = Class;
+	if (type == NULL) {
+		return;
+	}
+
+	int const range = std::clamp(type->TiberiumSpawnRange, TerrainTypeClass::TIBERIUM_SPAWN_RANGE_MIN, TerrainTypeClass::TIBERIUM_SPAWN_RANGE_MAX);
+	if (range <= 0) {
+		return;
+	}
+
+	int count_min = std::clamp(type->TiberiumSpawnCount.X, TerrainTypeClass::TIBERIUM_SPAWN_COUNT_MIN, TerrainTypeClass::TIBERIUM_SPAWN_COUNT_MAX);
+	int count_max = std::clamp(type->TiberiumSpawnCount.Y, TerrainTypeClass::TIBERIUM_SPAWN_COUNT_MIN, TerrainTypeClass::TIBERIUM_SPAWN_COUNT_MAX);
+	if (count_min > count_max) {
+		std::swap(count_min, count_max);
+	}
+
+	int stage_min = std::clamp(type->TiberiumSpawnStage.X, TerrainTypeClass::TIBERIUM_SPAWN_STAGE_MIN, TerrainTypeClass::TIBERIUM_SPAWN_STAGE_MAX);
+	int stage_max = std::clamp(type->TiberiumSpawnStage.Y, TerrainTypeClass::TIBERIUM_SPAWN_STAGE_MIN, TerrainTypeClass::TIBERIUM_SPAWN_STAGE_MAX);
+	if (stage_min > stage_max) {
+		std::swap(stage_min, stage_max);
+	}
+	double const falloff = std::max(0.0f, type->TiberiumSpawnStageFalloff);
+
+	// Keep the original call, and its random draws, for a type with default settings.
+	if (range == 1 && count_min == 1 && count_max == 1 && stage_min == 5 && stage_max == 5 && falloff <= 0.0 && !type->IsTiberiumScatterSpawn) {
+		Map[Get_Coord()].Spread_Tiberium(true);
+		return;
+	}
+
+	int const count = Scen->RandomNumber(count_min, count_max);
+	if (count <= 0) {
+		return;
+	}
+
+	TiberiumType tibtype = Map[Get_Coord()].Tiberium_Type_Here();
+	if (tibtype == TIBERIUM_NONE) {
+		tibtype = TIBERIUM_FIRST;
+	}
+
+	TiberiumClass const * tiberium = Tiberiums[tibtype];
+	if (tiberium == NULL) {
+		return;
+	}
+
+	Cell const origin = Get_Cell();
+	int spreads = 0;
+
+	if (type->IsTiberiumScatterSpawn) {
+		std::vector<Cell> cells;
+		int const range_squared = range * range;
+		for (int x = origin.X - range; x <= origin.X + range; x++) {
+			for (int y = origin.Y - range; y <= origin.Y + range; y++) {
+				int const dx = x - origin.X;
+				int const dy = y - origin.Y;
+				if (dx * dx + dy * dy <= range_squared) {
+					Cell const cell(x, y);
+					if (cell != origin && Map[cell].Can_Tiberium_Germinate(tiberium)) {
+						cells.push_back(cell);
+					}
+				}
+			}
+		}
+
+		while (spreads < count && !cells.empty()) {
+			int const index = Scen->RandomNumber(0, (int)cells.size() - 1);
+			Cell const cell = cells[index];
+			cells[index] = cells.back();
+			cells.pop_back();
+
+			int const stage = Clamp_Tiberium_Stage(Scen->RandomNumber(stage_min, stage_max), tiberium);
+			if (Map[cell].Place_Tiberium(tibtype, stage)) {
+				spreads++;
+			}
+		}
+		return;
+	}
+
+	for (int attempt = 0; attempt < FACING_COUNT && spreads < count; attempt++) {
+		int const stage = Clamp_Tiberium_Stage(Scen->RandomNumber(stage_min, stage_max), tiberium);
+		if (!Map[Get_Coord()].Spread_Tiberium(true, stage)) {
+			break;
+		}
+		spreads++;
+	}
+
+	for (int ring = 1; ring < range && spreads < count; ring++) {
+		std::vector<Cell> cells;
+		for (int x = origin.X - ring; x <= origin.X + ring; x++) {
+			for (int y = origin.Y - ring; y <= origin.Y + ring; y++) {
+				if (std::max(abs(x - origin.X), abs(y - origin.Y)) == ring) {
+					cells.emplace_back(x, y);
+				}
+			}
+		}
+
+		Shuffle_Cells(cells);
+
+		while (spreads < count) {
+			bool has_spread = false;
+			for (Cell const & cell : cells) {
+				if (Map[cell].Tiberium_Type_Here() != tibtype) {
+					continue;
+				}
+
+				double const stage_value = Scen->RandomNumber(stage_min, stage_max) - falloff * ring;
+				int const stage = Clamp_Tiberium_Stage(stage_value, tiberium);
+				if (Map[cell].Spread_Tiberium(true, stage)) {
+					spreads++;
+					has_spread = true;
+					if (spreads >= count) {
+						break;
+					}
+				}
+			}
+
+			if (!has_spread) {
+				break;
 			}
 		}
 	}

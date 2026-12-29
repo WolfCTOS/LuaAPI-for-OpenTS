@@ -69,6 +69,7 @@ class TerrainClass : public ObjectClass, public StageClass
 		**	Terrain specific support functions.
 		*/
 		void Start_To_Crumble(void);
+		void Spread_Tiberium(void);
 		bool Is_Animating(void) const;
 
 		/*

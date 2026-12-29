@@ -22,6 +22,11 @@ keys:
   - Refinery
   - SiloDamage
   - SpawnsTiberium
+  - SpawnsTiberiumCount
+  - SpawnsTiberiumRange
+  - SpawnsTiberiumScattered
+  - SpawnsTiberiumStage
+  - SpawnsTiberiumStageFalloff
   - Spread
   - SpreadPercentage
   - Storage
@@ -277,7 +282,19 @@ Some effects remove stages outright. An animation with [`Crater=yes`](/keys/crat
 
 A blossom tree is a terrain object with [`SpawnsTiberium=yes`](/keys/spawnstiberium/) and [`IsAnimated=yes`](/keys/isanimated/). While it is idle, it starts its animation on each frame with the chance set by [`AnimationProbability`](/keys/animationprobability/), and plays it at [`AnimationRate`](/keys/animationrate/).
 
-When the animation reaches the halfway frame of the tree's shape file, the animation stops and the tree seeds one neighboring cell. The seed uses the type in slot [`TiberiumToSpawn`](/keys/tiberiumtospawn/), starts at stage 5, and must pass the neighbor tests under [Spread](#spread). The tree seeds even while `TiberiumSpreads=no` or `TiberiumGrowthEnabled=no`.
+When the animation reaches the halfway frame of the tree's shape file, the animation stops and the tree seeds Tiberium. The seed uses the type in slot [`TiberiumToSpawn`](/keys/tiberiumtospawn/) and must pass the germination tests under [Spread](#spread). The tree seeds even while `TiberiumSpreads=no` or `TiberiumGrowthEnabled=no`.
+
+The tree's type controls the seed:
+
+- [`SpawnsTiberiumRange`](/keys/spawnstiberiumrange/) sets the maximum distance in cells, from `0` to `32`, defaulting to `1`.
+- [`SpawnsTiberiumStage`](/keys/spawnstiberiumstage/) sets the inclusive growth-stage interval, defaulting to `5,5`.
+- [`SpawnsTiberiumStageFalloff`](/keys/spawnstiberiumstagefalloff/) lowers the stage for each ring after the first, defaulting to `0`.
+- [`SpawnsTiberiumCount`](/keys/spawnstiberiumcount/) sets the inclusive number of placements per trigger, defaulting to `1,1`.
+- [`SpawnsTiberiumScattered`](/keys/spawnstiberiumscattered/) chooses random eligible cells in range instead of spreading outward ring by ring, defaulting to `no`.
+
+With `SpawnsTiberiumScattered=no`, the tree first seeds cells around itself, then spreads from Tiberium on the radius-1 ring, then the radius-2 ring, and so on up to the range. Each ring after the first uses a stage reduced by the stage falloff. With `SpawnsTiberiumScattered=yes`, the tree picks random eligible cells within the circular range and seeds them directly, up to the chosen count, without stage falloff. All random choices use the scenario's synchronized random number generator.
+
+With the default settings, the tree places stage 5 Tiberium in one neighboring cell.
 
 A Tiberium [crate](/systems/crates/) places stage 1 Tiberium of a randomly chosen registered type. When the choice is slot 1, it uses slot 0 instead.
 

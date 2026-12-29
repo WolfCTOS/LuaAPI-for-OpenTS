@@ -69,6 +69,30 @@ class TerrainTypeClass : public ObjectTypeClass
 		int TiberiumToSpawn;
 
 		/*
+		 * These control how a Tiberium spawning terrain object seeds Tiberium. The range
+		 * is the maximum distance from the object in cells, the stage and count are
+		 * inclusive minimum and maximum values, and the stage falloff is subtracted from
+		 * the stage for each ring beyond the first. Scattered placement chooses random
+		 * eligible cells in the range instead of spreading outward from the object.
+		 */
+		int TiberiumSpawnRange;
+		Point2D TiberiumSpawnStage;
+		float TiberiumSpawnStageFalloff;
+		Point2D TiberiumSpawnCount;
+		bool IsTiberiumScatterSpawn;
+
+		/*
+		 * The inclusive limits of TiberiumSpawnRange, TiberiumSpawnStage and
+		 * TiberiumSpawnCount.
+		 */
+		static constexpr int TIBERIUM_SPAWN_RANGE_MIN = 0;
+		static constexpr int TIBERIUM_SPAWN_RANGE_MAX = 32;
+		static constexpr int TIBERIUM_SPAWN_STAGE_MIN = 0;
+		static constexpr int TIBERIUM_SPAWN_STAGE_MAX = 255;
+		static constexpr int TIBERIUM_SPAWN_COUNT_MIN = 0;
+		static constexpr int TIBERIUM_SPAWN_COUNT_MAX = 4096;
+
+		/*
 		 * These specify which of the cell's infantry sub-positions this terrain object
 		 * physically fills, as a three bit mask (0 - 7), one for each theater the artwork
 		 * differs in. A value other than 7 leaves the cell only partially blocked.

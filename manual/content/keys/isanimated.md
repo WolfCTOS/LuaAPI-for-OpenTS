@@ -21,7 +21,7 @@ SpawnsTiberium=yes
 ```
 
 :::caution[Only a Tiberium-spawning type stops its animation]
-An animated [`SpawnsTiberium=yes`](/keys/spawnstiberium/) object stops when it reaches the middle frame of its shape file, where the shadow frames begin. It returns to its first frame, [seeds Tiberium](/systems/tiberium/#other-sources-of-tiberium) in a neighboring cell, and waits for `AnimationProbability` to start it again.
+An animated [`SpawnsTiberium=yes`](/keys/spawnstiberium/) object stops when it reaches the middle frame of its shape file, where the shadow frames begin. It returns to its first frame, [seeds Tiberium](/systems/tiberium/#other-sources-of-tiberium), and waits for `AnimationProbability` to start it again.
 
 Any other animated type never stops once it has started. It runs on into the shadow frames and shows its shadow artwork as its body. Past the last frame in the file, it draws nothing.
 :::

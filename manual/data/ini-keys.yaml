@@ -21852,6 +21852,91 @@ SpawnsTiberium:
       source: code/terrtype.cpp
       guard: null
     level: TerrainTypeClass
+SpawnsTiberiumCount:
+  key: SpawnsTiberiumCount
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TerrainTypeClass
+      member: buffer
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
+SpawnsTiberiumRange:
+  key: SpawnsTiberiumRange
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '1'
+      declared_in: TerrainTypeClass
+      member: TiberiumSpawnRange
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
+SpawnsTiberiumScattered:
+  key: SpawnsTiberiumScattered
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TerrainTypeClass
+      member: IsTiberiumScatterSpawn
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
+SpawnsTiberiumStage:
+  key: SpawnsTiberiumStage
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TerrainTypeClass
+      member: buffer
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
+SpawnsTiberiumStageFalloff:
+  key: SpawnsTiberiumStageFalloff
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: TerrainTypeClass
+      member: TiberiumSpawnStageFalloff
+      source: code/terrtype.cpp
+      guard: null
+    level: TerrainTypeClass
 SpeakDelay:
   key: SpeakDelay
   scopes:

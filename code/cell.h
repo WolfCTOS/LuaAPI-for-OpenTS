@@ -656,7 +656,7 @@ class CellClass : public AbstractClass
 		**	Maintenance calculation support.
 		*/
 		bool Grow_Tiberium(void);
-		bool Spread_Tiberium(bool forced=false);
+		bool Spread_Tiberium(bool forced=false, int richness=5);
 		int Tiberium_Adjust(bool pregame=false);
 		void Set_Wall_Owner(void);
 		void Wall_Update(bool justneighbors=false);

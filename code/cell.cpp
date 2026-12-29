@@ -4359,7 +4359,7 @@ bool CellClass::Grow_Tiberium(void)
  * HISTORY:                                                                                    *
  *   08/14/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool CellClass::Spread_Tiberium(bool forced)
+bool CellClass::Spread_Tiberium(bool forced, int richness)
 {
 	if (!forced) {
 		if (!Can_Tiberium_Spread()) return(false);
@@ -4381,7 +4381,7 @@ bool CellClass::Spread_Tiberium(bool forced)
 		CellClass * newcell = &Adjacent_Cell(FacingType(Facing_Add(index, offset))); //was (index+offset);
 
 		if (newcell != NULL && newcell->Can_Tiberium_Germinate(tiberium)) {
-			return(newcell->Place_Tiberium(tibtype, 5));
+			return(newcell->Place_Tiberium(tibtype, richness));
 		}
 	}
 	return(false);
