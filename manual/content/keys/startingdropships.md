@@ -12,9 +12,11 @@ when_omitted:
 StartingDropships=2
 ```
 
-In a campaign mission, any value above zero opens the dropship loadout screen after the briefing and before the action movie. Each dropship holds five units, and the units the player picks fill the player's three dropship loadouts in order. Zero skips the screen, which is what nearly every mission does. A skirmish or multiplayer game never opens the screen, whatever the map sets.
+In a campaign mission, any value above zero opens the dropship loadout screen after the briefing and before the action movie. The screen shows `Press SPACE to start the mission`, and the player presses Space to continue. Each dropship holds five units, and the units the player picks fill the player's three dropship loadouts in order. Zero skips the screen, which is what nearly every mission does. A skirmish or multiplayer game never opens the screen, whatever the map sets.
 
 [`AllowableUnits`](/keys/allowableunits/) decides what the screen offers.
+
+The screen plays the `DSHPLOAD` theme when THEME.INI registers it, and `MAPS` otherwise. [Music](/systems/music/) describes how the track starts and ends.
 
 :::danger[Keep the value at 3 or below]
 The screen has pictures and slot positions for one to three dropships only. A value of 4 or more reads past the end of both tables, and any units chosen for a fourth dropship are written past the end of the player's three loadouts.

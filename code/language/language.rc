@@ -1091,6 +1091,7 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_DROPSHIP_START_MISSION "Press SPACE to start the mission"
 END
 
 #endif    // English (U.S.) resources

@@ -46,6 +46,7 @@
 #include "shapeset.h"
 #include "stimer.h"
 #include "techtype.h"
+#include "theme.h"
 #include "unittype.h"
 #include "weapon.h"
 #include "zbuffer.h"
@@ -377,6 +378,11 @@ void Dropship_Screen(void)
 	static const int _button_width = 64;
 
 	/*
+	 * The start instruction, printed below the dropship.
+	 */
+	static const int _start_y = 185;
+
+	/*
 	 * The light that blinks in the cockpit. It is stepped at this rate once it
 	 * starts, and it only starts on the rare frame that the chance comes up.
 	 */
@@ -421,6 +427,12 @@ void Dropship_Screen(void)
 		DebugString("Dropship_Screen: loadout art is missing, skipping the screen.\n");
 		return;
 	}
+
+	ThemeType theme = Theme.From_Name("DSHPLOAD");
+	if (theme == THEME_NONE) {
+		theme = Theme.From_Name("MAPS");
+	}
+	Theme.Play_Song(theme);
 
 	ShapeSet *green_shapes[ARRAY_SIZE(_green_btn_names)];
 	for (i = 0; i < ARRAY_SIZE(_green_btn_names); ++i) {
@@ -607,6 +619,7 @@ void Dropship_Screen(void)
 			full_redraw = false;
 			redraw = true;
 			Draw_Shape(*HiddenSurface, *drawer_dropship, drop_shape, 0, Point2D(0, 0), Rect(x, y, drop_shape->Get_Width(), drop_shape->Get_Height()), SHAPE_NORMAL);
+			Fancy_Text_Print(Fetch_String(TXT_DROPSHIP_START_MISSION), *HiddenSurface, HiddenSurface->Get_Rect(), Point2D(HiddenSurface->Get_Width() / 2, HiddenSurface->Get_Height() / 2 + _start_y), Fetch_Scheme_By_Name("White"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_6PT_GRAD));
 
 			for (i = 0; i < button_count; ++i) {
 				int usage_index = -1;
@@ -1065,6 +1078,8 @@ void Dropship_Screen(void)
 	DepthBuffer = new ZBuffer(alpha_area);
 
 	Show_Mouse();
+
+	Theme.Stop(true);
 }
 
 
