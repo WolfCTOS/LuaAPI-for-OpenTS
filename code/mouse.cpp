@@ -45,8 +45,11 @@
 #include "_mixfile.h"
 #include "animtype.h"
 #include "builtype.h"
+#include "ccfile.h"
+#include "ccini.h"
 #include "cell.h"
 #include "data.h"
+#include "dbgprint.h"
 #include "isotype.h"
 #include "mixfile.h"
 #include "overtype.h"
@@ -59,18 +62,512 @@
 #include "terrtype.h"
 #include "xmouse.h"
 
+#include <algorithm>
+#include <cctype>
+#include <limits>
 #include <memory>
+#include <string_view>
 
 
 #define MOUSE_HOTSPOT_MIN 0
 #define MOUSE_HOTSPOT_CENTER 12345
 #define MOUSE_HOTSPOT_MAX 54321
 
+#define	HSMIN	MOUSE_HOTSPOT_MIN
+#define	HSMAX	MOUSE_HOTSPOT_MAX
+#define	HSCNR	MOUSE_HOTSPOT_CENTER
+
 
 /*
 **	This points to the loaded mouse shapes.
 */
 ShapeSet const * MouseClass::MouseShapes;
+
+
+namespace {
+
+char const * const MOUSE_TYPES_SECTION = "MouseTypes";
+
+char const * const StockMouseNames[MOUSE_COUNT] = {
+	"Normal",
+	"ScrollN",
+	"ScrollNE",
+	"ScrollE",
+	"ScrollSE",
+	"ScrollS",
+	"ScrollSW",
+	"ScrollW",
+	"ScrollNW",
+	"NoScrollN",
+	"NoScrollNE",
+	"NoScrollE",
+	"NoScrollSE",
+	"NoScrollS",
+	"NoScrollSW",
+	"NoScrollW",
+	"NoScrollNW",
+	"CanSelect",
+	"CanMove",
+	"NoMove",
+	"StayAttack",
+	"CanAttack",
+	"AreaGuard",
+	"Tote",
+	"NoTote",
+	"Enter",
+	"NoEnter",
+	"Deploy",
+	"NoDeploy",
+	"Undeploy",
+	"Sell",
+	"SellUnit",
+	"NoSell",
+	"GRepair",
+	"Repair",
+	"NoRepair",
+	"Waypoint",
+	"PlaceWaypoint",
+	"NoPlaceWaypoint",
+	"SelectWaypoint",
+	"EnterWaypointMode",
+	"FollowWaypoint",
+	"ToteWaypoint",
+	"RepairWaypoint",
+	"AttackWaypoint",
+	"EnterWaypoint",
+	"LoopWaypointPath",
+	"AirStrike",
+	"ChemBomb",
+	"Demolitions",
+	"NuclearBomb",
+	"TogglePower",
+	"NoTogglePower",
+	"Heal",
+	"EMPulse",
+	"EMPulseRange",
+	"ScrollCoast",
+	"ScrollCoastN",
+	"ScrollCoastNE",
+	"ScrollCoastE",
+	"ScrollCoastSE",
+	"ScrollCoastS",
+	"ScrollCoastSW",
+	"ScrollCoastW",
+	"ScrollCoastNW",
+	"PatrolWaypoint"
+};
+
+MouseClass::MouseStruct const StockMouseControl[MOUSE_COUNT] = {
+	{0,		1,		0,		1,		1,		0,		HSMIN,	HSMIN},	// MOUSE_NORMAL
+
+	{2,		1,		0,		-1,		0,		0,		HSCNR,	HSMIN},	// MOUSE_N
+	{3,		1,		0,		-1,		0,		0,		HSMAX,	HSMIN},	// MOUSE_NE
+	{4,		1,		0,		-1,		0,		0,		HSMAX,	HSCNR},	// MOUSE_E
+	{5,		1,		0,		-1,		0,		0,		HSMAX,	HSMAX},	// MOUSE_SE
+	{6,		1,		0,		-1,		0,		0,		HSCNR,	HSMAX},	// MOUSE_S
+	{7,		1,		0,		-1,		0,		0,		HSMIN,	HSMAX},	// MOUSE_SW
+	{8,		1,		0,		-1,		0,		0,		HSMIN,	HSCNR},	// MOUSE_W
+	{9,		1,		0,		-1,		0,		0,		HSMIN,	HSMIN},	// MOUSE_NW
+
+	{10,	1,		0,		-1,		0,		0,		HSCNR,	HSMIN},	// MOUSE_NO_N
+	{11,	1,		0,		-1,		0,		0,		HSMAX,	HSMIN},	// MOUSE_NO_NE
+	{12,	1,		0,		-1,		0,		0,		HSMAX,	HSCNR},	// MOUSE_NO_E
+	{13,	1,		0,		-1,		0,		0,		HSMAX,	HSMAX},	// MOUSE_NO_SE
+	{14,	1,		0,		-1,		0,		0,		HSCNR,	HSMAX},	// MOUSE_NO_S
+	{15,	1,		0,		-1,		0,		0,		HSMIN,	HSMAX},	// MOUSE_NO_SW
+	{16,	1,		0,		-1,		0,		0,		HSMIN,	HSCNR},	// MOUSE_NO_W
+	{17,	1,		0,		-1,		0,		0,		HSMIN,	HSMIN},	// MOUSE_NO_NW
+
+	{18,	13,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_CAN_SELECT
+	{31,	10,		4,		42,		10,		4,		HSCNR,	HSCNR},	// MOUSE_CAN_MOVE
+	{41,	1,		0,		52,		1,		0,		HSCNR,	HSCNR},	// MOUSE_NO_MOVE
+	{53,	5,		4,		63,		5,		4,		HSCNR,	HSCNR},	// MOUSE_STAY_ATTACK
+	{58,	5,		4,		63,		5,		4,		HSCNR,	HSCNR},	// MOUSE_CAN_ATTACK
+	{68,	5,		4,		73,		5,		4,		HSCNR,	HSCNR},	// MOUSE_AREA_GUARD
+	{78,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_TOTE
+	{88,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_NO_TOTE
+	{89,	10,		4,		100,	10,		4,		HSCNR,	HSCNR},	// MOUSE_ENTER
+	{99,	1,		0,		63,		1,		0,		HSCNR,	HSCNR},	// MOUSE_NO_ENTER
+	{110,	9,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_DEPLOY
+	{119,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_NO_DEPLOY
+	{120,	9,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_UNDEPLOY
+	{129,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_SELL_BACK
+	{139,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_SELL_UNIT
+	{149,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_NO_SELL_BACK
+	{150,	20,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_GREPAIR
+	{170,	20,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_REPAIR
+	{190,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_NO_REPAIR
+
+	{191,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_WAYPOINT
+	{201,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_PLACE_WAYPOINT
+	{211,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_NO_PLACE_WAYPOINT
+	{212,	7,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SELECT_WAYPOINT
+	{219,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_ENTER_WAYPOINT_MODE
+	{229,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_FOLLOW_WAYPOINT
+	{239,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_WAYPOINT_TOTE
+	{249,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_WAYPOINT_REPAIR
+	{259,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_ATTACK_WAYPOINT
+	{269,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_ENTER_WAYPOINT
+	{356,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_LOOP_WAYPOINT_PATH
+
+	{279,	20,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_AIR_STRIKE
+	{299,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_CHEMBOMB
+	{309,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_DEMOLITIONS
+	{319,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	// MOUSE_NUCLEAR_BOMB
+
+	{329,	16,		2,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_TOGGLE_POWER
+	{345,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_NO_TOGGLE_POWER
+
+	{346,	10,		4,		42,		10,		4,		HSCNR,	HSCNR},	// MOUSE_HEAL
+
+	{357,	20,		3,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_EM_PULSE
+	{377,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_EM_PULSE_RANGE
+
+	{378,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING
+	{379,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_N
+	{380,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_NE
+	{381,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_E
+	{382,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_SE
+	{383,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_S
+	{384,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_SW
+	{385,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_W
+	{386,	1,		0,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_NW
+
+	{387,	10,		4,		-1,		0,		0,		HSCNR,	HSCNR},	/// MOUSE_PATROL_WAYPOINT
+};
+
+static_assert(sizeof(StockMouseNames)/sizeof(StockMouseNames[0]) == MOUSE_COUNT, "StockMouseNames must name every MouseType");
+
+
+std::string_view Trim_Field(std::string_view text)
+{
+	while (!text.empty() && std::isspace((unsigned char)text.front())) {
+		text.remove_prefix(1);
+	}
+	while (!text.empty() && std::isspace((unsigned char)text.back())) {
+		text.remove_suffix(1);
+	}
+	return(text);
+}
+
+
+bool Equals_Ignore_Case(std::string_view lhs, std::string_view rhs)
+{
+	if (lhs.size() != rhs.size()) {
+		return(false);
+	}
+	for (size_t index = 0; index < lhs.size(); index++) {
+		if (std::tolower((unsigned char)lhs[index]) != std::tolower((unsigned char)rhs[index])) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+bool Parse_Int_Field(std::string_view text, int & value)
+{
+	text = Trim_Field(text);
+	if (text.empty()) {
+		return(false);
+	}
+
+	size_t index = 0;
+	bool negative = false;
+	if (text[index] == '-' || text[index] == '+') {
+		negative = text[index] == '-';
+		index++;
+	}
+	if (index == text.size()) {
+		return(false);
+	}
+
+	long long result = 0;
+	for (; index < text.size(); index++) {
+		if (!std::isdigit((unsigned char)text[index])) {
+			return(false);
+		}
+		result = result * 10 + (text[index] - '0');
+		if (result > (long long)std::numeric_limits<int>::max() + 1) {
+			return(false);
+		}
+	}
+
+	if (negative) {
+		result = -result;
+	}
+	if (result < std::numeric_limits<int>::min() || result > std::numeric_limits<int>::max()) {
+		return(false);
+	}
+
+	value = (int)result;
+	return(true);
+}
+
+
+bool Parse_Hotspot_Field(std::string_view text, bool horizontal, int & value)
+{
+	text = Trim_Field(text);
+	if (horizontal) {
+		if (Equals_Ignore_Case(text, "left")) {
+			value = MOUSE_HOTSPOT_MIN;
+			return(true);
+		}
+		if (Equals_Ignore_Case(text, "center")) {
+			value = MOUSE_HOTSPOT_CENTER;
+			return(true);
+		}
+		if (Equals_Ignore_Case(text, "right")) {
+			value = MOUSE_HOTSPOT_MAX;
+			return(true);
+		}
+	} else {
+		if (Equals_Ignore_Case(text, "top")) {
+			value = MOUSE_HOTSPOT_MIN;
+			return(true);
+		}
+		if (Equals_Ignore_Case(text, "middle")) {
+			value = MOUSE_HOTSPOT_CENTER;
+			return(true);
+		}
+		if (Equals_Ignore_Case(text, "bottom")) {
+			value = MOUSE_HOTSPOT_MAX;
+			return(true);
+		}
+	}
+	return(Parse_Int_Field(text, value));
+}
+
+
+bool Split_Fields(std::string const & text, std::string_view fields[8])
+{
+	std::string_view rest(text);
+	for (int index = 0; index < 8; index++) {
+		size_t comma = rest.find(',');
+		if (index < 7) {
+			if (comma == std::string_view::npos) {
+				return(false);
+			}
+			fields[index] = Trim_Field(rest.substr(0, comma));
+			rest.remove_prefix(comma + 1);
+		} else {
+			if (comma != std::string_view::npos) {
+				return(false);
+			}
+			fields[index] = Trim_Field(rest);
+		}
+	}
+	return(true);
+}
+
+
+bool Parse_Mouse_Entry(std::string const & text, MouseClass::MouseStruct & control)
+{
+	std::string_view fields[8];
+	if (!Split_Fields(text, fields)) {
+		return(false);
+	}
+
+	MouseClass::MouseStruct parsed = {};
+	if (!Parse_Int_Field(fields[0], parsed.StartFrame)
+		|| !Parse_Int_Field(fields[1], parsed.FrameCount)
+		|| !Parse_Int_Field(fields[2], parsed.FrameRate)
+		|| !Parse_Int_Field(fields[3], parsed.SmallFrame)
+		|| !Parse_Int_Field(fields[4], parsed.SmallFrameCount)
+		|| !Parse_Int_Field(fields[5], parsed.SmallFrameRate)
+		|| !Parse_Hotspot_Field(fields[6], true, parsed.X)
+		|| !Parse_Hotspot_Field(fields[7], false, parsed.Y)) {
+		return(false);
+	}
+
+	control = parsed;
+	return(true);
+}
+
+
+bool Validate_Mouse_Entry(MouseClass::MouseStruct & control, int image_count, char const * name)
+{
+	if (control.StartFrame < 0 || control.FrameCount <= 0) {
+		DebugString("MOUSE.INI: [%s] %s has an invalid normal frame range; ignored.\n", MOUSE_TYPES_SECTION, name);
+		return(false);
+	}
+
+	if (image_count > 0) {
+		if (control.StartFrame >= image_count) {
+			DebugString("MOUSE.INI: [%s] %s starts at frame %d, past the %d frames of MOUSE.SHP; ignored.\n",
+				MOUSE_TYPES_SECTION, name, control.StartFrame, image_count);
+			return(false);
+		}
+		if (control.FrameCount > image_count - control.StartFrame) {
+			DebugString("MOUSE.INI: [%s] %s normal frame range is clipped to the %d frames of MOUSE.SHP.\n",
+				MOUSE_TYPES_SECTION, name, image_count);
+			control.FrameCount = image_count - control.StartFrame;
+		}
+	}
+
+	if (control.FrameRate < 0) {
+		control.FrameRate = 0;
+	}
+
+	if (control.SmallFrame < 0 || control.SmallFrameCount <= 0) {
+		control.SmallFrame = -1;
+		control.SmallFrameCount = 0;
+		control.SmallFrameRate = 0;
+	} else {
+		if (image_count > 0) {
+			if (control.SmallFrame >= image_count) {
+				DebugString("MOUSE.INI: [%s] %s small frame starts at frame %d, past the %d frames of MOUSE.SHP; no small variant.\n",
+					MOUSE_TYPES_SECTION, name, control.SmallFrame, image_count);
+				control.SmallFrame = -1;
+				control.SmallFrameCount = 0;
+				control.SmallFrameRate = 0;
+			} else if (control.SmallFrameCount > image_count - control.SmallFrame) {
+				DebugString("MOUSE.INI: [%s] %s small frame range is clipped to the %d frames of MOUSE.SHP.\n",
+					MOUSE_TYPES_SECTION, name, image_count);
+				control.SmallFrameCount = image_count - control.SmallFrame;
+			}
+		}
+		if (control.SmallFrameRate < 0) {
+			control.SmallFrameRate = 0;
+		}
+	}
+
+	return(true);
+}
+
+} // namespace
+
+
+/*
+**	The stock cursors are copied into the table when the game starts and whenever
+**	Reset_Mouse_Control is called. Cursors named only in MOUSE.INI are appended.
+*/
+std::vector<MouseClass::MouseStruct> MouseClass::MouseControl(StockMouseControl, StockMouseControl + MOUSE_COUNT);
+std::vector<std::string> MouseClass::MouseNames(StockMouseNames, StockMouseNames + MOUSE_COUNT);
+
+
+MouseClass::MouseStruct const * MouseClass::Get_Control(MouseType mouse)
+{
+	int index = (int)mouse;
+	if (index < 0 || index >= (int)MouseControl.size()) {
+		index = MOUSE_NORMAL;
+	}
+	return(&MouseControl[index]);
+}
+
+
+bool MouseClass::Has_Small_Cursor(MouseStruct const & control)
+{
+	return(control.SmallFrame >= 0 && control.SmallFrameCount > 0);
+}
+
+
+int MouseClass::Active_Frame_Count(MouseStruct const & control, bool wsmall)
+{
+	int count = (wsmall && Has_Small_Cursor(control)) ? control.SmallFrameCount : control.FrameCount;
+	return(count > 0 ? count : 1);
+}
+
+
+int MouseClass::Active_Frame_Rate(MouseStruct const & control, bool wsmall)
+{
+	int rate = (wsmall && Has_Small_Cursor(control)) ? control.SmallFrameRate : control.FrameRate;
+	return(rate > 0 ? rate : 0);
+}
+
+
+/// <summary>
+/// Returns the table index of the named cursor, matching the stock cursor names and
+/// any name added from MOUSE.INI without regard to case.
+/// </summary>
+/// <returns>The cursor index, or -1 when no cursor has that name.</returns>
+int MouseClass::Find_Mouse(char const * name)
+{
+	if (name == NULL) {
+		return(-1);
+	}
+	for (size_t index = 0; index < MouseNames.size(); index++) {
+		if (Equals_Ignore_Case(name, MouseNames[index])) {
+			return((int)index);
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Restores the stock cursor table and removes every cursor added from MOUSE.INI.
+/// </summary>
+void MouseClass::Reset_Mouse_Control(void)
+{
+	MouseControl.assign(StockMouseControl, StockMouseControl + MOUSE_COUNT);
+	MouseNames.assign(StockMouseNames, StockMouseNames + MOUSE_COUNT);
+}
+
+
+/// <summary>
+/// Applies the [MouseTypes] entries of MOUSE.INI to the current cursor table.
+/// A stock cursor keeps its stock definition when its entry is invalid. A new name with
+/// an invalid entry is not added. Frame ranges are checked against MOUSE.SHP when it is
+/// loaded, and a range that runs past the last frame is shortened to fit.
+/// </summary>
+void MouseClass::Read_Mouse_INI(CCINIClass const & ini)
+{
+	int const image_count = (MouseShapes != NULL) ? MouseShapes->Get_Count() : 0;
+	int const count = ini.Entry_Count(MOUSE_TYPES_SECTION);
+
+	for (int index = 0; index < count; index++) {
+		char const * name = ini.Get_Entry(MOUSE_TYPES_SECTION, index);
+		if (name == NULL) {
+			continue;
+		}
+
+		std::string const text = ini.Get_String(MOUSE_TYPES_SECTION, name, "");
+		MouseStruct control = {};
+		if (!Parse_Mouse_Entry(text, control)) {
+			DebugString("MOUSE.INI: [%s] %s has an invalid value; ignored.\n", MOUSE_TYPES_SECTION, name);
+			continue;
+		}
+
+		if (!Validate_Mouse_Entry(control, image_count, name)) {
+			continue;
+		}
+
+		int existing = Find_Mouse(name);
+		if (existing >= 0) {
+			MouseControl[existing] = control;
+		} else {
+			MouseNames.push_back(name);
+			MouseControl.push_back(control);
+		}
+	}
+}
+
+
+/// <summary>
+/// Shows the named cursor, returning false when MOUSE.INI and the stock names have no
+/// cursor with that name.
+/// </summary>
+bool MouseClass::Override_Mouse_Shape(char const * name, bool wsmall)
+{
+	int const index = Find_Mouse(name);
+	if (index < 0) {
+		return(false);
+	}
+	return(Override_Mouse_Shape((MouseType)index, wsmall));
+}
+
+
+/// <summary>
+/// Makes the named cursor the default, doing nothing when no cursor has that name.
+/// </summary>
+void MouseClass::Set_Default_Mouse(char const * name, bool wsmall)
+{
+	int const index = Find_Mouse(name);
+	if (index >= 0) {
+		Set_Default_Mouse((MouseType)index, wsmall);
+	}
+}
 
 /*
 **	This is the timer that controls the mouse animation. It is always at a fixed
@@ -119,7 +616,7 @@ MouseClass::MouseClass(void) :
  *=============================================================================================*/
 void MouseClass::Set_Default_Mouse(MouseType mouse, bool size)
 {
-	assert((unsigned)mouse < MOUSE_COUNT);
+	assert((unsigned)mouse < MouseControl.size());
 
 	NormalMouseShape = mouse;
 	Override_Mouse_Shape(mouse, size);
@@ -165,13 +662,18 @@ void MouseClass::Revert_Mouse_Shape(void)
  *=============================================================================================*/
 void MouseClass::Mouse_Small(bool wsmall)
 {
-	MouseStruct const * control = &MouseControl[CurrentMouseShape];
+	MouseStruct const * control = Get_Control(CurrentMouseShape);
+
+	if (wsmall && !Has_Small_Cursor(*control)) {
+		wsmall = false;
+	}
 
 	if (IsSmall == wsmall) {
 		return;
 	}
 
 	IsSmall	= wsmall;
+	Timer = Active_Frame_Rate(*control, wsmall);
 
 	int frame = Get_Mouse_Current_Frame(CurrentMouseShape, wsmall);
 	Point2D hotspot = Get_Mouse_Hotspot(CurrentMouseShape);
@@ -189,15 +691,25 @@ void MouseClass::Mouse_Small(bool wsmall)
 /// <returns>Returns with the shape frame number to display.</returns>
 int MouseClass::Get_Mouse_Current_Frame(MouseType mouse, bool wsmall) const
 {
-	MouseStruct const * control = &MouseControl[mouse];
-
-	if (wsmall) {
-		if (control->SmallFrame != -1) {
-			return(control->SmallFrame + Frame);
-		}
+	MouseStruct const * control = Get_Control(mouse);
+	bool const use_small = wsmall && Has_Small_Cursor(*control);
+	int const start = use_small ? control->SmallFrame : control->StartFrame;
+	int const count = Active_Frame_Count(*control, use_small);
+	int offset = Frame % count;
+	if (offset < 0) {
+		offset += count;
 	}
 
-	return(control->StartFrame + Frame);
+	int frame = start + offset;
+	if (MouseShapes != NULL) {
+		int const total = MouseShapes->Get_Count();
+		if (total <= 0) {
+			return(0);
+		}
+		frame = std::clamp(frame, 0, total - 1);
+	}
+
+	return(frame);
 }
 
 
@@ -216,19 +728,19 @@ Point2D MouseClass::Get_Mouse_Hotspot(MouseType mouse) const
 		return(hotspot);
 	}
 
-	MouseStruct const * control = &MouseControl[mouse];
+	MouseStruct const * control = Get_Control(mouse);
 
+	hotspot.X = control->X;
 	if (control->X == MOUSE_HOTSPOT_CENTER) {
 		hotspot.X = MouseShapes->Get_Width() / 2;
-	}
-	if (control->X == MOUSE_HOTSPOT_MAX) {
+	} else if (control->X == MOUSE_HOTSPOT_MAX) {
 		hotspot.X = MouseShapes->Get_Width();
 	}
 
+	hotspot.Y = control->Y;
 	if (control->Y == MOUSE_HOTSPOT_CENTER) {
 		hotspot.Y = MouseShapes->Get_Height() / 2;
-	}
-	if (control->Y == MOUSE_HOTSPOT_MAX) {
+	} else if (control->Y == MOUSE_HOTSPOT_MAX) {
 		hotspot.Y = MouseShapes->Get_Height();
 	}
 
@@ -258,16 +770,16 @@ Point2D MouseClass::Get_Mouse_Hotspot(MouseType mouse) const
  *=============================================================================================*/
 bool MouseClass::Override_Mouse_Shape(MouseType mouse, bool wsmall)
 {
-	assert((unsigned)mouse < MOUSE_COUNT);
+	assert((unsigned)mouse < MouseControl.size());
 
-	MouseStruct const * control = &MouseControl[mouse];
+	MouseStruct const * control = Get_Control(mouse);
 	static bool startup = false;
 
 	/*
 	**	Only certain mouse shapes have a small counterpart. If the requested mouse
 	**	shape is not one of these, then force the small size override flag to false.
 	*/
-	if (control->SmallFrame == -1) {
+	if (!Has_Small_Cursor(*control)) {
 		wsmall = false;
 	}
 
@@ -278,7 +790,7 @@ bool MouseClass::Override_Mouse_Shape(MouseType mouse, bool wsmall)
 	if (!startup || (MouseShapes && ((mouse != CurrentMouseShape) || (wsmall != IsSmall)))) {
 		startup = true;
 
-		Timer = control->FrameRate;
+		Timer = Active_Frame_Rate(*control, wsmall);
 		Frame = 0;
 
 		MouseCursor->Set_Cursor(Get_Mouse_Hotspot(mouse), MouseShapes, Get_Mouse_Current_Frame(mouse, wsmall));
@@ -313,13 +825,14 @@ bool MouseClass::Override_Mouse_Shape(MouseType mouse, bool wsmall)
  *=============================================================================================*/
 void MouseClass::AI(KeyNumType &input, Point2D const & xy)
 {
-	MouseStruct const * control = &MouseControl[CurrentMouseShape];
+	MouseStruct const * control = Get_Control(CurrentMouseShape);
+	int const rate = Active_Frame_Rate(*control, IsSmall);
 
-	if (control->FrameRate && Timer == 0) {
+	if (rate && Timer == 0) {
 
 		Frame++;
-		Frame %= control->FrameCount;
-		Timer = control->FrameRate;
+		Frame %= Active_Frame_Count(*control, IsSmall);
+		Timer = rate;
 
 		MouseCursor->Set_Cursor(Get_Mouse_Hotspot(CurrentMouseShape), MouseShapes, Get_Mouse_Current_Frame(CurrentMouseShape, IsSmall));
 	}
@@ -361,6 +874,18 @@ void MouseClass::One_Time(void)
 	#else
 		MouseShapes = (ShapeSet const *)MFCD::Retrieve("MOUSE.SHP");
 	#endif
+
+	Reset_Mouse_Control();
+
+	CCFileClass mouse_ini("MOUSE.INI");
+	if (mouse_ini.Is_Available()) {
+		CCINIClass ini;
+		if (ini.Load(mouse_ini, false)) {
+			Read_Mouse_INI(ini);
+		} else {
+			DebugString("MOUSE.INI could not be read; using the stock cursors.\n");
+		}
+	}
 }
 
 
@@ -627,7 +1152,7 @@ void MouseClass::Serialize(SaveStreamClass & stream)
 /// <returns>Returns with the starting frame number of the mouse shape specified.</returns>
 int MouseClass::Get_Mouse_Start_Frame(MouseType mouse) const
 {
-	return(MouseControl[mouse].StartFrame);
+	return(Get_Control(mouse)->StartFrame);
 }
 
 
@@ -637,93 +1162,5 @@ int MouseClass::Get_Mouse_Start_Frame(MouseType mouse) const
 /// <returns>Returns with the frame count of the mouse shape specified.</returns>
 int MouseClass::Get_Mouse_Frame_Count(MouseType mouse) const
 {
-	return(MouseControl[mouse].FrameCount);
+	return(Get_Control(mouse)->FrameCount);
 }
-
-
-/*
-**	This array of structures is used to control the mouse animation
-**	sequences.
-*/
-#define	HSMIN	MOUSE_HOTSPOT_MIN
-#define	HSMAX	MOUSE_HOTSPOT_MAX
-#define	HSCNR	MOUSE_HOTSPOT_CENTER
-
-MouseClass::MouseStruct MouseClass::MouseControl[MOUSE_COUNT] = {
-	{0,		1,		0,		1,		HSMIN,	HSMIN},	// MOUSE_NORMAL
-
-	{2,		1,		0,		-1,		HSCNR,	HSMIN},	// MOUSE_N
-	{3,		1,		0,		-1,		HSMAX,	HSMIN},	// MOUSE_NE
-	{4,		1,		0,		-1,		HSMAX,	HSCNR},	// MOUSE_E
-	{5,		1,		0,		-1,		HSMAX,	HSMAX},	// MOUSE_SE
-	{6,		1,		0,		-1,		HSCNR,	HSMAX},	// MOUSE_S
-	{7,		1,		0,		-1,		HSMIN,	HSMAX},	// MOUSE_SW
-	{8,		1,		0,		-1,		HSMIN,	HSCNR},	// MOUSE_W
-	{9,		1,		0,		-1,		HSMIN,	HSMIN},	// MOUSE_NW
-
-	{10,	1,		0,		-1,		HSCNR,	HSMIN},	// MOUSE_NO_N
-	{11,	1,		0,		-1,		HSMAX,	HSMIN},	// MOUSE_NO_NE
-	{12,	1,		0,		-1,		HSMAX,	HSCNR},	// MOUSE_NO_E
-	{13,	1,		0,		-1,		HSMAX,	HSMAX},	// MOUSE_NO_SE
-	{14,	1,		0,		-1,		HSCNR,	HSMAX},	// MOUSE_NO_S
-	{15,	1,		0,		-1,		HSMIN,	HSMAX},	// MOUSE_NO_SW
-	{16,	1,		0,		-1,		HSMIN,	HSCNR},	// MOUSE_NO_W
-	{17,	1,		0,		-1,		HSMIN,	HSMIN},	// MOUSE_NO_NW
-
-	{18,	13,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_CAN_SELECT
-	{31,	10,		4,		42,		HSCNR,	HSCNR},	// MOUSE_CAN_MOVE
-	{41,	1,		0,		52,		HSCNR,	HSCNR},	// MOUSE_NO_MOVE
-	{53,	5,		4,		63,		HSCNR,	HSCNR},	// MOUSE_STAY_ATTACK
-	{58,	5,		4,		63,		HSCNR,	HSCNR},	// MOUSE_CAN_ATTACK
-	{68,	5,		4,		73,		HSCNR,	HSCNR},	// MOUSE_AREA_GUARD
-	{78,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_TOTE
-	{88,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_NO_TOTE
-	{89,	10,		4,		100,	HSCNR,	HSCNR},	// MOUSE_ENTER
-	{99,	1,		0,		63,		HSCNR,	HSCNR},	// MOUSE_NO_ENTER
-	{110,	9,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_DEPLOY
-	{119,	1,		0,		-1,		HSCNR,	HSCNR},	// MOUSE_NO_DEPLOY
-	{120,	9,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_UNDEPLOY
-	{129,	10,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_SELL_BACK
-	{139,	10,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_SELL_UNIT
-	{149,	1,		0,		-1,		HSCNR,	HSCNR},	// MOUSE_NO_SELL_BACK
-	{150,	20,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_GREPAIR
-	{170,	20,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_REPAIR
-	{190,	1,		0,		-1,		HSCNR,	HSCNR},	// MOUSE_NO_REPAIR
-
-	{191,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_WAYPOINT
-	{201,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_PLACE_WAYPOINT
-	{211,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_NO_PLACE_WAYPOINT
-	{212,	7,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_SELECT_WAYPOINT
-	{219,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_ENTER_WAYPOINT_MODE
-	{229,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_FOLLOW_WAYPOINT
-	{239,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_WAYPOINT_TOTE
-	{249,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_WAYPOINT_REPAIR
-	{259,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_ATTACK_WAYPOINT
-	{269,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_ENTER_WAYPOINT
-	{356,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_LOOP_WAYPOINT_PATH
-
-	{279,	20,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_AIR_STRIKE
-	{299,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_CHEMBOMB
-	{309,	10,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_DEMOLITIONS
-	{319,	10,		4,		-1,		HSCNR,	HSCNR},	// MOUSE_NUCLEAR_BOMB
-
-	{329,	16,		2,		-1,		HSCNR,	HSCNR},	/// MOUSE_TOGGLE_POWER
-	{345,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_NO_TOGGLE_POWER
-
-	{346,	10,		4,		42,		HSCNR,	HSCNR},	// MOUSE_HEAL
-
-	{357,	20,		3,		-1,		HSCNR,	HSCNR},	/// MOUSE_EM_PULSE
-	{377,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_EM_PULSE_RANGE
-
-	{378,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING
-	{379,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_N
-	{380,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_NE
-	{381,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_E
-	{382,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_SE
-	{383,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_S
-	{384,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_SW
-	{385,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_W
-	{386,	1,		0,		-1,		HSCNR,	HSCNR},	/// MOUSE_SCROLL_COASTING_NW
-
-	{387,	10,		4,		-1,		HSCNR,	HSCNR},	/// MOUSE_PATROL_WAYPOINT
-};

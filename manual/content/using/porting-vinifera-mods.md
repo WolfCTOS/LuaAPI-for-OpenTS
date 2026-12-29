@@ -29,6 +29,8 @@ related:
     id: sound-ini
   - type: format
     id: theme-ini
+  - type: format
+    id: mouse-ini
 ---
 
 Many OpenTS features follow Vinifera and read the same keys, so most settings a Vinifera mod writes for those features work unchanged. The tables below list the settings that need an edit, grouped by file. Each row links the page that gives the accepted values and defaults.
@@ -42,6 +44,10 @@ The tables list features that OpenTS implements differently from Vinifera or wil
 | `UnitGroupNumberOffset` and the seven other control group number keys under `[Ingame]` | Move them to `[Pips]`. See [Control group numbers](/formats/ui-ini/#control-group-numbers). |
 | `InfantryHealthBarPos` and `UnitHealthBarPos` under `[Ingame]` | Swap the two numbers. Vinifera reads the vertical offset first; see [Health bar positions](/formats/ui-ini/#health-bar-positions). If the file leaves out `UnitHealthBarPos`, set `UnitHealthBarPos=-16,-25` to match Vinifera's default. |
 | A `UIOVERRIDES.INI` file | OpenTS does not read it, and it reads only one copy of `UI.INI`. Put a complete `UI.INI`, with the override keys added, in the side's archive, and ship no loose `UI.INI`, which would be used instead. See [When the file is read](/formats/ui-ini/#when-the-file-is-read). |
+
+## MOUSE.INI
+
+No edit is needed. OpenTS reads `[MouseTypes]` with Vinifera's stock cursor names, field order, named hotspot values and `SmallFrame=-1` convention. [MOUSE.INI](/formats/mouse-ini/) covers the format.
 
 ## rules.ini
 

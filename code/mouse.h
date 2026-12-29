@@ -32,6 +32,10 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
+class CCINIClass;
 class ShapeSet;
 
 #include "scroll.h"
@@ -64,11 +68,17 @@ class MouseClass: public ScrollClass
 		virtual void Mouse_Small(bool wsmall) override;
 
 		virtual void Set_Default_Mouse(MouseType mouse, bool wsmall = false) override;
+		bool Override_Mouse_Shape(char const * name, bool wsmall = false);
+		void Set_Default_Mouse(char const * name, bool wsmall = false);
 
 		int Get_Mouse_Current_Frame(MouseType mouse, bool wsmall) const;
 		Point2D Get_Mouse_Hotspot(MouseType mouse) const;
 		int Get_Mouse_Start_Frame(MouseType mouse) const;
 		int Get_Mouse_Frame_Count(MouseType mouse) const;
+
+		static int Find_Mouse(char const * name);
+		static void Read_Mouse_INI(CCINIClass const & ini);
+		static void Reset_Mouse_Control(void);
 
 		/*
 		**	This allows the tactical map input gadget access to change the
@@ -81,8 +91,6 @@ class MouseClass: public ScrollClass
 		*/
 		static ShapeSet const * MouseShapes;
 
-	private:
-
 		/*
 		**	This type is used to control the frames and rates of the mouse
 		**	pointer. Some mouse pointers are actually looping animations.
@@ -92,15 +100,26 @@ class MouseClass: public ScrollClass
 			int StartFrame; // Starting frame number.
 			int FrameCount; // Number of animation frames.
 			int FrameRate;  // Frame delay between changing frames.
-			int SmallFrame; // Start frame number for small version (if any).
+			int SmallFrame; // Start frame number for small version, or -1 if there is none.
+			int SmallFrameCount; // Number of animation frames in the small version.
+			int SmallFrameRate;  // Frame delay between changing small frames.
 			int X,Y;        // Hotspot X and Y offset.
 		};
 
+	private:
+
 		/*
 		**	The control frames and rates for the various mouse pointers are stored
-		**	in this static array.
+		**	in this static table. The stock cursors occupy the first MOUSE_COUNT entries;
+		**	cursors named only in MOUSE.INI follow them.
 		*/
-		static MouseStruct MouseControl[MOUSE_COUNT];
+		static std::vector<MouseStruct> MouseControl;
+		static std::vector<std::string> MouseNames;
+
+		static MouseStruct const * Get_Control(MouseType mouse);
+		static bool Has_Small_Cursor(MouseStruct const & control);
+		static int Active_Frame_Count(MouseStruct const & control, bool wsmall);
+		static int Active_Frame_Rate(MouseStruct const & control, bool wsmall);
 
 	public:
 		/*
