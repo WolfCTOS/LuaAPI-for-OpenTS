@@ -533,6 +533,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsCloakStop;
 
 		/*
+		 * If this object must decloak before it may fire, then this flag will be true. When
+		 * false, a cloaked object may fire and the FIRE_CLOAKED refusal is skipped.
+		 */
+		bool IsDecloakToFire;
+
+		/*
 		 * If this vehicle is a train, then this flag will be true. A train is pathed along
 		 * track instead of over open ground, refuses to be nudged aside by an ally, and is
 		 * excused from the scatter and leave-the-map rules that ordinary vehicles follow.

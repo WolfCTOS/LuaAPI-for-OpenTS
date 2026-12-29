@@ -185,6 +185,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	TargetZoneScan(TZST_SAME),
 	IsTiberiumHeal(false),
 	IsCloakStop(false),
+	IsDecloakToFire(true),
 	IsTrain(false),
 	IsDropship(false),
 	IsToProtect(false),
@@ -621,6 +622,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		AuxSound1 = ini.Get_VocType(Name(), "AuxSound1", AuxSound1);
 		AuxSound2 = ini.Get_VocType(Name(), "AuxSound2", AuxSound2);
 		IsCloakStop = ini.Get_Bool(Name(), "CloakStop", IsCloakStop);
+		IsDecloakToFire = ini.Get_Bool(Name(), "DecloakToFire", IsDecloakToFire);
 		Capacity = ini.Get_Int(Name(), "Storage", Capacity);
 		BuildLimit = ini.Get_Int(Name(), "BuildLimit", BuildLimit);
 		CameoSortOrder = ini.Get_Int(Name(), "CameoSortOrder", CameoSortOrder);
@@ -1098,6 +1100,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(TargetZoneScan);
 	stream.Serialize(IsTiberiumHeal);
 	stream.Serialize(IsCloakStop);
+	stream.Serialize(IsDecloakToFire);
 	stream.Serialize(IsTrain);
 	stream.Serialize(IsDropship);
 	stream.Serialize(IsToProtect);
@@ -1251,6 +1254,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(TargetZoneScan);
 	crc(IsTiberiumHeal);
 	crc(IsCloakStop);
+	crc(IsDecloakToFire);
 	crc(IsTrain);
 	crc(IsDropship);
 	crc(IsToProtect);
