@@ -211,7 +211,7 @@ Each kind of object then changes the list further. The row that applies is the o
 
 | Object | Changes |
 | --- | --- |
-| Anything that moves | A list that names no infantry, vehicle or building kind gains all three |
+| Anything that moves | A list that names no infantry, vehicle, building or harvester kind gains infantry, vehicles and buildings |
 | Anything that moves, under a scan restriction | An area scan becomes a range scan. The restriction starts when the object stops because its path is completely blocked while its target is out of range. In a team, every member gets it. It lifts as soon as a scan finds nothing |
 | Infantry | See below |
 | Vehicle | A human-owned `DeployToFire=yes` vehicle finds nothing. Otherwise only the weapon fill applies |
@@ -261,6 +261,7 @@ The engine tests each candidate against these rows in order and rejects it at th
 | A human-owned object outside a team is looking at a building with no primary weapon | Engineers are exempt, and so is a building that can undeploy into a vehicle |
 | This object is an engineer and the candidate is not a building, or is an ally above [`ConditionRed`](/keys/conditionred/), or is an ally that costs nothing | |
 | The scan is limited to Tiberium processors and the candidate's [`Storage`](/keys/storage/) is zero | |
+| The scan is limited to harvesters and the candidate is not a vehicle whose type sets [`Harvester=yes`](/keys/harvester/#scope-unittype) | |
 | Both stand in bridge cells, and only one of the two is up on the bridge | |
 | This object has a web warhead and the candidate is an infantry still webbed for more than a quarter of the warhead's [`WebDuration`](/keys/webduration/) | The secondary slot's warhead is used when it is [`Webby=yes`](/keys/webby/), otherwise the primary slot's. A [`NeverUse=yes`](/keys/neveruse/) weapon's warhead is never used |
 | The warhead of the weapon chosen against it has [`PassiveAcquire=no`](/keys/passiveacquire/#scope-warheadtype) for its armor class | Unless this object [uses the candidate without firing](#when-no-weapon-may-hit-a-target) |

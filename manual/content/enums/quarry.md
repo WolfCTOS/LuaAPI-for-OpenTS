@@ -19,6 +19,7 @@ values:
   - { constant: QUARRY_DEFENSE, value: 7, input: "7", meaning: "Armed structures." }
   - { constant: QUARRY_THREAT, value: 8, input: "8", meaning: "The same search as 1. Despite the name, targets near the house's base get no preference." }
   - { constant: QUARRY_POWER, value: 9, input: "9", meaning: "Structures that generate power. A structure with a larger power output is preferred." }
+  - { constant: QUARRY_ONLY_HARVESTERS, value: 10, input: "10", meaning: "Vehicles whose type sets `Harvester=yes`." }
 ---
 
 A quarry is the kind of target a team attacks. The team's [Attack...](/mapping/missions/tmission-attack/) mission names a category, and the team leader searches the whole map for the best enemy of that kind. [Target selection](/systems/target-selection/) explains how the candidates are ranked.

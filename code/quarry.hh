@@ -31,6 +31,7 @@ enum QuarryType {
 	QUARRY_DEFENSE,     // Attack base defense buildings.
 	QUARRY_THREAT,      // Attack enemies near friendly base.
 	QUARRY_POWER,       // Attack power facilities.
+	QUARRY_ONLY_HARVESTERS, // Attack harvesters only.
 
 	QUARRY_COUNT,
 	QUARRY_FIRST=0

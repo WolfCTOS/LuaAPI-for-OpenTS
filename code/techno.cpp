@@ -2439,6 +2439,17 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
 		}
 	}
 
+	/*
+	**	If the search is restricted to harvesters, then perform the special
+	**	qualification check now.
+	*/
+	if (method & THREAT_HARVESTERS) {
+		if (otype != RTTI_UNIT || !((UnitTypeClass const *)tclass)->IsToHarvest) {
+			BEnd(BENCH_EVAL_OBJECT);
+			return(false);
+		}
+	}
+
 	CellClass * cell_this = &Map[Get_Coord()];
 	CellClass * cell_that = &Map[object->Get_Coord()];
 	if (cell_this->IsUnderBridge && cell_that->IsUnderBridge && IsOnBridge != object->IsOnBridge) {
@@ -2822,7 +2833,7 @@ AbstractClass * TechnoClass::Greatest_Threat(ThreatType method, Coord const & co
 	if (method & THREAT_AIR) mask |= (1 << RTTI_AIRCRAFT);
 	if (method & (THREAT_BUILDINGS|THREAT_FACTORIES|THREAT_POWER|THREAT_BASE_DEFENSE|THREAT_TIBERIUM|THREAT_CAPTURE)) mask |= (1 << RTTI_BUILDING);
 	if (method & THREAT_INFANTRY) mask |= (1 << RTTI_INFANTRY);
-	if (method & (THREAT_VEHICLES|THREAT_TIBERIUM)) mask |= (1 << RTTI_UNIT);
+	if (method & (THREAT_VEHICLES|THREAT_TIBERIUM|THREAT_HARVESTERS)) mask |= (1 << RTTI_UNIT);
 
 	/*
 	**	Limit area target scans use a method where the actual map cells are

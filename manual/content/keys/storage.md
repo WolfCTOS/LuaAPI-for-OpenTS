@@ -13,4 +13,4 @@ A structure adds this value to its house's storage capacity while it stands. Har
 
 Stored Tiberium is counted in units, not credits. Each unit keeps the Tiberium type it came from and is priced at that type's [`Value`](/keys/value/) when the house spends it.
 
-Any vehicle or structure type with a nonzero `Storage` also counts as a Tiberium target. Team missions whose quarry is harvesters and [`Thief=yes`](/keys/thief/) infantry pick their targets only from these objects. A hunting aircraft outside campaigns looks for them first. [Target selection](/systems/target-selection/) covers the scans.
+Any vehicle or structure type with a nonzero `Storage` also counts as a Tiberium target. Team missions whose quarry is harvesters and [`Thief=yes`](/keys/thief/) infantry pick their targets only from these objects. A team mission whose quarry is only harvesters picks vehicles whose type sets [`Harvester=yes`](/keys/harvester/#scope-unittype) instead, whatever their `Storage`. A hunting aircraft outside campaigns looks for these objects first. [Target selection](/systems/target-selection/) covers the scans.
