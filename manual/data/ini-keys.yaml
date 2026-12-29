@@ -10419,6 +10419,23 @@ Growth:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+GrowthLimit:
+  key: GrowthLimit
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '50'
+      declared_in: TiberiumClass
+      member: GrowthLimit
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 GrowthPercentage:
   key: GrowthPercentage
   scopes:
@@ -22616,6 +22633,23 @@ Spread:
       default_candidate: '0'
       declared_in: TiberiumClass
       member: SpreadDelay
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
+SpreadLimit:
+  key: SpreadLimit
+  scopes:
+  - applies_to: *id020
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '25'
+      declared_in: TiberiumClass
+      member: SpreadLimit
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass

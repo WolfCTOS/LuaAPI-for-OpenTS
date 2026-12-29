@@ -12,6 +12,7 @@ keys:
   - Dock
   - DockUnload
   - Growth
+  - GrowthLimit
   - GrowthPercentage
   - Harvester
   - HarvesterDumpRate
@@ -23,6 +24,7 @@ keys:
   - SiloDamage
   - SpawnsTiberium
   - Spread
+  - SpreadLimit
   - SpreadPercentage
   - Storage
   - Tiberium
@@ -112,7 +114,7 @@ A growth pass runs every [`Growth`](/keys/growth/) frames. The delay restarts af
 [`TiberiumGrows=yes`](/keys/tiberiumgrows/#scope-scenarios) cuts the growth delay to 30% of `Growth`. Growth still runs at the full delay with it off; only `TiberiumGrowthEnabled=no` stops growth. The key page explains when the scenario's setting applies.
 :::
 
-Each type keeps a queue of its cells that are still below stage 11. A pass takes a random number of cells from the front of that queue, at least 1. The upper limit is the queue length multiplied by [`GrowthPercentage`](/keys/growthpercentage/), raised to 5 if lower and cut to 50 if higher. A type with `GrowthPercentage` below `0.00001` never grows.
+Each type keeps a queue of its cells that are still below stage 11. A pass takes a random number of cells from the front of that queue, at least 1. The upper limit is the queue length multiplied by [`GrowthPercentage`](/keys/growthpercentage/), raised to 5 if lower and cut to [`GrowthLimit`](/keys/growthlimit/) if higher. A type with `GrowthPercentage` below `0.00001` never grows.
 
 Each cell taken gains one stage if it still holds this type's Tiberium. A cell that has since lost its Tiberium or changed type still uses up one of the pass's cells, and leaves the queue.
 
@@ -128,7 +130,7 @@ When harvesting, a crater or warhead damage lowers a stage-11 cell without clear
 
 ## Spread
 
-A spread pass runs every [`Spread`](/keys/spread/#scope-tiberium) frames; `TiberiumGrows` does not shorten this delay. Each type keeps a queue of cells that may spread. A pass seeds from cells at the front of that queue until it has spent a random budget, at least 1. The upper limit is the queue length multiplied by [`SpreadPercentage`](/keys/spreadpercentage/), raised to 5 if lower and cut to 25 if higher.
+A spread pass runs every [`Spread`](/keys/spread/#scope-tiberium) frames; `TiberiumGrows` does not shorten this delay. Each type keeps a queue of cells that may spread. A pass seeds from cells at the front of that queue until it has spent a random budget, at least 1. The upper limit is the queue length multiplied by [`SpreadPercentage`](/keys/spreadpercentage/), raised to 5 if lower and cut to [`SpreadLimit`](/keys/spreadlimit/) if higher.
 
 A cell can spread only when all of the following hold, tested in this order:
 

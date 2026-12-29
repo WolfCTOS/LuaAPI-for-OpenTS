@@ -39,6 +39,21 @@ DynamicVectorClass<TiberiumClass *> Tiberiums;
 
 
 /// <summary>
+/// Picks the random work count for one spread or growth pass: a number from 1 up to the
+/// configured limit, based on the queue length and the type's percentage.
+/// </summary>
+static int Pick_Work_Count(int queued, double percentage, int limit)
+{
+	double const work = queued * percentage;
+	int const scaled = (!(work < static_cast<double>(limit))) ? limit : (work > 5.0) ? static_cast<int>(work) : 5;
+	int const maximum = std::max(1, std::min(limit, scaled));
+	int const random = Scen->RandomNumber();
+	unsigned int const magnitude = (random < 0) ? 0u - static_cast<unsigned int>(random) : static_cast<unsigned int>(random);
+	return static_cast<int>(magnitude % static_cast<unsigned int>(maximum)) + 1;
+}
+
+
+/// <summary>
 /// Creates a tiberium type.
 /// This routine builds a tiberium type and adds it to the master tiberium list. The
 /// place it lands at in that list becomes the heap identifier the cells refer to it by.
@@ -48,7 +63,9 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	BASECLASS(ininame),
 	HeapID(TIBERIUM_NONE),
 	SpreadPercentage(0.1),
+	SpreadLimit(25),
 	GrowthPercentage(0.1),
+	GrowthLimit(50),
 	SpreadDelay(0),
 	GrowthDelay(0),
 	CreditValue(0),
@@ -104,8 +121,12 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 
 		SpreadDelay = ini.Get_Int(IniName, "Spread", SpreadDelay);
 		SpreadPercentage = ini.Get_Float(IniName, "SpreadPercentage", SpreadPercentage);
+		SpreadLimit = ini.Get_Int(IniName, "SpreadLimit", SpreadLimit);
 		GrowthDelay = ini.Get_Int(IniName, "Growth", GrowthDelay);
 		GrowthPercentage = ini.Get_Float(IniName, "GrowthPercentage", GrowthPercentage);
+		GrowthLimit = ini.Get_Int(IniName, "GrowthLimit", GrowthLimit);
+		SpreadLimit = std::max(1, SpreadLimit);
+		GrowthLimit = std::max(1, GrowthLimit);
 		CreditValue = ini.Get_Int(IniName, "Value", CreditValue);
 		Power = ini.Get_Int(IniName, "Power", Power);
 		Color = ini.Get_Scheme_Index(IniName, "Color", Color);
@@ -186,8 +207,10 @@ void TiberiumClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)HeapID);
 	crc(SpreadDelay);
 	crc(SpreadPercentage);
+	crc(SpreadLimit);
 	crc(GrowthDelay);
 	crc(GrowthPercentage);
+	crc(GrowthLimit);
 	crc(CreditValue);
 	crc(Power);
 	crc(Color);
@@ -253,8 +276,10 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HeapID);
 	stream.Serialize(SpreadDelay);
 	stream.Serialize(SpreadPercentage);
+	stream.Serialize(SpreadLimit);
 	stream.Serialize(GrowthDelay);
 	stream.Serialize(GrowthPercentage);
+	stream.Serialize(GrowthLimit);
 	stream.Serialize(CreditValue);
 	stream.Serialize(Power);
 	stream.Serialize(Color);
@@ -354,8 +379,7 @@ void TiberiumClass::Spread_AI(void)
 		 * The amount we spread depends on how many spreads are enqueued.
 		 * Randomize it so that it feels more natural.
 		 */
-		int count = std::min(25, std::max(5, (int)(SpreadQueue.Count() * SpreadPercentage)));
-		count = (abs(Scen->RandomNumber()) % count) + 1;
+		int count = Pick_Work_Count(SpreadQueue.Count(), SpreadPercentage, SpreadLimit);
 
 		/*
 		 * SpreadQueue does not recycle its entries.
@@ -581,14 +605,13 @@ void TiberiumClass::Growth_AI(void)
 		 * The amount we grow depends on how many growths are enqueued.
 		 * Randomize it so that it feels more natural.
 		 */
-		int count = std::min(50, std::max(5, (int)(GrowthQueue.Count() * GrowthPercentage)));
-		count = (abs(Scen->RandomNumber()) % count) + 1;
+		int count = Pick_Work_Count(GrowthQueue.Count(), GrowthPercentage, GrowthLimit);
 
 		/*
 		 * GrowthQueue does not recycle its entries.
 		 * When space runs low, we need to clear and recalculate it.
 		 */
-		if (GrowthQueue.Count() > Map_Cell_Count() - 2 * count) {
+		if (static_cast<long long>(GrowthQueue.Count()) > static_cast<long long>(Map_Cell_Count()) - 2LL * count) {
 			Recalc_Growth();
 		}
 

@@ -95,6 +95,12 @@ class TiberiumClass : public AbstractTypeClass
 		double SpreadPercentage;
 
 		/*
+		 * This is the most work a single spread pass can do: the largest number of cells a
+		 * pass may seed from. A pass uses a random count from 1 up to this value.
+		 */
+		int SpreadLimit;
+
+		/*
 		 * This is the number of game frames that must elapse between growth passes for this
 		 * tiberium. It is reloaded into the GrowthTimer at the end of every pass, shortened
 		 * when the scenario has the accelerated tiberium growth option set.
@@ -106,6 +112,12 @@ class TiberiumClass : public AbstractTypeClass
 		 * is zero, then this tiberium never grows past the stage it was placed at.
 		 */
 		double GrowthPercentage;
+
+		/*
+		 * This is the most work a single growth pass can do: the largest number of cells a
+		 * pass may ripen. A pass uses a random count from 1 up to this value.
+		 */
+		int GrowthLimit;
 
 		/*
 		 * This is the number of credits that one unit of this tiberium is worth once refined.

@@ -8,9 +8,9 @@ when_omitted:
   note: A tenth of the type's queued cells.
 ---
 
-Each [spread pass](/systems/tiberium/#spread) seeds up to a random number of new cells from the type's queued cells, from 1 up to a limit. The limit is the queue length multiplied by this value, raised to 5 if lower and cut to 25 if higher.
+Each [spread pass](/systems/tiberium/#spread) seeds up to a random number of new cells from the type's queued cells, from 1 up to a limit. The limit is the queue length multiplied by this value, raised to 5 if lower and cut to [`SpreadLimit`](/keys/spreadlimit/) if higher.
 
-The queue covers every cell of the type on the map, so all of the type's fields share one limit, and no pass seeds more than 25 cells in total.
+The queue covers every cell of the type on the map, so all of the type's fields share one limit. With `SpreadLimit` at its default of 25, no pass seeds more than 25 cells in total. A lower `SpreadLimit` caps the pass below 5 as well.
 
 Each new cell counts toward the limit. A queued cell with more than one free neighbor can seed several of them in the same pass. A queued cell with no free neighbor, or one that can no longer spread, leaves the queue without counting, so a pass can work through far more of the queue than the limit when most of a field is hemmed in.
 
