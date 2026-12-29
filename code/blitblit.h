@@ -60,6 +60,7 @@
 #include "abuffer.h"
 #include "dsurface.h"
 #include "zbuffer.h"
+#include "blitsimd.h"
 
 #include <algorithm>
 #include <cassert>
@@ -124,6 +125,11 @@ class BlitPlainXlat : public Blitter {
 		BlitPlainXlat(T const * translator) : TranslateTable(translator) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<false, false, false, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, NULL)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char const *)source)+1;
@@ -157,6 +163,11 @@ class BlitPlainXlatAlpha : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<false, false, true, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *ap = a_buff;
 			unsigned short *alphatable = AlphaLightingRemap->Get_Table(alpha_level);
 
@@ -195,6 +206,11 @@ class BlitPlainXlatZRead : public Blitter {
 		BlitPlainXlatZRead(T const * translator) : TranslateTable(translator) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<false, false, false, true, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -233,6 +249,11 @@ class BlitPlainXlatZReadWrite : public Blitter {
 		BlitPlainXlatZReadWrite(T const * translator) : TranslateTable(translator) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<false, false, false, true, true, true>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -275,6 +296,11 @@ class BlitTransXlat : public Blitter {
 		BlitTransXlat(T const * translator) : TranslateTable(translator) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, false, false, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, NULL)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char const *)source)+1;
@@ -310,6 +336,11 @@ class BlitTransXlatAlpha : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, false, true, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short* ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
 
@@ -352,6 +383,7 @@ class BlitTransXlatAlphaZRead : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			// The scalar loop measured equal to or faster than the SIMD kernel for this blitter.
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -398,6 +430,11 @@ class BlitTransXlatAlphaZReadWrite : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, false, true, true, true, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -516,6 +553,11 @@ class BlitTransXlatZRead : public Blitter {
 		BlitTransXlatZRead(T const * translator) : TranslateTable(translator) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, false, false, true, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -555,6 +597,11 @@ class BlitTransXlatZReadWrite : public Blitter {
 		BlitTransXlatZReadWrite(T const * translator) : TranslateTable(translator) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, false, false, true, true, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, NULL, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -598,6 +645,11 @@ class BlitTransRemapXlat : public Blitter {
 		BlitTransRemapXlat(unsigned char const * remapper, T const * translator) : RemapTable(remapper), TranslateTable(translator) {assert(RemapTable != NULL);assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, false, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, RemapTable, NULL)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char const *)source)+1;
@@ -634,6 +686,11 @@ class BlitTransZRemapXlat : public Blitter {
 		BlitTransZRemapXlat(unsigned char const * const * remapper, T const * translator) : RemapTable(remapper), TranslateTable(translator) {assert(RemapTable != NULL);assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, false, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, *RemapTable, NULL)) {
+					return;
+				}
+			}
 			unsigned char const * rtable = *RemapTable;
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
@@ -671,6 +728,11 @@ class BlitTransZRemapXlatAlpha : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, true, false, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, *RemapTable, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned char const * rtable = *RemapTable;
 			unsigned short* ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -715,6 +777,11 @@ class BlitTransZRemapXlatAlphaZRead : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, true, true, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, *RemapTable, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			unsigned char const * rtable = *RemapTable;
@@ -763,6 +830,11 @@ class BlitTransZRemapXlatAlphaZReadWrite : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, true, true, true, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, *RemapTable, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -811,6 +883,11 @@ class BlitTransZRemapXlatZRead : public Blitter {
 		BlitTransZRemapXlatZRead(unsigned char const * const * remapper, T const * translator) : RemapTable(remapper), TranslateTable(translator) {assert(RemapTable != NULL);assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, false, true, false, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, *RemapTable, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned char const * rtable = *RemapTable;
 
@@ -852,6 +929,11 @@ class BlitTransZRemapXlatZReadWrite : public Blitter {
 		BlitTransZRemapXlatZReadWrite(unsigned char const * const * remapper, T const * translator) : RemapTable(remapper), TranslateTable(translator) {assert(RemapTable != NULL);assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Translate_Run<true, true, false, true, true, false>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, *RemapTable, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned char const * rtable = *RemapTable;
 
@@ -897,6 +979,11 @@ class BlitTransDarken : public Blitter {
 		BlitTransDarken(T mask) : Mask(mask) {}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Darken_Run<true, false, false>((unsigned short *)dest, source, length, z_min, z_buff, (unsigned short)Mask)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char const *)source)+1;
@@ -930,6 +1017,11 @@ class BlitTransDarkenZRead : public Blitter {
 		BlitTransDarkenZRead(T mask) : Mask(mask) {}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Darken_Run<true, true, false>((unsigned short *)dest, source, length, z_min, z_buff, (unsigned short)Mask)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -969,6 +1061,11 @@ class BlitTransDarkenZReadWrite : public Blitter {
 		BlitTransDarkenZReadWrite(T mask) : Mask(mask) {}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Darken_Run<true, true, true>((unsigned short *)dest, source, length, z_min, z_buff, (unsigned short)Mask)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -1044,6 +1141,7 @@ class BlitDarken : public Blitter {
 		BlitDarken(T mask) : Mask(mask) {}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			// The scalar loop measured faster than the SIMD kernel for this blitter.
 			for (int index = 0; index < length; index++) {
 				*((T *)dest) = (T)(((*(T *)dest) >> 1) & Mask);
 				dest = ((T *)dest) + 1;
@@ -1073,6 +1171,11 @@ class BlitTransLucent50 : public Blitter {
 		BlitTransLucent50(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, false, false, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char *)source) + 1;
@@ -1108,6 +1211,11 @@ class BlitTransLucent50Alpha : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, true, false, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
 
@@ -1150,6 +1258,11 @@ class BlitTransLucent50AlphaZRead : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, true, true, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -1246,6 +1359,11 @@ class BlitTransLucent50AlphaZReadWrite : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, true, true, true, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -1292,6 +1410,11 @@ class BlitTransLucent50ZRead : public Blitter {
 		BlitTransLucent50ZRead(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, false, true, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			for (int index = 0; index < length; index++) {
 				if (z_min < *zb++) {
@@ -1368,6 +1491,11 @@ class BlitTransLucent50ZReadWrite : public Blitter {
 		BlitTransLucent50ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, false, true, true, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			for (int index = 0; index < length; index++) {
 				if (z_min < *zb) {
@@ -1408,6 +1536,11 @@ class BlitTranslucent50NonzeroAlpha : public Blitter {
 		BlitTranslucent50NonzeroAlpha(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<50, false, false, false, 1>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *ap = a_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -1449,6 +1582,7 @@ class BlitTranslucent50ZeroAlpha : public Blitter {
 		BlitTranslucent50ZeroAlpha(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			// The scalar loop measured faster than the SIMD kernel when the alpha buffer is mostly clear.
 			unsigned short *ap = a_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -1489,6 +1623,11 @@ class BlitTransLucent25 : public Blitter {
 		BlitTransLucent25(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<25, false, false, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char *)source) + 1;
@@ -1526,6 +1665,11 @@ class BlitTransLucent25Alpha : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<25, true, false, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
 
@@ -1570,6 +1714,11 @@ class BlitTransLucent25AlphaZRead : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<25, true, true, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -1667,6 +1816,11 @@ class BlitTransLucent25AlphaZReadWrite : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<25, true, true, true, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -1715,6 +1869,11 @@ class BlitTransLucent25ZRead : public Blitter {
 		BlitTransLucent25ZRead(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<25, false, true, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			for (int index = 0; index < length; index++) {
 				if (z_min < *zb++) {
@@ -1795,6 +1954,11 @@ class BlitTransLucent25ZReadWrite : public Blitter {
 		BlitTransLucent25ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<25, false, true, true, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			for (int index = 0; index < length; index++) {
 				if (z_min < *zb) {
@@ -1838,6 +2002,11 @@ class BlitTransLucent75 : public Blitter {
 		BlitTransLucent75(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, false, false, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			for (int index = 0; index < length; index++) {
 				unsigned char color = *(unsigned char const *)source;
 				source = ((unsigned char *)source) + 1;
@@ -1875,6 +2044,11 @@ class BlitTransLucent75Alpha : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, true, false, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
 
@@ -1919,6 +2093,11 @@ class BlitTransLucent75AlphaZRead : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, true, true, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -2014,6 +2193,11 @@ class BlitTransLucent75AlphaZReadWrite : public Blitter {
 
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, true, true, true, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, AlphaLightingRemap->Get_Table(alpha_level))) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			unsigned short *ap = a_buff;
 			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
@@ -2060,6 +2244,11 @@ class BlitTransLucent75ZRead : public Blitter {
 		BlitTransLucent75ZRead(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, false, true, false, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			for (int index = 0; index < length; index++) {
 				if (z_min < *zb++) {
@@ -2140,6 +2329,11 @@ class BlitTransLucent75ZReadWrite : public Blitter {
 		BlitTransLucent75ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, false, true, true, 0>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *zb = z_buff;
 			for (int index = 0; index < length; index++) {
 				if (z_min < *zb) {
@@ -2182,6 +2376,11 @@ class BlitTranslucent75NonzeroAlpha : public Blitter {
 		BlitTranslucent75NonzeroAlpha(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			if constexpr (sizeof(T) == sizeof(unsigned short)) {
+				if (BlitSimd::Lucent_Run<75, false, false, false, 1>((unsigned short *)dest, source, length, z_min, z_buff, a_buff, (unsigned short const *)TranslateTable, (unsigned short)Mask, NULL)) {
+					return;
+				}
+			}
 			unsigned short *ap = a_buff;
 
 			for (int i = 0; i < length; ++i) {
@@ -2223,6 +2422,7 @@ class BlitTranslucent75ZeroAlpha : public Blitter {
 		BlitTranslucent75ZeroAlpha(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
+			// The scalar loop measured faster than the SIMD kernel when the alpha buffer is mostly clear.
 			unsigned short *ap = a_buff;
 
 			for (int i = 0; i < length; ++i) {
