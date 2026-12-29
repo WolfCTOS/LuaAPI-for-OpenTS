@@ -29,6 +29,7 @@ CampaignClass::CampaignClass(char const * name) :
 	IniName(name),
 	CDNumber(-1),
 	FinalMovie(VQ_NONE),
+	IntroMovie(VQ_NONE),
 	RequiredAddon(0)
 {
 	Campaigns.Add(this);
@@ -69,7 +70,7 @@ CampaignType CampaignClass::From_Name(char const * name)
 /// <summary>
 /// Fetches this campaign's settings from the rules.
 /// This routine picks up the disc the campaign lives on, the scenario it starts
-/// with, the movie that closes it out, and the expansion it requires.
+/// with, the movies that open and close it out, and the expansion it requires.
 /// </summary>
 /// <param name="ini">The rules database to read the campaign settings from.</param>
 /// <returns>bool; Was the campaign found and read?</returns>
@@ -78,6 +79,7 @@ bool CampaignClass::Read_INI(CCINIClass const & ini)
 	if (ini.Section_Present(IniName)) {
 		CDNumber = ini.Get_Int(IniName, "CD", CDNumber);
 		FinalMovie = ini.Get_VQType(IniName, "FinalMovie", FinalMovie);
+		IntroMovie = ini.Get_VQType(IniName, "IntroMovie", IntroMovie);
 		ini.Get_String(IniName, "Scenario", ScenarioName, ScenarioName, sizeof(ScenarioName));
 		strupr(ScenarioName);
 		ini.Get_String(IniName, "Description", Description, Description, sizeof(Description));

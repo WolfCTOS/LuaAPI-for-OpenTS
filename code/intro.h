@@ -33,3 +33,4 @@
 #pragma once
 
 void Choose_Side(int side = 0);
+void Play_Menu_Intros(void);

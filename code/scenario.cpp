@@ -388,8 +388,14 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 
 	Theme.Stop();
 
-	if ((briefing == true) && (campaign != CAMPAIGN_NONE) && (Scen->Scenario == 1) && (Campaigns[Scen->Campaign]->CDNumber < 2)) {
-		Choose_Side(Campaigns[Scen->Campaign]->CDNumber);
+	if ((briefing == true) && (campaign != CAMPAIGN_NONE) && (Scen->Scenario == 1)) {
+		CampaignClass const * campaign_data = Campaigns[Scen->Campaign];
+
+		if (campaign_data->IntroMovie != VQ_NONE) {
+			Play_Movie(campaign_data->IntroMovie);
+		} else if (campaign_data->CDNumber < 2) {
+			Choose_Side(campaign_data->CDNumber);
+		}
 	}
 
 	DebugString("Reading scenario: %s\n", name);

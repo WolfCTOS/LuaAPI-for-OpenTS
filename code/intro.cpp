@@ -66,3 +66,28 @@ void Choose_Side(int side)
 
 	Play_Movie("INTRO.VQA");
 }
+
+
+/// <summary>
+/// Plays the introduction movies for the main menu's Intro / Sneak Peek item.
+/// Each side's INTR&lt;n&gt;.VQA plays when that file is available, and INTRO.VQA plays
+/// instead when neither side's file is. A missing movie is skipped without stopping the menu.
+/// </summary>
+void Play_Menu_Intros(void)
+{
+	bool played_side_intro = false;
+
+	for (int side = 0; side < 2; side++) {
+		char name[16];
+		std::snprintf(name, sizeof(name), "INTR%d.VQA", side);
+
+		if (CCFileClass(name).Is_Available()) {
+			Play_Movie(name);
+			played_side_intro = true;
+		}
+	}
+
+	if (!played_side_intro) {
+		Play_Movie("INTRO.VQA");
+	}
+}

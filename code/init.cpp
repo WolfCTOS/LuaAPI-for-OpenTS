@@ -1129,7 +1129,7 @@ restart:
 					if (Debug_Flag) {
 						Play_Intro(Debug_Flag);
 					} else {
-						Choose_Side();
+						Play_Menu_Intros();
 						Clear_Option(OPTION_PLAY_FROM_MIXFILE);
 						Play_Movie("SIZZLE1.VQA");
 						Set_Option(OPTION_PLAY_FROM_MIXFILE);

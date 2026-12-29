@@ -74,7 +74,7 @@ Keep event 80, [Building does not exist](/mapping/events/tevent-building-does-no
 | In the Vinifera file | Change for OpenTS |
 | --- | --- |
 | `FreeRadarOnLowPower=` under `[General]` in a map | Move [`FreeRadarOnLowPower=`](/keys/freeradaronlowpower/) to `[Basic]` in the same map. |
-| `IntroMovie` in a campaign's section of `BATTLE.INI` | Not read. Name the movie `INTR<n>.VQA`, where `n` is the campaign's `CD=`. Every campaign whose `CD=` is below `2` plays an introduction, including one that played none in Vinifera because it was not an original campaign; see [The campaign level number](/systems/campaign-progression/#the-campaign-level-number). |
+| `IntroMovie` in a campaign's section of `BATTLE.INI` | Register the named movie in the `[Movies]` section of `ART.INI` or `ARTFS.INI`. Vinifera reads any movie file name, while OpenTS accepts only a registered movie name and appends `.VQA` ([`IntroMovie`](/keys/intromovie/)). A campaign without `IntroMovie` still plays `INTR<n>.VQA` or `INTRO.VQA` when its `CD=` is below `2`, including one that played none in Vinifera because it was not an original campaign; see [The campaign level number](/systems/campaign-progression/#the-campaign-level-number). |
 | A `[Tutorial]` key in `TUTORIAL.INI` or a scenario that is not a whole number | OpenTS skips the line. Number it, and name that number in the Text Trigger action; see [TUTORIAL.INI](/formats/tutorial-ini/). |
 
 ## THEME.INI

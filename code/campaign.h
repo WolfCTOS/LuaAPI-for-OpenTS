@@ -37,7 +37,8 @@ class CampaignClass
 		/*
 		 * This is the side the campaign is played as, read from its "CD" key. The key is
 		 * named for the game disc the campaign shipped on, one disc per side, which is why
-		 * 0 means GDI, 1 means Nod and 2 means Firestorm. Only the first two get an intro.
+		 * 0 means GDI, 1 means Nod and 2 means Firestorm. The first two pick the
+		 * introduction movie when "IntroMovie" is not set.
 		 */
 		int CDNumber;
 
@@ -51,6 +52,12 @@ class CampaignClass
 		 * This is the movie that plays once the last mission of the campaign has been won.
 		 */
 		VQType FinalMovie;
+
+		/*
+		 * This is the movie that plays before the first mission of the campaign. When it is
+		 * VQ_NONE, the disc number selects the introduction movie instead.
+		 */
+		VQType IntroMovie;
 
 		/*
 		 * This is the campaign's title as it appears in the mission selection list. Until the

@@ -12197,6 +12197,23 @@ Intro:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+IntroMovie:
+  key: IntroMovie
+  scopes:
+  - applies_to: *id021
+    file: battle.ini
+    section:
+      kind: identifier
+      source: campaign
+    value_type: movie
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: CampaignClass
+      member: IntroMovie
+      source: code/campaign.cpp
+      guard: null
+    level: CampaignClass
 Invisible:
   key: Invisible
   scopes:

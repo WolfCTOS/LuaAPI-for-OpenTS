@@ -20,6 +20,7 @@ keys:
   - Win
   - Lose
   - FinalMovie
+  - IntroMovie
   - Theme
   - Player
   - SpeechSide
@@ -52,7 +53,7 @@ Skirmish and multiplayer games never advance to another mission. Winning or losi
 
 ## Campaigns and stages
 
-A **campaign** is one entry in the `[Battles]` list of `battle.ini`. It supplies three things the progression uses: the [`Scenario`](/keys/scenario/#scope-campaign) its first mission loads from, the [`FinalMovie`](/keys/finalmovie/) played after its last mission, and a [`CD`](/keys/cd/) number that picks its [introduction movie](#the-campaign-level-number).
+A **campaign** is one entry in the `[Battles]` list of `battle.ini`. It supplies three things the progression uses: the [`Scenario`](/keys/scenario/#scope-campaign) its first mission loads from, the [`FinalMovie`](/keys/finalmovie/) played after its last mission, and an [`IntroMovie`](/keys/intromovie/) or [`CD`](/keys/cd/) number that picks its [introduction movie](#the-campaign-level-number).
 
 The route from one mission to the next is not in `battle.ini`. It is in `MAPSEL.INI`, or `MAPSEL01.INI` for Firestorm missions, which gives each campaign house an ordered list of **stages**. Each stage names the mission it plays in its `Scenario=` key and lists the stages it can lead to. [MAPSEL.INI](/formats/mapsel-ini/) documents the file.
 
@@ -182,10 +183,18 @@ The campaign level number goes up by one each time a campaign mission is won and
 
 Three things read the number:
 
-- The animated introduction plays when a campaign mission loads with its briefing while the number is `1`, and only for a campaign whose [`CD=`](/keys/cd/) is below `2`. A new campaign's first mission and a mission that a launch file starts partway through a campaign both load with the briefing. A replay or restart skips the briefing, so it never plays the introduction.
+- The animated introduction plays when a campaign mission loads with its briefing while the number is `1`. A campaign with [`IntroMovie=`](/keys/intromovie/) set plays that movie whatever its [`CD=`](/keys/cd/) is; otherwise, only a campaign whose `CD=` is below `2` plays an introduction. A new campaign's first mission and a mission that a launch file starts partway through a campaign both load with the briefing. A replay or restart skips the briefing, so it never plays the introduction.
 - A house section that leaves out [`TechLevel=`](/keys/techlevel/#scope-house-per-scenario) is given this number as its tech level, so by default tech level rises with campaign progress.
 - In single-player games, a music track whose [`Scenario=`](/keys/scenario/#scope-themes) is above the current number is skipped whenever the game picks the next track, and is missing from the track list in the sound options. This is how a campaign holds its later music back.
 
 Starting a new campaign does not reset the number, so the campaign inherits whatever value the last game left. A campaign that ends through its final mission, `OneTimeOnly` or a declined replay leaves the number raised. A campaign started next, in the same run of the game and with no skirmish or multiplayer game in between, then begins with that number: its animated introduction does not play, and its houses without `TechLevel=` start at the higher tech level.
 
-The introduction played is `INTR<n>.VQA`, where `n` is the campaign's [`CD=`](/keys/cd/). If that file is not available, `INTRO.VQA` plays instead. Each original campaign shipped its introduction as `INTRO.VQA` on its own disc, so a deployment holding every campaign needs the numbered names to play more than one of them.
+A campaign that sets `IntroMovie=` plays the movie it names. The game checks for that movie's file before playing it, and skips the introduction without falling back to the `CD=` movie when the file is missing. The mission then continues to its briefing.
+
+A campaign without `IntroMovie=` plays `INTR<n>.VQA`, where `n` is the campaign's [`CD=`](/keys/cd/). If that file is not available, `INTRO.VQA` plays instead. Each original campaign shipped its introduction as `INTRO.VQA` on its own disc, so a deployment holding every campaign needs the numbered names to play more than one of them.
+
+## The main menu introduction
+
+The main menu's Intro / Sneak Peek item plays `INTR0.VQA` and then `INTR1.VQA` for each of those files that is available, followed by `SIZZLE1.VQA`. If neither file is available, it plays `INTRO.VQA` before `SIZZLE1.VQA`. A missing movie is skipped and does not stop the rest of the sequence or return to the menu early.
+
+`SIZZLE1.VQA` is the only one of these movies read from outside an archive: a loose copy plays in place of an archived one. [VQA video](/formats/vqa/#finding-the-file) covers how the files are found.

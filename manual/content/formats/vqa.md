@@ -29,7 +29,7 @@ A `.VQA` file holds vector-quantized video and, optionally, a sound track, store
 
 ## Registering a movie
 
-Settings that name a movie, such as a scenario's [`Intro`](/keys/intro/) or a campaign's [`FinalMovie`](/keys/finalmovie/), accept only names registered in the `[Movies]` section of `ART.INI` or `ARTFS.INI`. Each value is one movie name without its extension. The game adds `.VQA` when it plays the movie.
+Settings that name a movie, such as a scenario's [`Intro`](/keys/intro/), a campaign's [`IntroMovie`](/keys/intromovie/) or a campaign's [`FinalMovie`](/keys/finalmovie/), accept only names registered in the `[Movies]` section of `ART.INI` or `ARTFS.INI`. Each value is one movie name without its extension. The game adds `.VQA` when it plays the movie.
 
 ```ini title="art.ini"
 [Movies]
@@ -53,7 +53,7 @@ These movies are named by file name, so `[Movies]` has no effect on them:
 - The startup movies.
 - The score screen movie.
 - The main menu's intro movies.
-- A campaign's [introduction movie](/systems/campaign-progression/#the-campaign-level-number), which plays before its first mission's briefing.
+- The [campaign introduction fallback](/systems/campaign-progression/#the-campaign-level-number), `INTR<n>.VQA` or `INTRO.VQA`, which plays before a campaign's first mission briefing when the campaign does not set `IntroMovie=`.
 - The movies of the graphical menus and the map-selection screen.
 
 :::danger[Keep movie names to 15 characters]
@@ -64,7 +64,7 @@ The game builds a registered movie's file name in a 20-byte buffer that holds th
 
 Put movies in a [MIX archive](/formats/mix/). A loose `.VQA` file in a game folder passes the check that the movie exists, but the game reads movies only from archives, so a loose movie does not play. When a movie exists both loose and in an archive, the archived copy plays.
 
-`SIZZLE1.VQA`, which the main menu's intro choice plays after the side's intro, is the one exception. The game reads it like any other file, so a loose copy plays and is used in place of an archived one.
+`SIZZLE1.VQA`, which the main menu's intro choice plays after the side intros, is the one exception. The game reads it like any other file, so a loose copy plays and is used in place of an archived one.
 
 :::caution[Keep movies out of cached archives]
 A movie inside an archive the game caches at startup does not play. Among the patch and expansion archives, put movies in `PATCH.MIX` or an `EXPAND` archive, which are not cached, and not in `PCACHE.MIX` or an `ECACHE` archive, which are. [MIX archives](/formats/mix/#caching) lists which archives the game caches.
