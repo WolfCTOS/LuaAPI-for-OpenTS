@@ -1318,6 +1318,9 @@ void EventClass::Execute_MEGAMISSION(void)
 			foot->ArchiveTarget = NULL;
 		}
 		if (q && foot != NULL) {
+			if (techno->RTTI == RTTI_AIRCRAFT) {
+				techno->Assign_Target(NULL);
+			}
 			foot->Queue_Navigation_List(Data.MegaMission.Destination.As_Abstract());
 		} else {
 			if (foot != NULL) {

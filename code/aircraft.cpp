@@ -93,6 +93,7 @@
 
 #include "aircraft.h"
 
+#include "_keyboar.h"
 #include "_map.h"
 #include "_rtti.h"
 #include "_rules.h"
@@ -108,6 +109,7 @@
 #include "cell.h"
 #include "dbgprint.h"
 #include "findmake.h"
+#include "goptions.h"
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -1224,11 +1226,46 @@ ResultType AircraftClass::Take_Damage(int & damage, int distance, WarheadTypeCla
  *=============================================================================================*/
 int AircraftClass::Do_MISSION_MOVE(void)
 {
+	if (Apply_Queued_Move()) {
+		Status = 0;
+		return(1);
+	}
+
 	if (Class->IsCarryall) {
 		return(Do_MISSION_MOVE_Carryall());
 	}
 
 	return(Do_MISSION_MOVE_Normal());
+}
+
+
+/// <summary>
+/// Switches an aircraft to the next queued destination once it reaches the current one,
+/// keeping it in flight between queued points. A carryall first finishes reaching and
+/// picking up the unit it was sent for.
+/// </summary>
+/// <returns>bool; Was the next queued destination assigned?</returns>
+bool AircraftClass::Apply_Queued_Move(void)
+{
+	if (NavQueue.Count() <= 0 || NavCom == NULL) {
+		return(false);
+	}
+
+	if (Class->IsCarryall && NavCom->RTTI == RTTI_UNIT) {
+		return(false);
+	}
+
+	Coord dest_coord = NavCom->Center_Coord();
+	Coord here_coord = PositionCoord;
+	dest_coord.Z = 0;
+	here_coord.Z = 0;
+	if (here_coord.Distance_To(dest_coord) >= CELL_LEPTON) {
+		return(false);
+	}
+
+	NavCom = NULL;
+	Handle_Navigation_List();
+	return(NavCom != NULL);
 }
 
 
@@ -1520,6 +1557,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 				DebugString("Do_MISSION_MOVE_Carryall - LAND - Picking up cargo\n");
 				Mark(MARK_UP);
 				UnitClass * unit = Map[(Coord const &)PositionCoord].Cell_Unit(Map[(Coord const &)PositionCoord].IsUnderBridge);
+				bool picked_up = false;
 				if (unit != NULL && unit == Contact_With_Whom()) {
 					DebugString("Do_MISSION_MOVE_Carryall - LAND - Got Cell_Unit\n");
 					if (Transmit_Message(RADIO_NEED_TO_MOVE) == RADIO_ROGER) {
@@ -1528,6 +1566,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 						unit->IsOnBridge = false;
 						unit->IsInTransport = true;
 						Cargo.Attach(unit);
+						picked_up = true;
 					} else {
 						Status = VALIDATE_LZ;
 					}
@@ -1536,6 +1575,15 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 				}
 				Transmit_Message(RADIO_OVER_OUT);
 				Mark(MARK_DOWN);
+				if (picked_up && NavQueue.Count() > 0) {
+					NavCom = NULL;
+					Handle_Navigation_List();
+					if (NavCom != NULL) {
+						Status = VALIDATE_LZ;
+						IsReadyToCommence = true;
+						return(1);
+					}
+				}
 				IsReadyToCommence = true;
 				Enter_Idle_Mode();
 			}
@@ -1710,6 +1758,20 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 	}
 
 	bool result = BASECLASS::Enter_Idle_Mode(initial, resume_waypoint);
+
+	if (NavCom == NULL && NavQueue.Count() > 0) {
+		Handle_Navigation_List();
+		if (NavCom != NULL) {
+			Assign_Mission(MISSION_MOVE);
+			if (Ready_To_Commence()) {
+				Commence();
+			}
+			if (CurrentMission == MISSION_MOVE) {
+				Status = 0;
+			}
+			return(true);
+		}
+	}
 
 	MissionType mission = (House->Is_Human_Player() || Team || !Is_Weapon_Equipped()) ? MISSION_GUARD : MISSION_GUARD_AREA;
 
@@ -1962,6 +2024,12 @@ void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * t
 			Response_Move();
 		}
 	}
+
+	if (mission == MISSION_MOVE && (Keyboard->Down(Options.KeyQueueMove1) || Keyboard->Down(Options.KeyQueueMove2))) {
+		mission = MISSION_QMOVE;
+		target = NULL;
+	}
+
 	TargetClass dest(destination);
 	TargetClass targ(target);
 	Queue_Mission(TargetClass(this), mission, targ, dest);

@@ -47,6 +47,14 @@ An attacking aircraft uses the same check when it picks a cell to fire from. The
 
 A move order ends only when the aircraft has stopped moving. Entering the destination cell while still in motion does not end it. Until the aircraft stops, it keeps checking its landing zone and chooses a new one if the check fails. Carryalls use a separate move sequence, so this does not apply to them.
 
+## Queued moves
+
+Holding the queue-move key while ordering an aircraft to move submits a queued move instead of replacing its current destination. Each queued move clears the aircraft's attack target.
+
+A normal aircraft and a carryall fly to each queued point in order and switch to the next point as they reach it, without landing between points. They follow their ordinary move behavior at the last point.
+
+A carryall finishes its current pickup before it follows later queued points. If more points remain after it picks up a vehicle, it flies on to the next point with the vehicle aboard instead of entering idle mode.
+
 ## Orders during a strafing pass
 
 A strafing aircraft holds its heading from the first shot of a pass until it has flown past the target. An order to move, patrol or enter a building stops the firing at once, but the aircraft cannot turn to follow it straight away:
