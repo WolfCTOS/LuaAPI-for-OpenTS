@@ -23,6 +23,10 @@ struct UIHotkeyCommand
 	std::string Category;
 	std::string Name;
 	std::string Description;
+	bool Available = true;
+	std::string UnavailableReason;
+
+	bool operator==(UIHotkeyCommand const &) const = default;
 };
 
 
@@ -30,6 +34,8 @@ struct UIHotkeyBinding
 {
 	int Key = 0;
 	int Command = -1;
+
+	bool operator==(UIHotkeyBinding const &) const = default;
 };
 
 

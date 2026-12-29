@@ -23,6 +23,7 @@
 #include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/screens/gametip/uigametip.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/hotkeyhelp/uihotkeyhelp.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "ui/screens/mainopt/uimainopt.h"
 #include "ui/screens/mapgen/uimapgen.h"
@@ -1263,6 +1264,69 @@ TEST_CASE("the keyboard presenter lists, sorts, rebinds and resets the hotkeys")
 		CHECK_MESSAGE(reset.State.Selected == -1, "a reset reopens the first category with nothing selected");
 		CHECK_MESSAGE(reset.State.Description.empty(), "a reset reopens the first category with nothing selected");
 	}
+}
+
+
+UIHotkeyHelpState Hotkey_Help_Fixture(void)
+{
+	UIHotkeyHelpState state;
+	state.Commands = {
+		{ "Selection", "Select View", "Selects the view", true, "" },
+		{ "Interface", "Toggle Repair", "Toggles repair mode", false, "Not available in multiplayer" },
+		{ "selection", "Scatter", "Scatters the selection", true, "" },
+		{ "Interface", "Alliance", "Toggles an alliance", true, "" },
+	};
+	state.Bindings = { { 577, 0 }, { 338, 1 }, { 88, 2 } };
+	return(state);
+}
+
+
+TEST_CASE("the hotkey help presenter lists current keys and availability without running commands")
+{
+	RecordingKeyboardServiceClass service;
+	UIHotkeyHelpPresenterClass presenter(service, Hotkey_Help_Fixture());
+
+	REQUIRE_MESSAGE(presenter.State.Rows.size() == 4, "every registered command has a help row");
+	CHECK_MESSAGE(presenter.State.Rows[0].Command == 3, "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[0].Category == "Interface", "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[0].Name == "Alliance", "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[1].Command == 1, "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[1].Unavailable, "an unavailable command is marked with why it cannot run");
+	CHECK_MESSAGE(presenter.State.Rows[1].Status == "Not available in multiplayer", "an unavailable command is marked with why it cannot run");
+	CHECK_MESSAGE(presenter.State.Rows[2].Command == 2, "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[2].Key == "K88", "a bound command shows its current key");
+	CHECK_MESSAGE(presenter.State.Rows[2].Category == "selection", "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[3].Command == 0, "rows sort by category and command name");
+	CHECK_MESSAGE(presenter.State.Rows[3].Key == "K577", "a bound command shows its current key");
+
+	presenter.State.Bindings = { { 577, 0 }, { 65, 0 }, { 338, 1 }, { 88, 2 } };
+	presenter.Reload();
+	CHECK_MESSAGE(presenter.State.Rows[3].Key == "K577, K65", "a command bound to two keys shows both");
+
+	presenter.State.Bindings = { { 338, 0 }, { 88, 2 } };
+	presenter.Reload();
+	CHECK_MESSAGE(presenter.State.Rows[3].Key == "K338", "a rebound command shows its new key");
+	CHECK_MESSAGE(presenter.State.Rows[0].Unbound, "a command without a key is marked unbound");
+	CHECK_MESSAGE(presenter.State.Rows[0].Key == "Unbound", "a command without a key is marked unbound");
+	CHECK_MESSAGE(presenter.State.Rows[0].Status == "No key assigned", "a command without a key is marked unbound");
+
+	presenter.State.Bindings = { { 65, 0 }, { 65, 2 } };
+	presenter.Reload();
+	CHECK_MESSAGE(presenter.State.Rows[2].Conflict, "two commands on one key are both marked as a conflict");
+	CHECK_MESSAGE(presenter.State.Rows[2].Status == "Key conflict", "two commands on one key are both marked as a conflict");
+	CHECK_MESSAGE(presenter.State.Rows[3].Conflict, "two commands on one key are both marked as a conflict");
+	CHECK_MESSAGE(presenter.State.Rows[3].Status == "Key conflict", "two commands on one key are both marked as a conflict");
+
+	std::vector<UIHotkeyBinding> bindings = presenter.State.Bindings;
+	Drive(presenter, "select", 0);
+	Drive(presenter, "execute", 0);
+	Drive(presenter, "assign", 0);
+	CHECK_MESSAGE(!presenter.Closed, "help intents run no command");
+	CHECK_MESSAGE(presenter.State.Bindings == bindings, "help changes no binding");
+	CHECK_MESSAGE(service.Calls.empty(), "help changes no binding");
+
+	Drive(presenter, "close");
+	CHECK_MESSAGE(presenter.Closed, "Close closes the help");
 }
 
 
@@ -3088,6 +3152,81 @@ void Test_Keyboard_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 		REQUIRE_MESSAGE(presenter.Result.has_value(), "Escape in the capture element cancels the screen without saving");
 		CHECK_MESSAGE(*presenter.Result == UI_RESULT_CANCELLED, "Escape in the capture element cancels the screen without saving");
 		CHECK_MESSAGE(service.Calls.size() == 1, "Escape in the capture element cancels the screen without saving");
+
+		view->Release();
+		context.Update();
+	}
+}
+
+
+void Test_Hotkey_Help_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	int problems = system.Problems;
+
+	{
+		RecordingKeyboardServiceClass service;
+		UIHotkeyHelpPresenterClass presenter(service, Hotkey_Help_Fixture());
+		std::unique_ptr<UIViewClass> view = UI_Hotkey_Help_View(presenter);
+
+		CHECK_MESSAGE(Rml(*view).Prepare(context), "the hotkey help view prepares against the test context");
+		view->Show(true);
+		view->Sync();
+		context.Update();
+		context.Render();
+		CHECK_MESSAGE(system.Problems == problems, "the hotkey help screen raises no RmlUi warning or error");
+
+		Rml::ElementDocument * document = Rml(*view).Document();
+		std::vector<Rml::Element *> rows = Visible_Rows(document, "commands");
+		REQUIRE_MESSAGE(rows.size() == 4, "the help lists every command");
+		CHECK_MESSAGE(rows[0]->GetInnerRML().find("Alliance") != std::string::npos, "each row names its command");
+		CHECK_MESSAGE(rows[0]->IsClassSet("unbound"), "an unbound command is marked in the list");
+		CHECK_MESSAGE(rows[0]->GetInnerRML().find("Unbound") != std::string::npos, "an unbound command says it has no key");
+		CHECK_MESSAGE(rows[1]->IsClassSet("unavailable"), "an unavailable command is marked in the list");
+		CHECK_MESSAGE(rows[1]->GetInnerRML().find("Not available in multiplayer") != std::string::npos, "an unavailable command says why it cannot run");
+		CHECK_MESSAGE(rows[2]->GetInnerRML().find("K88") != std::string::npos, "a bound command shows its key");
+		CHECK_MESSAGE(rows[3]->GetInnerRML().find("K577") != std::string::npos, "a bound command shows its key");
+
+		Click(context, rows[2]);
+		presenter.Drain();
+		CHECK_MESSAGE(!presenter.Closed, "clicking a help row runs no command");
+		CHECK_MESSAGE(service.Calls.empty(), "clicking a help row changes nothing");
+
+		presenter.State.Bindings = { { 65, 0 }, { 65, 2 } };
+		presenter.Reload();
+		view->Sync();
+		context.Update();
+
+		rows = Visible_Rows(document, "commands");
+		REQUIRE_MESSAGE(rows.size() == 4, "the list stays complete after a rebind");
+		CHECK_MESSAGE(rows[2]->IsClassSet("conflict"), "conflicting bindings are marked in the list");
+		CHECK_MESSAGE(rows[3]->IsClassSet("conflict"), "conflicting bindings are marked in the list");
+		CHECK_MESSAGE(rows[3]->GetInnerRML().find("K65") != std::string::npos, "a rebound command shows its new key in the list");
+
+		Rml::Element * close = document->GetElementById("close");
+		REQUIRE_MESSAGE(close != nullptr, "the help has a Close button");
+		Click(context, close);
+		presenter.Drain();
+		CHECK_MESSAGE(presenter.Closed, "the Close button closes the help");
+
+		view->Release();
+		context.Update();
+	}
+
+	{
+		RecordingKeyboardServiceClass service;
+		UIHotkeyHelpPresenterClass presenter(service, Hotkey_Help_Fixture());
+		std::unique_ptr<UIViewClass> view = UI_Hotkey_Help_View(presenter);
+
+		CHECK_MESSAGE(Rml(*view).Prepare(context), "a second hotkey help view prepares");
+		view->Show(true);
+		view->Sync();
+		context.Update();
+
+		context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+		context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+		context.Update();
+		presenter.Drain();
+		CHECK_MESSAGE(presenter.Closed, "Escape closes the help");
 
 		view->Release();
 		context.Update();
@@ -5535,6 +5674,12 @@ TEST_CASE_FIXTURE(DocumentFixture, "the display screen")
 TEST_CASE_FIXTURE(DocumentFixture, "the keyboard screen")
 {
 	Test_Keyboard_Screen(*context, system);
+}
+
+
+TEST_CASE_FIXTURE(DocumentFixture, "the hotkey help screen")
+{
+	Test_Hotkey_Help_Screen(*context, system);
 }
 
 

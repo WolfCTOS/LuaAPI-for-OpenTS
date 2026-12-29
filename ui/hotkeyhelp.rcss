@@ -1,0 +1,162 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+
+/* The panel stays up while the game runs, so clicks outside the frame go to the map. */
+body
+{
+	pointer-events: none;
+}
+
+#reveal
+{
+	width: 640dp;
+	height: 391dp;
+	top: 50%;
+	margin-top: -195dp;
+	pointer-events: auto;
+}
+
+#content
+{
+	position: relative;
+	height: 100%;
+	padding: 0;
+}
+
+#content > *
+{
+	position: absolute;
+}
+
+#title
+{
+	left: 33dp;
+	top: 14dp;
+	width: 200dp;
+	height: 17dp;
+	line-height: 17dp;
+	white-space: nowrap;
+}
+
+#summary
+{
+	left: 233dp;
+	top: 14dp;
+	width: 374dp;
+	height: 17dp;
+	font-family: dlg-sans;
+	font-size: 13dp;
+	line-height: 17dp;
+	text-align: right;
+	color: #4eb6dc;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+#headings
+{
+	left: 33dp;
+	top: 41dp;
+	width: 574dp;
+	height: 14dp;
+	display: flex;
+	font-family: dlg-sans;
+	font-size: 12dp;
+	line-height: 14dp;
+	color: #4eb6dc;
+	white-space: nowrap;
+}
+
+#headings span, #commands .row > span
+{
+	display: block;
+	overflow: hidden;
+}
+
+.c-key
+{
+	width: 96dp;
+}
+
+.c-name
+{
+	flex: 1 1 0;
+	min-width: 0;
+	padding-left: 2dp;
+}
+
+.c-category
+{
+	width: 80dp;
+}
+
+.c-status
+{
+	width: 150dp;
+}
+
+#commands
+{
+	left: 33dp;
+	top: 58dp;
+	width: 574dp;
+	height: 264dp;
+	tab-index: none;
+	focus: none;
+}
+
+#commands .rows
+{
+	background-color: #000000c8;
+}
+
+#commands .item
+{
+	display: flex;
+	height: 16dp;
+	line-height: 16dp;
+	padding: 0 2dp 0 4dp;
+	font-family: dlg-sans;
+	font-size: 12dp;
+	white-space: nowrap;
+	color: #70ff00;
+}
+
+#commands .item .c-name
+{
+	white-space: nowrap;
+}
+
+#commands .item.unbound .c-key, #commands .item.unbound .c-status
+{
+	color: #848a84;
+}
+
+#commands .item.unavailable
+{
+	color: #848a84;
+}
+
+#commands .item.unavailable .c-status
+{
+	color: #f8f800;
+}
+
+#commands .item.conflict .c-status
+{
+	color: #ff4040;
+}
+
+#close
+{
+	left: 513dp;
+	bottom: 9dp;
+	width: 94dp;
+}

@@ -168,6 +168,7 @@
 #include "tube.h"
 #include "tutorial.h"
 #include "ui/screens/diplomacy/uidiplomacy.h"
+#include "ui/screens/hotkeyhelp/uihotkeyhelp.h"
 #include "ui/uishell.h"
 #include "uitooltip.h"
 #include "unit.h"
@@ -1089,6 +1090,7 @@ void Clear_Scenario(void)
 	Sync_Recorder_Disarm();
 	StateHash::Clear_Start();
 	UI_Diplomacy_Close();
+	UI_Hotkey_Help_Close();
 
 	int index;
 

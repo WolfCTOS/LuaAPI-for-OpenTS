@@ -115,6 +115,9 @@ void UI_Keyboard_State(UIKeyboardState & state)
 		entry.Name = (name != NULL) ? name : "";
 		char const * description = command->Get_Description();
 		entry.Description = (description != NULL) ? description : "";
+		entry.Available = Command_Is_Available(*command);
+		char const * reason = Command_Unavailable_Reason(*command);
+		entry.UnavailableReason = (reason != NULL) ? reason : "";
 		state.Commands.push_back(entry);
 	}
 

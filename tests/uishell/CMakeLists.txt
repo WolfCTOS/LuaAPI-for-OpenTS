@@ -34,6 +34,7 @@ opents_add_test(UIShell
         ui/screens/gamectrl/uigamectrl.cpp
         ui/screens/gametip/uigametip.cpp
         ui/screens/gameopt/uigameopt.cpp
+        ui/screens/hotkeyhelp/uihotkeyhelp.cpp
         ui/screens/keyboard/uikeyboard.cpp
         ui/screens/mainopt/uimainopt.cpp
         ui/screens/desync/uidesync.cpp

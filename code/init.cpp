@@ -185,6 +185,7 @@
 #include "tutorial.h"
 #include "ui/screens/campaign/uicampaign.h"
 #include "ui/screens/diplomacy/uidiplomacy.h"
+#include "ui/screens/hotkeyhelp/uihotkeyhelp.h"
 #include "ui/screens/menu/uimenu.h"
 #include "ui/screens/version/uiversion.h"
 #include "ui/uienginehost.h"
@@ -3582,6 +3583,12 @@ class DiplomacyCommandClass : public CommandClass
 		virtual char const * Get_Description(void) const override {
 			return(Fetch_String(TXT_DIPLOMACY_DESC));
 		}
+		virtual bool Is_Available(void) const override {
+			return(Session.Type != GAME_NORMAL);
+		}
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Session.Type == GAME_NORMAL ? "Not available in campaign" : nullptr);
+		}
 
 		virtual void Execute(void) const override {
 			UI_Diplomacy_Toggle();
@@ -5092,18 +5099,36 @@ class RepeatLastAircraftCommandClass : public CommandClass
 
 
 /// <summary>
+/// Why a quick save or load may not run, or null when it may.
+/// </summary>
+static char const * Quick_Save_Unavailable_Reason(void)
+{
+	if (!ScenarioActive || Scen == NULL) {
+		return("Not in a game");
+	}
+	if (Scen->IsInputLocked) {
+		return("Input is locked");
+	}
+	if (PlayerPtr == NULL) {
+		return("Not in a game");
+	}
+	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
+		return("Not available in multiplayer");
+	}
+	if (PlayerPtr->IsToWin || PlayerPtr->IsToLose || PlayerPtr->IsToDie) {
+		return("The game is ending");
+	}
+	return(nullptr);
+}
+
+
+/// <summary>
 /// Whether a quick save or load may run: a campaign or skirmish game in play that is not
 /// being won or lost, with the player's input unlocked.
 /// </summary>
 static bool Quick_Save_Allowed(void)
 {
-	if (!ScenarioActive || Scen->IsInputLocked) {
-		return(false);
-	}
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
-		return(false);
-	}
-	return(!PlayerPtr->IsToWin && !PlayerPtr->IsToLose && !PlayerPtr->IsToDie);
+	return(Quick_Save_Unavailable_Reason() == nullptr);
 }
 
 
@@ -5121,6 +5146,12 @@ class QuickSaveCommandClass : public CommandClass
 		}
 		virtual char const * Get_Description(void) const override {
 			return(Fetch_String(TXT_QUICK_SAVE_DESC));
+		}
+		virtual bool Is_Available(void) const override {
+			return(Quick_Save_Unavailable_Reason() == nullptr);
+		}
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Quick_Save_Unavailable_Reason());
 		}
 
 		virtual void Execute(void) const override {
@@ -5145,6 +5176,12 @@ class QuickLoadCommandClass : public CommandClass
 		}
 		virtual char const * Get_Description(void) const override {
 			return(Fetch_String(TXT_QUICK_LOAD_DESC));
+		}
+		virtual bool Is_Available(void) const override {
+			return(Quick_Save_Unavailable_Reason() == nullptr);
+		}
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Quick_Save_Unavailable_Reason());
 		}
 
 		virtual void Execute(void) const override {
@@ -5172,6 +5209,10 @@ class IncreaseGameSpeedCommandClass : public CommandClass
 		virtual char const * Get_Display_Name(void) const override { return (Fetch_String(TXT_INCREASE_GAME_SPEED)); }
 		virtual char const * Get_Category(void) const override { return (Fetch_String((TXT_INTERFACE))); }
 		virtual char const * Get_Description(void) const override { return (Fetch_String(TXT_INCREASE_GAME_SPEED_DESC)); }
+		virtual bool Is_Available(void) const override { return(!Session.Is_Network_Game()); }
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Session.Is_Network_Game() ? "Not available in multiplayer" : nullptr);
+		}
 
 		virtual void Execute(void) const override
 		{
@@ -5192,6 +5233,10 @@ class DecreaseGameSpeedCommandClass : public CommandClass
 		virtual char const * Get_Display_Name(void) const override { return (Fetch_String(TXT_DECREASE_GAME_SPEED)); }
 		virtual char const * Get_Category(void) const override { return (Fetch_String((TXT_INTERFACE))); }
 		virtual char const * Get_Description(void) const override { return (Fetch_String(TXT_DECREASE_GAME_SPEED_DESC)); }
+		virtual bool Is_Available(void) const override { return(!Session.Is_Network_Game()); }
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Session.Is_Network_Game() ? "Not available in multiplayer" : nullptr);
+		}
 
 		virtual void Execute(void) const override
 		{
@@ -5221,6 +5266,12 @@ class ChatToAllCommandClass : public CommandClass
 		virtual char const * Get_Description(void) const override {
 			return(Fetch_String(TXT_CHAT_TO_ALL_DESC));
 		}
+		virtual bool Is_Available(void) const override {
+			return(Session.Is_Network_Game());
+		}
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Session.Is_Network_Game() ? nullptr : "Only in multiplayer games");
+		}
 
 		virtual void Execute(void) const override {
 			Chat_Begin(ChatScopeType::Everyone);
@@ -5242,6 +5293,12 @@ class ChatToAlliesCommandClass : public CommandClass
 		}
 		virtual char const * Get_Description(void) const override {
 			return(Fetch_String(TXT_CHAT_TO_ALLIES_DESC));
+		}
+		virtual bool Is_Available(void) const override {
+			return(Session.Is_Network_Game());
+		}
+		virtual char const * Get_Unavailable_Reason(void) const override {
+			return(Session.Is_Network_Game() ? nullptr : "Only in multiplayer games");
 		}
 
 		virtual void Execute(void) const override {
@@ -5300,6 +5357,28 @@ class DeleteWaypointCommandClass : public CommandClass
 				Map.DraggedWaypoint = NULL;
 				Show_Mouse();
 			}
+		}
+};
+
+
+class HotkeyHelpCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const override {
+			return("HotkeyHelp");
+		}
+		virtual char const * Get_Display_Name(void) const override {
+			return(Fetch_String(TXT_HOTKEY_HELP));
+		}
+		virtual char const * Get_Category(void) const override {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const override {
+			return(Fetch_String(TXT_HOTKEY_HELP_DESC));
+		}
+
+		virtual void Execute(void) const override {
+			UI_Hotkey_Help_Toggle();
 		}
 };
 
@@ -5490,6 +5569,8 @@ static void Init_Commands(void)
 	const CommandClass * delwpcmd = new DeleteWaypointCommandClass;
 	AllCommands.Add(delwpcmd);
 
+	AllCommands.Add(new HotkeyHelpCommandClass);
+
 	Init_Hotkeys();
 
 	if (HotkeyCommands.Is_Present(KN_DELETE)) {
@@ -5566,7 +5647,9 @@ void Execute_Command(char const * name)
 {
 	for (int command = 0; command < AllCommands.Count(); command++) {
 		if (strcmp(AllCommands[command]->Get_Unique_Name(), name) == 0) {
-			AllCommands[command]->Execute();
+			if (Command_Is_Available(*AllCommands[command])) {
+				AllCommands[command]->Execute();
+			}
 			break;
 		}
 	}

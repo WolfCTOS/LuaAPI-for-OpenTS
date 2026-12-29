@@ -1,0 +1,35 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Hotkey Help</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="hotkeyhelp.rcss"/>
+</head>
+<body template="dialog" data-model="hotkeyhelp">
+	<p id="title">[[TXT_HOTKEY_HELP]]</p>
+	<p id="summary">{{summary}}</p>
+	<div id="headings">
+		<span class="c-key">Key</span>
+		<span class="c-name">Command</span>
+		<span class="c-category">Category</span>
+		<span class="c-status">Status</span>
+	</div>
+	<div id="commands" class="list"><div class="rows">
+		<div class="item row" data-for="row : rows" data-class-unavailable="row.unavailable" data-class-unbound="row.unbound" data-class-conflict="row.conflict">
+			<span class="c-key">{{row.key}}</span>
+			<span class="c-name">{{row.name}}</span>
+			<span class="c-category">{{row.category}}</span>
+			<span class="c-status">{{row.status}}</span>
+		</div>
+	</div></div>
+	<button id="close" data-event-click="queue('close')">Close</button>
+</body>
+</rml>

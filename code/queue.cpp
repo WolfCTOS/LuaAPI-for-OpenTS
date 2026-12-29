@@ -165,6 +165,7 @@
 #include "trigtype.h"
 #include "tube.h"
 #include "ui/screens/diplomacy/uidiplomacy.h"
+#include "ui/screens/hotkeyhelp/uihotkeyhelp.h"
 #include "ui/screens/reconnect/uireconnect.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -1505,6 +1506,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 		Call_Back();
 		if (!first_time && SpecialDialog == SDLG_NONE && reconnect_dlg==0) {
 			UI_Diplomacy_Update();
+			UI_Hotkey_Help_Update();
 			UIShell.Tick();
 			Map.Input(input, x, y);
 			if (input)
@@ -2218,6 +2220,7 @@ static int Process_Reconnect_Dialog(CDTimerClass<SystemTimerClass> *timeout_time
 		}
 
 		UI_Diplomacy_Close();
+		UI_Hotkey_Help_Close();
 		ReconnectBox.Show(Reconnect_Notice(their, num_conn, (int)(*timeout_timer / TIMER_SECOND)));
 		return(0);
 	}
