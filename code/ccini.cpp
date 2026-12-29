@@ -1039,15 +1039,24 @@ SuperWeaponType CCINIClass::Get_SuperWeaponType(char const * section, char const
 /// if the name is not recognized.</returns>
 VoxType CCINIClass::Get_VoxType(char const * section, char const * entry, VoxType defvalue) const
 {
-	char buffer[32];
+	char buffer[SPEECH_NAME_MAX + 1];
 
-	Get_String(section, entry, defvalue != VOX_NONE ? Speech[defvalue] : NULL, buffer, sizeof(buffer));
-	for (int index = 0; index < ARRAY_SIZE(Speech); index++) {
-		if (!strcmpi(buffer, Speech[index])) {
-			return(VoxType)(index);
-		}
-	}
-	return(VOX_NONE);
+	Get_String(section, entry, defvalue != VOX_NONE ? Speech_Builtin_File(defvalue) : NULL, buffer, sizeof(buffer));
+	return(Speech_From_Builtin_Name(buffer));
+}
+
+
+/// <summary>
+/// Fetches an announcement name from the INI database.
+/// Accepts a stable registry name, a historical speech file name or a legacy speech
+/// number, and returns the canonical announcement name. An empty value or "none" means
+/// no announcement, and an unknown name is returned so that playback reports it.
+/// </summary>
+/// <returns>The announcement name, or an empty string for none.</returns>
+std::string CCINIClass::Get_SpeechName(char const * section, char const * entry, char const * defvalue) const
+{
+	std::string value = Get_String(section, entry, defvalue);
+	return(Speech_Resolve_Reference(value.c_str()));
 }
 
 

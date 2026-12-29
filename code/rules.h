@@ -46,6 +46,7 @@
 #include "mission.hh"
 
 #include <array>
+#include <string>
 #include <vector>
 
 class AircraftTypeClass;
@@ -2333,7 +2334,7 @@ class RulesClass
 		/*
 		 * EVA announcement when a unit is promoted.
 		 */
-		VoxType VoxUnitPromoted;
+		std::string VoxUnitPromoted;
 
 		/*
 		 * The number of frames that a newly promoted unit will flash for.

@@ -19,6 +19,7 @@
 #include "mission.h"
 #include "quarry.h"
 #include "teamtype.h"
+#include "vox.h"
 
 #include "need.hh"
 #include "target.hh"
@@ -26,6 +27,7 @@
 #include "unload.hh"
 
 #include <cstdio>
+#include <string>
 
 #ifdef _DEBUG
 /*
@@ -171,18 +173,26 @@ char const * const UnloadTypeNames[UNLOAD_COUNT] = {
 void TeamMissionClass::Fill_In(char const * entry)
 {
 	if (entry != NULL) {
+		std::string line(entry);
+		std::size_t const comma = line.find(',');
+		std::string const mission_text = comma == std::string::npos ? line : line.substr(0, comma);
+		std::string const value_text = comma == std::string::npos ? std::string() : line.substr(comma + 1);
 
-		TeamMissionType tmission;
-		int value;
-
-		sscanf(entry, "%d,%d", &tmission, &value);
-
-		if (tmission == TMISSION_MOVECELL && NewINIFormat < 4) {
-			value = (value % 128) + ((value / 128) * 1000);
-		}
-
+		TeamMissionType tmission = (TeamMissionType)atoi(mission_text.c_str());
 		Mission = tmission;
-		Data.Value = value;
+		SpeechName.clear();
+		if (tmission == TMISSION_PLAY_SPEECH) {
+			// Old maps and team data store the speech number; the reader translates it
+			// to its historical name.
+			SpeechName = Speech_Resolve_Reference(value_text.c_str());
+			Data.Value = 0;
+		} else {
+			int value = atoi(value_text.c_str());
+			if (tmission == TMISSION_MOVECELL && NewINIFormat < 4) {
+				value = (value % 128) + ((value / 128) * 1000);
+			}
+			Data.Value = value;
+		}
 	}
 }
 
@@ -198,7 +208,11 @@ void TeamMissionClass::Fill_In(char const * entry)
 int TeamMissionClass::Build_INI_Entry(char * ptr) const
 {
 	if (ptr != NULL) {
-		sprintf(ptr, "%d,%d", Mission, Data.Value);
+		if (Mission == TMISSION_PLAY_SPEECH) {
+			sprintf(ptr, "%d,%s", Mission, SpeechName.empty() ? "none" : SpeechName.c_str());
+		} else {
+			sprintf(ptr, "%d,%d", Mission, Data.Value);
+		}
 		return(strlen(ptr));
 	}
 

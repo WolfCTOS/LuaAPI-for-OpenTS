@@ -15,4 +15,6 @@ The line plays for the local player's weapon when its countdown starts from a fu
 
 A [`ManualControl=yes`](/keys/manualcontrol/) weapon stops its countdown when it is granted and after each shot, so only the weed pool plays the line for it. A [`UseChargeDrain=yes`](/keys/usechargedrain/) weapon plays it only when a structure or a plug grants it.
 
-No line plays when a trigger action or a crate grants the weapon, when a weapon granted during a power shortfall arrives suspended, or when a suspended weapon resumes. An unrecognized speech name gives the weapon no line.
+No line plays when a trigger action or a crate grants the weapon, when a weapon granted during a power shortfall arrives suspended, or when a suspended weapon resumes.
+
+The value is an announcement name from [EVA.INI](/formats/eva-ini/). A historical speech file name or a legacy speech number is also accepted and stored as the matching announcement name. An unrecognized announcement name gives the weapon no line.

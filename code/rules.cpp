@@ -621,7 +621,7 @@ RulesClass::RulesClass(void) :
 	HunterSeekerEmergeSpeed(0),
 	UpgradeVeteranSound(VOC_NONE),
 	UpgradeEliteSound(VOC_NONE),
-	VoxUnitPromoted(VOX_NONE),
+	VoxUnitPromoted(SPEECH_NONE),
 	VeteranFlashTimer(0),
 	EliteFlashTimer(0),
 	ComesNearWaypointDistance(CELL_LEPTON_W * 5),
@@ -1027,7 +1027,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 
 		UpgradeVeteranSound = ini.Get_VocType(AUDIOVISUAL, "UpgradeVeteranSound", UpgradeVeteranSound);
 		UpgradeEliteSound = ini.Get_VocType(AUDIOVISUAL, "UpgradeEliteSound", UpgradeEliteSound);
-		VoxUnitPromoted = ini.Get_VoxType(AUDIOVISUAL, "VoxUnitPromoted", VoxUnitPromoted);
+		VoxUnitPromoted = ini.Get_SpeechName(AUDIOVISUAL, "VoxUnitPromoted", VoxUnitPromoted.c_str());
 		VeteranFlashTimer = ini.Get_Int(AUDIOVISUAL, "VeteranFlashTimer", VeteranFlashTimer);		
 		EliteFlashTimer = ini.Get_Int(AUDIOVISUAL, "EliteFlashTimer", EliteFlashTimer);
 

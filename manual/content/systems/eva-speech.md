@@ -7,9 +7,11 @@ keys: [VoiceVolume]
 
 Every line spoken during a game goes through one queue and plays one at a time. That includes EVA's announcements and the lines that [Play speech](/mapping/actions/taction-play-speech/) asks for. Up to eight lines can wait in the queue.
 
-When a line is requested while nothing is speaking or waiting, the game waits about a second before playing it. The other lines an event requests over the next few frames join the queue during that second. After each line ends, the next one waits half a second.
+Announcements are requested by name. The built-in names are used when no [EVA.INI](/formats/eva-ini/) custom list exists; a custom list replaces every built-in announcement. [EVA.INI](/formats/eva-ini/) gives the list syntax, name rules and side fallbacks.
 
-A line whose file cannot be opened is skipped, and the next waiting line plays in its place.
+A requested name that is not in the active registry plays nothing and writes a limited diagnostic to the debug log. It never plays another announcement in place of the missing one. A known announcement whose audio file cannot be opened is a separate case: the line is skipped, and the next waiting line plays in its place.
+
+When a line is requested while nothing is speaking or waiting, the game waits about a second before playing it. The other lines an event requests over the next few frames join the queue during that second. After each line ends, the next one waits half a second.
 
 A line can also be requested to play at once. It ends the one-second wait and goes ahead of the ordinary waiting lines, but it does not cut a line that is already speaking, and it still waits out the half-second gap. The incoming-transmission call that opens a radar movie is requested this way.
 
@@ -28,15 +30,23 @@ A line that is speaking or already waiting is not added again. When all eight pl
 Stopping speech empties the queue and cuts the line that is speaking. It happens when:
 
 - a mission is lost, once every waiting line has played or about five seconds pass;
-- a scenario or saved game loads, because the game switches speech files.
+- a scenario or saved game loads, because the game switches speech files and clears pending speech.
 
 Aborting a game stops speech at once. EVA then announces the exit, and speech stops again when that line ends or after about five seconds. While EVA is turned off, no exit announcement plays.
 
 ## Turning EVA off
 
-An EVA line is one whose file name starts with `00-` or `01-`. [Disable Speech](/mapping/actions/taction-disable-speech/) keeps new EVA lines out of the queue until [Enable Speech](/mapping/actions/taction-enable-speech/) lets them in again. Other lines are still queued, and lines already waiting or speaking still play.
+An announcement is an EVA line when its registry name starts with `EVA_`, ignoring case, or when its default `Sound=` file name starts with `00-` or `01-`. The `Category=` key in EVA.INI does not decide this.
+
+[Disable Speech](/mapping/actions/taction-disable-speech/) keeps new EVA lines out of the queue until [Enable Speech](/mapping/actions/taction-enable-speech/) lets them in again. Other lines are still queued, and lines already waiting or speaking still play.
 
 Each scenario starts with EVA enabled. A saved game restores the setting it had when it was saved.
+
+## Saved games
+
+A saved game carries the active announcement names and their sound mappings and restores them before saved rules, types or objects use them. Pending speech is never saved, so loading a save never plays lines that were waiting or speaking before the save.
+
+Old map trigger actions and team data that store a speech number are translated to the historical built-in name of that number when loaded. If the active custom list omits that name, the line stays silent.
 
 ## Volume
 

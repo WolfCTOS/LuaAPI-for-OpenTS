@@ -30,6 +30,8 @@ source_files:
   - code/unittype.cpp
   - code/ambient.cpp
   - code/voc.cpp
+  - code/vox.cpp
+  - code/voxini.cpp
 ---
 
 A saved game is a file in a format specific to OpenTS: `.SAV` for campaigns and skirmishes, and `.NET` for [games against other machines](#numbered-multiplayer-saves). Each file begins with a fixed header and a table of the details the load dialog lists a save by. The game state follows as one block, compressed when compression makes it smaller. The load dialog reads only the header and the table to list a save.
@@ -108,7 +110,9 @@ No save is written while a load is pending. A machine that cannot load the save 
 
 The listing table holds the description shown in the list, the player's house, the campaign and scenario numbers, and the game type. It also holds three timestamps, all set to the time of the save, a game-version field that is always 1, the program name `SUN.EXE`, and the OpenTS version stamp described in [What is checked](#what-is-checked). The header holds the version of the file format itself. The load dialog lists saves newest first by the file's last-modified time, not by these timestamps.
 
-The game state is a fixed sequence of records, written and read in the same order. It opens with the scenario, the environment, the rules, the animation types and the map. The global values and the lists of the other type definitions and runtime objects follow, and outside a campaign the game options come last. Each list stores its length ahead of its members, and each member stores its fields one by one, so the file does not depend on how objects are laid out in memory.
+The game state is a fixed sequence of records, written and read in the same order. It opens with the scenario, the active [EVA.INI](/formats/eva-ini/) announcement names and sound mappings, the environment, the rules, the animation types and the map. The global values and the lists of the other type definitions and runtime objects follow, and outside a campaign the game options come last. Each list stores its length ahead of its members, and each member stores its fields one by one, so the file does not depend on how objects are laid out in memory.
+
+The saved announcement registry is restored before the rules or any saved object reads a speech name. Pending speech in the queue is not stored, so loading a save never plays lines that were waiting or speaking before the save.
 
 The type definitions are stored in the save. A loaded game therefore uses the rules types it was saved with, not those in the current rules files. Artwork is not stored: once a type is restored, its shapes and voxel models are loaded again from the game's files, so a save loaded against changed files shows the current artwork.
 

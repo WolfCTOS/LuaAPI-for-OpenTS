@@ -63,10 +63,10 @@ SuperWeaponType Special_From_Name(char const * name)
 /// <param name="ininame">The rules section this super weapon is declared by.</param>
 SuperWeaponTypeClass::SuperWeaponTypeClass(char const * ininame) :
 	BASECLASS(ininame),
-	VoxRecharge(VOX_NONE),
-	VoxCharging(VOX_NONE),
-	VoxImpatient(VOX_NONE),
-	VoxSuspend(VOX_NONE),
+	VoxRecharge(SPEECH_NONE),
+	VoxCharging(SPEECH_NONE),
+	VoxImpatient(SPEECH_NONE),
+	VoxSuspend(SPEECH_NONE),
 	Type(SUPER_NONE),
 	Weapon(NULL),
 	RechargeTime(4500),
@@ -203,10 +203,10 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 
 		Weapon = TGet_Class(ini, IniName, "WeaponType", Weapon);
 
-		VoxRecharge = ini.Get_VoxType(IniName, "RechargeVoice", VoxRecharge);
-		VoxCharging = ini.Get_VoxType(IniName, "ChargingVoice", VoxCharging);
-		VoxImpatient = ini.Get_VoxType(IniName, "ImpatientVoice", VoxImpatient);
-		VoxSuspend = ini.Get_VoxType(IniName, "SuspendVoice", VoxSuspend);
+		VoxRecharge = ini.Get_SpeechName(IniName, "RechargeVoice", VoxRecharge.c_str());
+		VoxCharging = ini.Get_SpeechName(IniName, "ChargingVoice", VoxCharging.c_str());
+		VoxImpatient = ini.Get_SpeechName(IniName, "ImpatientVoice", VoxImpatient.c_str());
+		VoxSuspend = ini.Get_SpeechName(IniName, "SuspendVoice", VoxSuspend.c_str());
 
 		Action = ini.Get_ActionType(IniName, "Action", Action);
 		IsPowered = ini.Get_Bool(IniName, "IsPowered", IsPowered);

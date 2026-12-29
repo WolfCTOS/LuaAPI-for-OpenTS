@@ -295,7 +295,7 @@ bool SuperClass::Recharge(bool player)
 #endif
 
 		if (player) {
-			Speak(Class->VoxCharging);
+			Speak(Class->VoxCharging.c_str());
 		}
 		return(true);
 	}
@@ -447,7 +447,7 @@ bool SuperClass::AI(bool player)
 				} else {
 					IsReady = true;
 					if (player) {
-						Speak(Class->VoxRecharge);
+						Speak(Class->VoxRecharge.c_str());
 					}
 					return(true);
 				}
@@ -522,9 +522,9 @@ int SuperClass::Anim_Stage(void) const
 void SuperClass::Impatient_Click(void) const
 {
 	if (!Control.Is_Active()) {
-		Speak(Class->VoxSuspend);
+		Speak(Class->VoxSuspend.c_str());
 	} else {
-		Speak(Class->VoxImpatient);
+		Speak(Class->VoxImpatient.c_str());
 	}
 }
 
@@ -554,7 +554,7 @@ void SuperClass::Forced_Charge(bool player)
 		Control = 0;
 //		IsSuspended = false;
 		if (player) {
-			Speak(Class->VoxRecharge);
+			Speak(Class->VoxRecharge.c_str());
 		}
 		if (Class->UseChargeDrain) {
 			ChargeDrainState = READY;

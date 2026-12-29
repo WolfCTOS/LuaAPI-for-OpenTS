@@ -13,6 +13,7 @@ source_files:
   - code/tutorial.cpp
   - code/themeini.cpp
   - code/vocini.cpp
+  - code/voxini.cpp
   - code/spawnerconfig.cpp
   - code/scenario.cpp
   - code/house.cpp
@@ -29,6 +30,8 @@ related:
     id: sound-ini
   - type: format
     id: theme-ini
+  - type: format
+    id: eva-ini
 ---
 
 Many OpenTS features follow Vinifera and read the same keys, so most settings a Vinifera mod writes for those features work unchanged. The tables below list the settings that need an edit, grouped by file. Each row links the page that gives the accepted values and defaults.
@@ -86,6 +89,14 @@ Keep event 80, [Building does not exist](/mapping/events/tevent-building-does-no
 | A `[Themes]` label in `THEME01.INI` that `THEME.INI` also uses | Give it a label `THEME.INI` does not use. In OpenTS a reused label replaces the `THEME.INI` entry; see [THEME.INI](/formats/theme-ini/). |
 | `Side=` for one track in both `THEME.INI` and `THEME01.INI` | Write the full list of sides in `THEME01.INI`. Vinifera adds the two lists together; OpenTS uses the `THEME01.INI` list. |
 | A track's `Volume` written with `%`, or above `1` | Convert it to a fraction: `50%` becomes `0.5`. OpenTS ignores a value with `%` and reads a value above 1 as a percentage, where Vinifera plays it at full loudness. See [`Volume`](/keys/volume/#scope-themes). |
+
+## EVA.INI
+
+| In the Vinifera file | Change for OpenTS |
+| --- | --- |
+| `Priority=`, `Control=`, `Delay=`, `Volume=` or `FShift=` on an entry | Not read by OpenTS. [EVA speech](/systems/eva-speech/) describes the queue and priority OpenTS uses. The entry still plays with its `Sound=` or side override. |
+| `Text=` or `Category=` on an entry | Not read by OpenTS, which has no subtitles yet. `Category=` does not affect [Disable Speech](/mapping/actions/taction-disable-speech/); see [EVA.INI](/formats/eva-ini/). |
+| An entry whose section has no keys | Add `Sound=` or another assignment. OpenTS treats a listed name with no section as a missing definition and refuses the whole custom list. |
 
 ## SOUND.INI
 

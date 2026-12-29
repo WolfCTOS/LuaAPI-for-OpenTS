@@ -208,7 +208,7 @@ ScriptTypeClass::~ScriptTypeClass(void)
 bool ScriptTypeClass::Write_INI(CCINIClass & ini) const
 {
 	if (BASECLASS::Write_INI(ini)) {
-		char buf[128];
+		char buf[INIClass::MAX_LINE_LENGTH];
 		char entry[16];
 
 		for (int index = 0; index < MAX_TEAM_MISSIONS; index++) {
@@ -239,7 +239,7 @@ bool ScriptTypeClass::Write_INI(CCINIClass & ini) const
 bool ScriptTypeClass::Read_INI(CCINIClass const & ini)
 {
 	if (BASECLASS::Read_INI(ini)) {
-		char buf[128];
+		char buf[INIClass::MAX_LINE_LENGTH];
 		char entry[16];
 
 		MissionCount = 0;
@@ -393,5 +393,6 @@ void ScriptTypeClass::Compute_CRC(CRCEngine & crc) const
 	for (int index = 0; index < MissionCount; index++) {
 		crc((int)MissionList[index].Mission);
 		crc(MissionList[index].Data.Value);
+		crc(MissionList[index].SpeechName.c_str());
 	}
 }

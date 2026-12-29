@@ -11,4 +11,4 @@ The EVA line that plays when an object of a house the player controls is promote
 
 A unit being promoted from below rookie to rookie is never announced.
 
-An unrecognized EVA line doesn't play anything.
+The value is an announcement name from [EVA.INI](/formats/eva-ini/). A historical speech file name such as `00-I076` or a legacy speech number is also accepted and stored as the matching announcement name. An unrecognized announcement name doesn't play anything.

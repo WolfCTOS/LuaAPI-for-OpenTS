@@ -9518,7 +9518,7 @@ void TechnoClass::On_Promoted(bool silent)
 	auto sound = new_rank == RANK_ELITE ? Rule->UpgradeEliteSound : Rule->UpgradeVeteranSound;
 	int flash_count = new_rank == RANK_ELITE ? Rule->EliteFlashTimer : Rule->VeteranFlashTimer;
 
-	Speak(Rule->VoxUnitPromoted);
+	Speak(Rule->VoxUnitPromoted.c_str());
 	Sound_Effect(sound, PositionCoord);
 	FlashCount = flash_count;
 }

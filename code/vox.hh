@@ -647,3 +647,6 @@ enum VoxType {
 	VOX_COUNT,
 	VOX_FIRST=0
 };
+
+// An announcement name that names no announcement.
+constexpr char const * const SPEECH_NONE = "";

@@ -495,6 +495,22 @@ int Init_Game(int , char * [])
 	Free_Vocs();
 	Init_Vocs(voc_ini);
 
+	// EVA.INI is optional. When it is present its list replaces every built-in announcement;
+	// a malformed list is refused and the built-ins stay in force.
+	DebugString("Reading %s\n", DeploymentConfig.EvaFile.c_str());
+	{
+		CCINIClass eva_ini;
+		if (Read_INI_And_Expansion(eva_ini, DeploymentConfig.EvaFile.c_str(), DeploymentConfig.EvaExpansionFile.c_str())) {
+			if (!Speech_Registry_Read(eva_ini)) {
+				DebugString("Failed to read the speech list in %s or %s; using built-in announcements.\n",
+					DeploymentConfig.EvaFile.c_str(), DeploymentConfig.EvaExpansionFile.c_str());
+				Speech_Registry_Reset();
+			}
+		} else {
+			Speech_Registry_Reset();
+		}
+	}
+
 	/*
 	**	Find and process any rules for this game.
 	*/

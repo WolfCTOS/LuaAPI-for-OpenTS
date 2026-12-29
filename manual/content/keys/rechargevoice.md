@@ -9,4 +9,6 @@ when_omitted:
 
 The line plays for the local player's weapon on the frame its countdown reaches zero and the weapon becomes ready.
 
-Two kinds of weapon become ready without it. A [`UseChargeDrain=yes`](/keys/usechargedrain/) weapon never plays it. A one-time weapon from a trigger action or a crate arrives fully charged, and its grant is silent. An unrecognized speech name gives the weapon no line.
+Two kinds of weapon become ready without it. A [`UseChargeDrain=yes`](/keys/usechargedrain/) weapon never plays it. A one-time weapon from a trigger action or a crate arrives fully charged, and its grant is silent.
+
+The value is an announcement name from [EVA.INI](/formats/eva-ini/). A historical speech file name or a legacy speech number is also accepted and stored as the matching announcement name. An unrecognized announcement name gives the weapon no line.

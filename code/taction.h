@@ -57,6 +57,8 @@
 #include "vq.hh"
 #include "weapon.hh"
 
+#include <string>
+
 
 template<class T> class DynamicVectorClass;
 class ObjectClass;
@@ -115,10 +117,15 @@ class TActionClass : public AbstractClass
 
 		TriggerTypeClass * Trigger;	// Trigger type pointer for this action (if needed).
 
+		/*
+		 * The announcement a Play Speech action names, empty for none. Stored outside the
+		 * union so a speech name has no numeric size limit.
+		 */
+		std::string SpeechName;
+
 		union {
 			ThemeType					Theme;		// Musical theme.
 			VocType						Sound;		// Sound effect.
-			VoxType						Speech;		// Speech identifier.
 			HousesType					House;		// House to be affected.
 			SuperWeaponType				Special;	// Special weapon ability.
 			QuarryType					Quarry;		// Preferred target for attack.
@@ -156,7 +163,20 @@ class TActionClass : public AbstractClass
 
 		bool operator() (HouseClass * house, ObjectClass * object, TriggerClass * trigger, Cell const & cell);
 
-		bool operator == (TActionClass const & rvalue) const {return(memcmp(this, &rvalue, sizeof(*this)) == 0);}
+		bool operator == (TActionClass const & rvalue) const
+		{
+			return(Action == rvalue.Action &&
+				Team == rvalue.Team &&
+				TriggerRect.X == rvalue.TriggerRect.X &&
+				TriggerRect.Y == rvalue.TriggerRect.Y &&
+				TriggerRect.Width == rvalue.TriggerRect.Width &&
+				TriggerRect.Height == rvalue.TriggerRect.Height &&
+				EffectLocation == rvalue.EffectLocation &&
+				Tag == rvalue.Tag &&
+				Trigger == rvalue.Trigger &&
+				Data.Value == rvalue.Data.Value &&
+				SpeechName == rvalue.SpeechName);
+		}
 		bool operator != (TActionClass const & rvalue) const {return(!(*this == rvalue));}
 
 	private:

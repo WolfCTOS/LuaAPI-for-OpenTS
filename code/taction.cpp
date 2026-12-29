@@ -260,7 +260,8 @@ TActionClass::TActionClass(void) :
 	Trigger(NULL),
 	Tag(NULL),
 	TriggerRect(0,0,0,0),
-	EffectLocation(0)
+	EffectLocation(0),
+	SpeechName()
 {
 	Actions.Add(this);
 	HeapID = Actions.ID(this);
@@ -407,6 +408,18 @@ void TActionClass::Build_INI_Entry(char * ptr) const
 			Waypoint_To_Name(EffectLocation)
 			);
 	}
+	else if (Action == TACTION_PLAY_SPEECH) {
+		sprintf(ptr, "%d,%d,%s,%d,%d,%d,%d,%s",
+			Action,
+			code,
+			SpeechName.empty() ? "none" : SpeechName.c_str(),
+			TriggerRect.X,
+			TriggerRect.Y,
+			TriggerRect.Width,
+			TriggerRect.Height,
+			Waypoint_To_Name(EffectLocation)
+			);
+	}
 	else {
 		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%s",
 			Action,
@@ -441,51 +454,56 @@ void TActionClass::Build_INI_Entry(char * ptr) const
 void TActionClass::Read_INI(void)
 {
 	Data.Value = 0;
+	SpeechName.clear();
 	Action = TActionType(atoi(strtok(NULL, ",")));
 	ParamCodeType code = (ParamCodeType)atoi(strtok(NULL, ","));
 	char * text = strtok(NULL, ",");
-	int val = atoi(text);
-	switch (code)
-	{
-		case PARAM_CODE_OTHER:
-			Data.Value = val;
-			break;
+	int val = text != NULL ? atoi(text) : 0;
+	if (Action == TACTION_PLAY_SPEECH) {
+		SpeechName = Speech_Resolve_Reference(text);
+	} else {
+		switch (code)
+		{
+			case PARAM_CODE_OTHER:
+				Data.Value = val;
+				break;
 
-		case PARAM_CODE_TEAM:
-		case PARAM_CODE_TEAM_AND_TIME:
-			if (val == -1) {
-				Team = NULL;
-			} else {
-				if (strlen(text) < 3) {
-					Team = TeamTypes[val];
+			case PARAM_CODE_TEAM:
+			case PARAM_CODE_TEAM_AND_TIME:
+				if (val == -1) {
+					Team = NULL;
 				} else {
-					Team = TeamTypeClass::Find_Or_Make(text);
+					if (strlen(text) < 3) {
+						Team = TeamTypes[val];
+					} else {
+						Team = TeamTypeClass::Find_Or_Make(text);
+					}
 				}
-			}
-			break;
+				break;
 
-		case PARAM_CODE_TRIGGER:
-			if (val == -1) {
-				Trigger = NULL;
-			} else {
-				if (strlen(text) < 3) {
-					Trigger = TriggerTypes[val];
+			case PARAM_CODE_TRIGGER:
+				if (val == -1) {
+					Trigger = NULL;
 				} else {
-					Trigger = TriggerTypeClass::Find_Or_Make(text);
+					if (strlen(text) < 3) {
+						Trigger = TriggerTypes[val];
+					} else {
+						Trigger = TriggerTypeClass::Find_Or_Make(text);
+					}
 				}
-			}
-			break;
-		case PARAM_CODE_TAG:
-			if (val == -1) {
-				Tag = NULL;
-			} else {
-				if (strlen(text) < 3) {
-					Tag = TagTypes[val];
+				break;
+			case PARAM_CODE_TAG:
+				if (val == -1) {
+					Tag = NULL;
 				} else {
-					Tag = TagTypeClass::Find_Or_Make(text);
+					if (strlen(text) < 3) {
+						Tag = TagTypes[val];
+					} else {
+						Tag = TagTypeClass::Find_Or_Make(text);
+					}
 				}
-			}
-			break;
+				break;
+		}
 	}
 
 	TriggerRect.X = atoi(strtok(NULL, ","));
@@ -1558,7 +1576,7 @@ bool TActionClass::TAction_PLAY_MUSIC(HouseClass * , ObjectClass * , TriggerClas
 /// </summary>
 bool TActionClass::TAction_PLAY_SPEECH(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Speak(Data.Speech);
+	Speak(SpeechName.c_str());
 	return(true);
 }
 
@@ -3031,8 +3049,10 @@ void TActionClass::Serialize(SaveStreamClass & stream)
 	/*
 	 * Which alternative of the data is live depends on the action, but every one of them
 	 * is a plain scalar and none holds a pointer, so the union travels as its raw image.
+	 * The speech name lives outside the union and travels separately.
 	 */
 	stream.Serialize_Bytes(&Data, sizeof(Data));
+	stream.Serialize(SpeechName);
 }
 
 
@@ -3057,6 +3077,7 @@ void TActionClass::Compute_CRC(CRCEngine & crc) const
 	if (Tag != NULL) crc(Tag->HeapID);
 	if (Trigger != NULL) crc(Trigger->HeapID);
 	crc((int)Data.Value);
+	crc(SpeechName.c_str());
 }
 
 

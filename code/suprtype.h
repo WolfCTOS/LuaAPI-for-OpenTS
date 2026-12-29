@@ -20,6 +20,8 @@
 #include "super.hh"
 #include "vox.hh"
 
+#include <string>
+
 class BuildingTypeClass;
 class SuperWeaponTypeClass;
 class ShapeSet;
@@ -68,10 +70,10 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		 * charging, when it starts charging, when the player clicks its cameo before it is
 		 * ready, and when it is clicked while its charging is suspended.
 		 */
-		VoxType VoxRecharge;
-		VoxType VoxCharging;
-		VoxType VoxImpatient;
-		VoxType VoxSuspend;
+		std::string VoxRecharge;
+		std::string VoxCharging;
+		std::string VoxImpatient;
+		std::string VoxSuspend;
 
 		/*
 		 * This is how long the super weapon takes to charge, expressed in game frames (the

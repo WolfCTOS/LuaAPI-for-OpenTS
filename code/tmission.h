@@ -26,14 +26,16 @@
 #include "vox.hh"
 #include "vq.hh"
 
+#include <string>
+
 /*
 **	This structure contains one team mission value & its argument.
 */
 class TeamMissionClass
 {
 	public:
-		TeamMissionClass(void) : Mission(TMISSION_NONE) { Data.Value = 0; }
-		TeamMissionClass(TeamMissionType mission, int data) : Mission(mission) { Data.Value = data; }
+		TeamMissionClass(void) : Mission(TMISSION_NONE), SpeechName() { Data.Value = 0; }
+		TeamMissionClass(TeamMissionType mission, int data) : Mission(mission), SpeechName() { Data.Value = data; }
 
 		void Fill_In(char const * entry);
 		int Build_INI_Entry(char * ptr) const;
@@ -41,13 +43,15 @@ class TeamMissionClass
 		/*
 		 * Carries the mission entry to or from a save game. Which alternative of the data
 		 * is live depends on the mission, but every one of them is a plain scalar and none
-		 * holds a pointer, so the whole union travels as its raw image.
+		 * holds a pointer, so the whole union travels as its raw image and the speech name
+		 * travels separately.
 		 */
 		template<typename S>
 		void Serialize(S & stream)
 		{
 			stream.Serialize(Mission);
 			stream.Serialize_Bytes(&Data, sizeof(Data));
+			stream.Serialize(SpeechName);
 		}
 
 		TeamMissionType Mission;		// Mission type.
@@ -56,7 +60,6 @@ class TeamMissionClass
 			MissionType		Mission;		// General mission orders.
 			VQType			Movie;
 			VocType			Sound;
-			VoxType			Speech;
 			ScrollSpeedType	Speed;
 			ThemeType 		Theme;
 			HousesType		House;
@@ -71,6 +74,12 @@ class TeamMissionClass
 				signed int ALoops : 16;
 			};
 		} Data;
+
+		/*
+		 * The announcement a Play Speech mission names, empty for none. Stored outside the
+		 * union so a speech name has no numeric size limit.
+		 */
+		std::string SpeechName;
 };
 
 extern char const * const TMissions[TMISSION_COUNT];

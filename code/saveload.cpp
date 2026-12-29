@@ -165,7 +165,7 @@
 // Separates development builds of one version whose saves or simulation differ. Raise it by one
 // for a change to the save layout or to what the simulation computes, and reset it to 0 in the
 // commit that changes the project version number, so that stamps of different versions differ.
-static constexpr unsigned int GameVersionSerial = 78;
+static constexpr unsigned int GameVersionSerial = 79;
 static_assert(GameVersionSerial <= 0xFF, "the serial takes the byte the packed version leaves free");
 
 unsigned int ExpectedGameVersion = (GameVersionSerial << 24) | LoadOptionsClass::GAMEVER_OPENTS;
@@ -408,6 +408,11 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 	**	Save the scenario global information.
 	*/
 	Scen->Save(stream);
+	DebugString("Saving Speech Registry\n");
+	if (!Save_Speech_Registry(stream)) {
+		DebugString("\t***** FAILED!\n");
+		return(false);
+	}
 	Environment.Save(stream);
 	Rule->Save(stream);
 
@@ -749,7 +754,14 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 static bool Get_All(SaveStreamClass & stream, bool save_net)
 {
 	Clear_Scenario();
+	// Waiting speech from the game being replaced is never carried into the loaded one.
+	Stop_Speaking();
 	Scen->Load(stream);
+	// The saved names and mappings must be back before rules or any object restores a name.
+	if (!Load_Speech_Registry(stream)) {
+		DebugString("Failed to load the speech registry!\n");
+		return(false);
+	}
 	Disable_Addon(ADDON_ANY);
 	Set_Required_Addon(Scen->RequiredAddOn);
 	if (!Addon_Installed(Scen->RequiredAddOn)) {

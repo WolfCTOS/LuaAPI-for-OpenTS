@@ -165,6 +165,7 @@ class CCINIClass : public INIClass
 		ActionType Get_ActionType(char const * section, char const * entry, ActionType defvalue) const;
 		SuperWeaponType Get_SuperWeaponType(char const * section, char const * entry, SuperWeaponType defvalue) const;
 		VoxType Get_VoxType(char const * section, char const * entry, VoxType defvalue) const;
+		std::string Get_SpeechName(char const * section, char const * entry, char const * defvalue = "") const;
 		RTTIType Get_RTTIType(char const * section, char const * entry, RTTIType defvalue) const;
 		LandType Get_LandType(char const * section, char const * entry, LandType defvalue) const;
 		TypeList<int> Get_IntList(const char * section, const char * entry, TypeList<int> defvalue) const;

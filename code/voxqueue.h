@@ -16,6 +16,8 @@
 
 #include "vox.hh"
 
+#include <string>
+
 
 enum VoxControlType {
 	VOXC_QUEUE,               // waits its turn by priority, then by age
@@ -35,19 +37,20 @@ class VoxQueueClass
 
 		// Returns true when the playing line must be cut for this one. A line
 		// already playing or waiting is not added again. When the queue is full
-		// the oldest of the lowest-priority lines is dropped.
-		bool Submit(VoxType voice, int priority, VoxControlType control, VoxType playing);
+		// the oldest of the lowest-priority lines is dropped. An empty name is
+		// no line and is refused.
+		bool Submit(std::string const & voice, int priority, VoxControlType control, std::string const & playing);
 
 		// Takes the next line to play. False when nothing waits.
-		bool Next(VoxType & voice);
+		bool Next(std::string & voice);
 
-		bool Contains(VoxType voice) const;
+		bool Contains(std::string const & voice) const;
 		int Count(void) const { return(Pending); }
 		void Clear(void);
 
 	private:
 		struct EntryClass {
-			VoxType Voice;
+			std::string Voice;
 			int Priority;
 			VoxControlType Control;
 			unsigned Order;

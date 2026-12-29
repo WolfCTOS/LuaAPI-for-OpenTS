@@ -45,6 +45,8 @@ Sound=SOUND.INI
 SoundExpansion=SOUND01.INI
 Theme=THEME.INI
 ThemeExpansion=THEME01.INI
+Eva=EVA.INI
+EvaExpansion=EVA01.INI
 Battle=BATTLE.INI
 BattleExpansion=BATTLEFS.INI
 LanguageRules=LANGRULE.INI
@@ -65,6 +67,7 @@ Each key names one file, and a key left out keeps the name shown above.
 | `AI` | The computer player's data |
 | `Sound` | The [sound registry](/formats/sound-ini/) |
 | `Theme` | The [music registry](/formats/theme-ini/) |
+| `Eva` | The [announcement registry](/formats/eva-ini/) |
 | `Battle` | The campaign list |
 | `LanguageRules` | The translated rules, read over the other rules |
 | `MultiplayerRules` | The [rules read only outside a campaign](/formats/multiplayer-rules/) |
@@ -72,7 +75,7 @@ Each key names one file, and a key left out keeps the name shown above.
 | `UI` | The [interface settings](/formats/ui-ini/) |
 | `Settings` | The file a player's options are read from and saved to |
 
-Each of the eight `Expansion` keys names the expansion's copy of the matching base file, which is read after the base file. The expansion's rules, AI and multiplayer rules files are used only while Firestorm is enabled, and so is its art file, except for that file's `[Movies]` list. Its sound, music, campaign and translated rules files are read whether or not Firestorm is enabled.
+Each of the nine `Expansion` keys names the expansion's copy of the matching base file, which is read after the base file. The expansion's rules, AI and multiplayer rules files are used only while Firestorm is enabled, and so is its art file, except for that file's `[Movies]` list. Its sound, music, announcement, campaign and translated rules files are read whether or not Firestorm is enabled.
 
 `RulesExpansion` also decides whether the expansion is installed: the game counts Firestorm as installed only when it finds the file this key names.
 

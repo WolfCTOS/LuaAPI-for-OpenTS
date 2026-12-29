@@ -3190,7 +3190,7 @@ void TeamClass::TMission_LOSE(TeamMissionClass * mission, bool)
 /// </summary>
 void TeamClass::TMission_PLAY_SPEECH(TeamMissionClass * mission, bool)
 {
-	Speak(mission->Data.Speech);
+	Speak(mission->SpeechName.c_str());
 	IsNextMission = true;
 }
 
