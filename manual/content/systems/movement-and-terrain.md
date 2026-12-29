@@ -39,6 +39,7 @@ keys:
   - TrackedUphill
   - TunnelSpeed
   - TurnRate
+  - WaterTunnel
   - Weight
   - WheeledDownhill
   - WheeledUphill
@@ -197,6 +198,7 @@ A cell takes the first rating in this table that fits. The rating ignores the ob
 | Impassable | The overlay's land type prices `Wheel=` at exactly zero |
 | Water | The land type is `Water`, whatever that section says |
 | Beach | The land type is `Beach`, whatever that section says |
+| Water | The land type is `Tunnel`, the cell's tile set or overlay sets [`WaterTunnel=yes`](/keys/watertunnel/), and no blocking occupier changes the rating |
 | Impassable | The cell's land type prices `Wheel=` at `0.01` or below, or an active firestorm wall stands there |
 | Partly blocked | A terrain object covers some, but not all, of the places infantry could stand in the cell |
 | Blocked | A terrain object covers all of those places |
@@ -205,6 +207,10 @@ A cell takes the first rating in this table that fits. The rating ignores the ob
 Because only `Wheel=` is read, a land type priced at zero for `Wheel` is rated impassable even when its `Track=` or `Hover=` figure is generous. Every class except `Subterannean` and `Fly` then loses all of that ground.
 
 Water and beach cells are rated by land type alone. A hovercraft therefore needs both a `[Water] Hover=` figure above zero, for the per-step test, and a movement zone that accepts water, for the zone map. Neither setting covers for the other.
+
+A Tunnel cell whose tile set or overlay sets [`WaterTunnel=yes`](/keys/watertunnel/) is rated Water instead of Open land. The flag does nothing when the cell's land type is not `Tunnel`. A wall or crushable overlay and a blocking occupier such as an active firestorm wall or a terrain object still take precedence. Because the cell is rated Water, land-only movement zones no longer accept it; an ordinary tunnel without the flag keeps the rating it had before.
+
+A water tunnel is still subject to the tunnel entry checks. In particular, the vehicle's speed type needs a nonzero figure in the `[Tunnel]` section of `rules.ini` for the per-step test, the tunnel direction check applies, and a ship follows the tunnel only when the tunnel has a valid tube and its two ends are linked. The zone rating alone does not let an object pass through a tunnel.
 
 The two impassable thresholds differ. A cell whose own land type has a `Wheel=` figure of `0.005` lets a wheeled vehicle step in, but it is rated impassable, so most classes cannot plan a route to it.
 

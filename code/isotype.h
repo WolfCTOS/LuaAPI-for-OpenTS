@@ -378,6 +378,12 @@ class IsometricTileTypeClass : public ObjectTypeClass
 		bool IsAllowTiberium;
 
 		/*
+		 * Is this tile set's tunnel passable for water movement? Only cells whose land type is
+		 * Tunnel are affected; they are rated water-passable instead of open land.
+		 */
+		bool IsWaterTunnel;
+
+		/*
 		 * This is the number of cells on the map that use this tile type, counted once the map
 		 * has been read. The artwork of a tile type that nothing uses is thrown away rather
 		 * than loaded, so that only half a theater need sit in memory.

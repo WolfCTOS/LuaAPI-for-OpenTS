@@ -451,6 +451,10 @@ WaterBound:
       default is no
   "TerrainTypeClass::IsWaterBased": {verdict: distinct}
 
+WaterTunnel:
+  "OverlayTypeClass::IsWaterTunnel": {verdict: distinct}
+  "IsometricTileTypeClass::_WaterTunnel": {verdict: distinct}
+
 Weeder:
   "BuildingTypeClass::IsWeeder": {verdict: distinct}
   "UnitTypeClass::IsToVeinHarvest": {verdict: distinct}

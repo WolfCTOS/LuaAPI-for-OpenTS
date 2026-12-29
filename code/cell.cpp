@@ -4620,6 +4620,8 @@ void CellClass::Recalc_Passability(void)
 		return;
 	}
 
+	bool water_tunnel = false;
+
 	if (Overlay != OVERLAY_NONE) {
 		OverlayTypeClass const * overlay = OverlayTypes[Overlay];
 		if (overlay->IsCrushable) {
@@ -4630,7 +4632,10 @@ void CellClass::Recalc_Passability(void)
 			Passability = PASSABLE_BLOCKED;
 			return;
 		}
-		if (Rule->Ground[overlay->Land].Cost[SPEED_WHEEL] == 0) {
+		if (Land == LAND_TUNNEL && overlay->IsWaterTunnel) {
+			water_tunnel = true;
+		}
+		if (!water_tunnel && Rule->Ground[overlay->Land].Cost[SPEED_WHEEL] == 0) {
 			Passability = PASSABLE_NO;
 			return;
 		}
@@ -4646,7 +4651,11 @@ void CellClass::Recalc_Passability(void)
 		return;
 	}
 
-	if (Rule->Ground[Land].Cost[SPEED_WHEEL] <= 0.01) {
+	if (Land == LAND_TUNNEL && ITType >= ISOTILE_FIRST && ITType < IsometricTileTypes.Count() && IsometricTileTypes[ITType]->IsWaterTunnel) {
+		water_tunnel = true;
+	}
+
+	if (!water_tunnel && Rule->Ground[Land].Cost[SPEED_WHEEL] <= 0.01) {
 		Passability = PASSABLE_NO;
 		return;
 	}
@@ -4677,6 +4686,11 @@ void CellClass::Recalc_Passability(void)
 				return;
 		}
 		occupier = occupier->Next;
+	}
+
+	if (water_tunnel) {
+		Passability = PASSABLE_WATER;
+		return;
 	}
 
 	Passability = PASSABLE_LAND;

@@ -121,7 +121,8 @@ OverlayTypeClass::OverlayTypeClass(char const * ininame) :
 	CellAnim(NULL),
 	IsDrawFlat(true),
 	IsARock(false),
-	IsBuildableOver(false)
+	IsBuildableOver(false),
+	IsWaterTunnel(false)
 {
 	Create_ID();
 
@@ -415,6 +416,7 @@ bool OverlayTypeClass::Read_INI(CCINIClass const & ini)
 		IsDrawFlat = ini.Get_Bool(IniName, "DrawFlat", IsDrawFlat);
 		IsARock = ini.Get_Bool(IniName, "IsARock", IsARock);
 		IsBuildableOver = ini.Get_Bool(IniName, "BuildableOver", IsBuildableOver);
+		IsWaterTunnel = ini.Get_Bool(IniName, "WaterTunnel", IsWaterTunnel);
 
 		return(true);
 	}
@@ -469,6 +471,7 @@ void OverlayTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsExplosive);
 	crc(IsChainReaction);
 	crc(IsOverrides);
+	crc(IsWaterTunnel);
 }
 
 
@@ -529,6 +532,7 @@ void OverlayTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDrawFlat);
 	stream.Serialize(IsARock);
 	stream.Serialize(IsBuildableOver);
+	stream.Serialize(IsWaterTunnel);
 }
 
 

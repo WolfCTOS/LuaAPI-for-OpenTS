@@ -161,6 +161,12 @@ class OverlayTypeClass: public ObjectTypeClass
 		 */
 		bool IsBuildableOver;
 
+		/*
+		 * If this overlay turns a Tunnel cell it covers into a water tunnel, then this flag
+		 * will be true. Cells of any other land type are unaffected.
+		 */
+		bool IsWaterTunnel;
+
 		//----------------------------------------------------------
 		OverlayTypeClass(char const * ininame = NULL);
 		~OverlayTypeClass(void) override;

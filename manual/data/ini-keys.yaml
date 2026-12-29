@@ -27546,6 +27546,38 @@ WaterToSwampLat:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+WaterTunnel:
+  key: WaterTunnel
+  scopes:
+  - applies_to: *id017
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: reviewed
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OverlayTypeClass
+      member: IsWaterTunnel
+      source: code/overtype.cpp
+      guard: null
+    level: OverlayTypeClass
+  - applies_to:
+    - tile controls
+    file: theater control file
+    section:
+      kind: identifier
+      source: tile-set
+    value_type: boolean
+    status: reviewed
+    _provenance:
+      default_candidate: null
+      declared_in: IsometricTileTypeClass
+      member: _WaterTunnel
+      source: code/isotype.cpp
+      guard: null
+    level: IsometricTileTypeClass
 WaterfallEast:
   key: WaterfallEast
   scopes:
