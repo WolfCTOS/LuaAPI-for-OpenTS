@@ -242,6 +242,7 @@ RulesClass::RulesClass(void) :
 	IsCurleyShuffle(false),
 	IsMultiMCV(false),
 	IsRecheckPrerequisites(false),
+	IsTiberiumStorage(true),
 	IsBlendedFog(true),
 	IsCompEasyBonus(true),
 	IsFineDifficulty(false),
@@ -1299,6 +1300,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsCurleyShuffle = ini.Get_Bool(GENERAL, "CurleyShuffle", IsCurleyShuffle);
 		IsMultiMCV = ini.Get_Bool(GENERAL, "MultiMCV", IsMultiMCV);
 		IsRecheckPrerequisites = ini.Get_Bool(GENERAL, "RecheckPrerequisites", IsRecheckPrerequisites);
+		IsTiberiumStorage = ini.Get_Bool(GENERAL, "TiberiumStorage", IsTiberiumStorage);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
 		TeamDelays = ini.Get_IntList(GENERAL, "TeamDelays", TeamDelays);
 		AIHateDelays = ini.Get_IntList(GENERAL, "AIHateDelays", AIHateDelays);
@@ -2723,6 +2725,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCurleyShuffle);
 	stream.Serialize(IsMultiMCV);
 	stream.Serialize(IsRecheckPrerequisites);
+	stream.Serialize(IsTiberiumStorage);
 	stream.Serialize(IsBlendedFog);
 	stream.Serialize(IsCompEasyBonus);
 	stream.Serialize(IsFineDifficulty);
@@ -3067,6 +3070,7 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(IsCurleyShuffle);
 	crc(IsMultiMCV);
 	crc(IsRecheckPrerequisites);
+	crc(IsTiberiumStorage);
 	crc(IsFineDifficulty);
 	Add_List(crc, TeamDelays);
 	Add_List(crc, AIHateDelays);

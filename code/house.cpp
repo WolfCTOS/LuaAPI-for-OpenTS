@@ -1810,7 +1810,7 @@ void HouseClass::Harvested(int tiberium, TiberiumType slot, [[maybe_unused]] Inc
 {
 	PointTotal += tiberium * 5;
 
-	if (Session.Type != GAME_NORMAL && !IsHuman) {
+	if ((!Rule->IsTiberiumStorage && income != INCOME_STARTING_FILL_SILOS) || (Session.Type != GAME_NORMAL && !IsHuman)) {
 		Credits += tiberium * Tiberiums[slot]->CreditValue;
 	} else {
 		int oldcap = Capacity;

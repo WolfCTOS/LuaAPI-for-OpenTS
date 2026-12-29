@@ -2164,6 +2164,12 @@ class RulesClass
 		bool IsRecheckPrerequisites;
 
 		/*
+		 * If false, harvested Tiberium is converted directly into credits instead of
+		 * being stored in silos.
+		 */
+		bool IsTiberiumStorage;
+
+		/*
 		 * If the fog is to be blended evenly into the terrain beneath it, then this flag
 		 * will be true. Otherwise the fog is dithered on, covering every other pixel in a
 		 * checkerboard so that half the terrain still shows through.
