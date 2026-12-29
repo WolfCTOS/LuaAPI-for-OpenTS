@@ -143,6 +143,7 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	IsAltPalette(false),
 	IsNormalized(false),
 	IsGroundLayer(false),
+	Layer(LAYER_NONE),
 	IsFlat(false),
 	IsTranslucent(false),
 	IsScorcher(false),
@@ -410,6 +411,22 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		IsFlameThrower = ini.Get_Bool(Name(), "Flamer", IsFlameThrower);
 		IsNormalized = ini.Get_Bool(Name(), "Normalized", IsNormalized);
 		IsGroundLayer = ini.Get_Bool(Name(), "Surface", IsGroundLayer);
+		{
+			char buffer[128];
+			if (ini.Get_String(Name(), "Layer", "", buffer, sizeof(buffer)) > 0) {
+				if (stricmp(buffer, "underground") == 0) {
+					Layer = LAYER_UNDERGROUND;
+				} else if (stricmp(buffer, "surface") == 0) {
+					Layer = LAYER_SURFACE;
+				} else if (stricmp(buffer, "ground") == 0) {
+					Layer = LAYER_GROUND;
+				} else if (stricmp(buffer, "air") == 0) {
+					Layer = LAYER_AIR;
+				} else if (stricmp(buffer, "top") == 0) {
+					Layer = LAYER_TOP;
+				}
+			}
+		}
 		IsTranslucent = ini.Get_Bool(Name(), "Translucent", IsTranslucent);
 		IsScorcher = ini.Get_Bool(Name(), "Scorch", IsScorcher);
 		IsCraterForming = ini.Get_Bool(Name(), "Crater", IsCraterForming);
@@ -578,6 +595,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsAltPalette);
 	stream.Serialize(IsNormalized);
 	stream.Serialize(IsGroundLayer);
+	stream.Serialize(Layer);
 	stream.Serialize(IsFlat);
 	stream.Serialize(IsTranslucent);
 	stream.Serialize(IsScorcher);
@@ -677,6 +695,7 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsAnimatedTiberium);
 	crc(IsNormalized);
 	crc(IsGroundLayer);
+	crc(Layer);
 	crc(IsFlat);
 	crc(IsTranslucent);
 	crc(IsScorcher);

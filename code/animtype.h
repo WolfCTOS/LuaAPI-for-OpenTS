@@ -16,6 +16,7 @@
 #include "objtype.h"
 
 #include "anim.hh"
+#include "layer.hh"
 
 class WarheadTypeClass;
 class OverlayTypeClass;
@@ -360,6 +361,14 @@ class AnimTypeClass : public ObjectTypeClass
 		**	low altitude animation effects.
 		*/
 		bool IsGroundLayer;
+
+		/*
+		**	The display layer this animation uses when it is not attached to an
+		**	object. LAYER_NONE means no override: attached animations or
+		**	Surface=yes render in the ground layer and other animations render in
+		**	the air layer.
+		*/
+		LayerType Layer;
 
 		/*
 		 * If this animation lies flat upon the ground rather than standing upright, then

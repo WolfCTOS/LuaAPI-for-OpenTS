@@ -1024,7 +1024,13 @@ void AnimClass::Attach_To(ObjectClass * obj)
  *=============================================================================================*/
 LayerType AnimClass::In_Which_Layer(void) const
 {
-	if (xObject != NULL || (Class != NULL && Class->IsGroundLayer)) {
+	if (xObject != NULL) {
+		return(LAYER_GROUND);
+	}
+	if (Class != NULL && Class->Layer != LAYER_NONE) {
+		return(Class->Layer);
+	}
+	if (Class != NULL && Class->IsGroundLayer) {
 		return(LAYER_GROUND);
 	}
 	return(LAYER_AIR);
@@ -1838,5 +1844,8 @@ void MoveFlashClass::Start(void) const
 
 LayerType MoveFlashClass::In_Which_Layer(void) const
 {
-	return(Class->IsGroundLayer ? LAYER_GROUND : LAYER_AIR);
+	if (Class != NULL && Class->Layer != LAYER_NONE) {
+		return(Class->Layer);
+	}
+	return(Class != NULL && Class->IsGroundLayer ? LAYER_GROUND : LAYER_AIR);
 }
