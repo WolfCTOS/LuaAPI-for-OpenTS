@@ -627,6 +627,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsCrew;
 
 		/*
+		**	When this object type is crewed, this is the maximum number of survivors that
+		**	should attempt to escape when the object is destroyed.
+		*/
+		int CrewCount;
+
+		/*
 		**	This tells whether this unit should EVER be remapped when it is displayed
 		**	on the tactical map. Normally, the unit is remapped, but for certain civilian
 		**	object, remapping is not to be performed, regardless of owner.

@@ -85,6 +85,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsNominal(false),
 	IsTurretEquipped(false),
 	IsCrew(false),
+	CrewCount(1),
 	IsRepairable(true),
 	IsRemappable(false),
 	IsCloakable(false),
@@ -668,6 +669,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Ownable = ini.Get_Owners(Name(), "Owner", Ownable);
 		IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 		IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
+		CrewCount = std::max(0, ini.Get_Int(Name(), "CrewCount", CrewCount));
 		IsRepairable = ini.Get_Bool(Name(), "Repairable", IsRepairable);
 		IsInvisible = ini.Get_Bool(Name(), "Invisible", IsInvisible);
 		IsRadarVisible = ini.Get_Bool(Name(), "RadarVisible", IsRadarVisible);
@@ -1113,6 +1115,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsTurretEquipped);
 	stream.Serialize(IsRepairable);
 	stream.Serialize(IsCrew);
+	stream.Serialize(CrewCount);
 	stream.Serialize(IsRemappable);
 	stream.Serialize(IsCloakable);
 	stream.Serialize(IsUnderwater);
@@ -1266,6 +1269,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(IsTurretEquipped);
 	crc(IsRepairable);
 	crc(IsCrew);
+	crc(CrewCount);
 	crc(IsRemappable);
 	crc(IsCloakable);
 	crc(IsUnderwater);
