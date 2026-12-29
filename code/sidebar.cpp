@@ -78,6 +78,7 @@
 
 #include "_bench.h"
 #include "_convert.h"
+#include "_keyboar.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_rtti.h"
@@ -100,6 +101,7 @@
 #include "goptions.h"
 #include "house.h"
 #include "incdec.h"
+#include "keyboard.h"
 #include "language/language.h"
 #include "map.h"
 #include "mixfile.h"
@@ -136,6 +138,15 @@ ShapeSet const * SidebarClass::SidebarAddonShape = NULL;
 static bool Has_Frame_Shapes(void)
 {
 	return(SidebarClass::SidebarShape != NULL && SidebarClass::SidebarMiddleShape != NULL && SidebarClass::SidebarBottomShape != NULL);
+}
+
+static constexpr int PRODUCTION_BATCH_COUNT = 5;
+
+static void Send_Production_Events(TechnoTypeClass const * choice, int oid, int count)
+{
+	for (int index = 0; index < count; index++) {
+		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PRODUCE, choice->Production_Queue(), oid));
+	}
 }
 
 /***************************************************************************
@@ -2376,6 +2387,8 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 	} else {
 
 		if (choice != NULL) {
+			bool const shift_down = Keyboard->Down(KN_LSHIFT);
+			bool const ctrl_down = Keyboard->Down(KN_LCTRL);
 
 			/*
 			**	Display the help text if the mouse is over the button.
@@ -2385,7 +2398,8 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 			}
 
 			/*
-			**	A right mouse button signals "cancel".
+			**	A right mouse button signals "cancel". Shift wins when both modifiers
+			**	are held, so Shift removes all copies of the type.
 			*/
 			if (flags & RIGHTPRESS) {
 
@@ -2409,7 +2423,16 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 						Map.Set_Cursor_Shape(NULL);
 					}
 
-					if (!factory->Is_Building()) {
+					if (shift_down || ctrl_down) {
+						int count = factory->Total(choice);
+						if (!shift_down) {
+							count = std::min(count, PRODUCTION_BATCH_COUNT);
+						}
+						if (count > 0) {
+							Speak(VOX_CANCELED);
+							OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON_COUNT, choice->Production_Queue(), oid, count));
+						}
+					} else if (!factory->Is_Building()) {
 						Speak(VOX_CANCELED);
 						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON, choice->Production_Queue(), oid));
 					} else {
@@ -2424,8 +2447,18 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 					 * Cancel a queued production.
 					 */
 					FactoryClass * fptr = PlayerPtr->Production.Shared_Factory(choice->Production_Queue());
-					if (fptr != NULL && fptr->Is_Queued(choice)) {
-						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON, choice->Production_Queue(), oid));
+					if (fptr != NULL) {
+						if (shift_down || ctrl_down) {
+							int count = fptr->Total(choice);
+							if (!shift_down) {
+								count = std::min(count, PRODUCTION_BATCH_COUNT);
+							}
+							if (count > 0) {
+								OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON_COUNT, choice->Production_Queue(), oid, count));
+							}
+						} else if (fptr->Is_Queued(choice)) {
+							OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON, choice->Production_Queue(), oid));
+						}
 					}
 				}
 			}
@@ -2481,7 +2514,8 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 						} else {
 							Speak(VOX_BUILDING);
 						}
-						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PRODUCE, choice->Production_Queue(), oid));
+						int const count = (shift_down && otype != RTTI_BUILDINGTYPE) ? PRODUCTION_BATCH_COUNT : 1;
+						Send_Production_Events(choice, oid, count);
 					}
 
 				} else {
@@ -2514,7 +2548,8 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 						produce = true;
 					}
 					if (produce) {
-						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PRODUCE, choice->Production_Queue(), oid));
+						int const count = (shift_down && otype != RTTI_BUILDINGTYPE) ? PRODUCTION_BATCH_COUNT : 1;
+						Send_Production_Events(choice, oid, count);
 					}
 				}
 			}

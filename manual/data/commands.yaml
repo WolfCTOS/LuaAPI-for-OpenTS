@@ -2121,6 +2121,21 @@ fixed_controls:
   _provenance:
     source: code/display.cpp
     guard: null
+- id: fixed:batch-production
+  route_id: fixed-batch-production
+  kind: fixed
+  title: Batch production clicks
+  description: Queues five units on a Shift left click, and removes up to five copies on a Ctrl right
+    click or every copy on a Shift right click.
+  audience: player
+  availability: *id001
+  bindings:
+  - Shift
+  - Ctrl
+  context: Clicking a vehicle, infantry or aircraft cameo on the sidebar
+  _provenance:
+    source: code/sidebar.cpp
+    guard: null
 - id: fixed:dropship-accept
   route_id: fixed-dropship-accept
   kind: fixed

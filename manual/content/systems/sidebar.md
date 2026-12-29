@@ -142,6 +142,18 @@ Structures, vehicles, infantry and aircraft each have their own production line.
 
 Queuing plays no announcement, so a second click on a cameo that is already building seems to do nothing until the count appears.
 
+### Modifier clicks
+
+Shift and Ctrl batch orders on vehicle, infantry and aircraft cameos.
+
+- **Shift and left click** sends five production orders instead of one. When the production line is empty, the first order starts production and the other four join the queue. The queue accepts only as many of the five as [`MaximumQueuedObjects`](/keys/maximumqueuedobjects/) and the type's [build limit](/systems/production/#build-limits) allow, and drops the rest like any refused order. Shift and left click while resuming a held unit resumes it and sends the other orders to the queue the same way.
+- **Ctrl and right click** removes the smaller of five and the number of outstanding copies of that type.
+- **Shift and right click** removes every outstanding copy of that type.
+
+Removal takes queued copies before the copy in production. Either right-click modifier also removes an active order instead of putting it on hold; a right click without a modifier still suspends it, as the table above describes. When both modifiers are held, Shift wins: a left click sends five orders and a right click removes every outstanding copy.
+
+Structures ignore Shift on a left click, because they never queue: a held structure still resumes, and a finished structure still enters placement mode.
+
 A right click never starts anything. Where it cancels, it removes a queued copy before touching the object in production, so one right click undoes one extra left click.
 
 A right click on a vehicle, infantry or aircraft cameo whose type is in production also leaves placement mode, even though the structure being placed belongs to another cameo. A right click on a structure cameo leaves placement mode only when the structure being placed is that cameo's.

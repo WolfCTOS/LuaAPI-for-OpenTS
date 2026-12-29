@@ -196,6 +196,16 @@ fixed_controls:
     availability: *all
     sites:
       - { file: code/display.cpp, function: DisplayClass::Mouse_Left_Release, expression: KN_LSHIFT }
+  - id: fixed:batch-production
+    title: Batch production clicks
+    description: Queues five units on a Shift left click, and removes up to five copies on a Ctrl right click or every copy on a Shift right click.
+    audience: player
+    bindings: [Shift, Ctrl]
+    context: Clicking a vehicle, infantry or aircraft cameo on the sidebar
+    availability: *all
+    sites:
+      - { file: code/sidebar.cpp, function: SidebarClass::StripClass::SelectClass::Action, expression: KN_LSHIFT }
+      - { file: code/sidebar.cpp, function: SidebarClass::StripClass::SelectClass::Action, expression: KN_LCTRL }
   - id: fixed:dropship-accept
     title: Accept dropship loadout
     description: Accepts the current dropship loadout and closes the pre-mission screen.
