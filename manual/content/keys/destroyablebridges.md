@@ -8,7 +8,7 @@ when_omitted:
   note: A campaign mission that omits the key uses this built-in default.
 ---
 
-With `DestroyableBridges=no`, no blast can damage a bridge span. With `yes`, a blast from a warhead with [`Wall=yes`](/keys/wall/#scope-warheadtype) can damage the span in its cell. [`BridgeStrength`](/keys/bridgestrength/) sets the chance that each such blast succeeds, and the ion cannon's warhead skips that roll.
+With `DestroyableBridges=no`, no blast can damage a bridge span. With `yes`, a blast from a warhead with [`Wall=yes`](/keys/wall/#scope-warheadtype) can damage the span in its cell. With [`UseBridgeHealth=no`](/keys/usebridgehealth/) or omitted, [`BridgeStrength`](/keys/bridgestrength/) sets the chance that each such blast succeeds, and the ion cannon's warhead skips that roll. With `UseBridgeHealth=yes`, each eligible blast adds its damage to the bridge section's counter, and the span gives way a state at a time when the counter reaches `BridgeStrength`.
 
 Two trigger actions damage a bridge span whatever this key says: [Destroy attached building](/mapping/actions/taction-destroy-object/) and [Apply 100 damage at...](/mapping/actions/taction-damage/).
 

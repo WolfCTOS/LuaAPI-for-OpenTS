@@ -296,6 +296,8 @@ RulesClass::RulesClass(void) :
 	BallisticScatter(CELL_LEPTON),
 	RefundPercent(.5),
 	BridgeStrength(1000),
+	UseBridgeHealth(false),
+	BridgeArmor(ARMOR_INVALID),
 	BuildSpeedBias(1),
 	C4Delay(.03),
 	RepairThreshhold(1000),
@@ -1117,6 +1119,8 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		AtomDamage = ini.Get_Int(COMBATDAMAGE, "AtomDamage", AtomDamage);
 		BallisticScatter = ini.Get_Lepton(COMBATDAMAGE, "BallisticScatter", BallisticScatter);
 		BridgeStrength = ini.Get_Int(COMBATDAMAGE, "BridgeStrength", BridgeStrength);
+		UseBridgeHealth = ini.Get_Bool(COMBATDAMAGE, "UseBridgeHealth", UseBridgeHealth);
+		BridgeArmor = ini.Get_ArmorType(COMBATDAMAGE, "BridgeArmor", BridgeArmor);
 		C4Delay = ini.Get_Float(COMBATDAMAGE, "C4Delay", C4Delay);
 		CrushDistance = ini.Get_Lepton(COMBATDAMAGE, "Crush", CrushDistance);
 		ExplosionSpread = ini.Get_Float(COMBATDAMAGE, "ExpSpread", ExplosionSpread);
@@ -2701,6 +2705,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BallisticScatter);
 	stream.Serialize(RefundPercent);
 	stream.Serialize(BridgeStrength);
+	stream.Serialize(UseBridgeHealth);
+	stream.Serialize(BridgeArmor);
 	stream.Serialize(BuildSpeedBias);
 	stream.Serialize(C4Delay);
 	stream.Serialize(RepairThreshhold);
@@ -3254,6 +3260,8 @@ void RulesClass::Compute_CRC(CRCEngine & crc, std::vector<StateHash::Checkpoint>
 	crc(AtomDamage);
 	crc(BallisticScatter);
 	crc(BridgeStrength);
+	crc(UseBridgeHealth);
+	crc((int)BridgeArmor);
 	crc(C4Delay);
 	crc(CrushDistance);
 	crc(ExplosionSpread);

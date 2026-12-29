@@ -4239,6 +4239,10 @@ void MapClass::Internal_Destroy_Train_Bridge_NS_TopRight(Cell const & cell, Faci
 /// away.</param>
 void MapClass::Repair_Train_Bridge(Cell const & cell)
 {
+	if (Rule->UseBridgeHealth) {
+		Repair_Bridge_Health(cell);
+	}
+
 	/*
 	 * Scan the 5x5 block of cells around the supplied cell looking for a low
 	 * bridge overlay. If one is found, hand off to the low bridge repair routine
@@ -5392,6 +5396,10 @@ void MapClass::Internal_Destroy_High_Bridge_NS_TopRight(Cell const & cell, Facin
 /// away.</param>
 void MapClass::Repair_Bridge(Cell const & cell)
 {
+	if (Rule->UseBridgeHealth) {
+		Repair_Bridge_Health(cell);
+	}
+
 	/*
 	 * Scan the 5x5 block of cells around the supplied cell looking for a low
 	 * bridge overlay. If one is found, hand off to the low bridge repair routine
@@ -11866,6 +11874,205 @@ void MapClass::Recalc_Ice_Cells(void)
 
 
 /// <summary>
+/// Finds the cell that holds the health counter for the bridge section at a cell.
+/// A low bridge section is the three-cell strip across its center line, and a high or train
+/// bridge section is its deck cell. The result is the same for every cell a blast can hit on
+/// the section.
+/// </summary>
+/// <param name="cell">The cell of the bridge, or of a cell beneath it.</param>
+/// <returns>Cell; The section's counter cell.</returns>
+Cell MapClass::Get_Bridge_Section_Cell(Cell const & cell) const
+{
+	CellClass * cellptr = &Map[cell];
+
+	if (cellptr->Overlay >= OVERLAY_LOWBRIDGE_01 && cellptr->Overlay <= OVERLAY_LOWBRIDGE_28) {
+		OverlayType otype = cellptr->Overlay;
+		if (otype >= OVERLAY_LOWBRIDGE_01 && otype <= OVERLAY_LOWBRIDGE_09
+			|| otype >= OVERLAY_LOWBRIDGE_19 && otype <= OVERLAY_LOWBRIDGE_22
+			|| otype == OVERLAY_LOWBRIDGE_27) {
+			if (!Is_Low_Bridge(cell + Cell(0, -1))) {
+				return(cell + Cell(0, 1));
+			}
+			if (!Is_Low_Bridge(cell + Cell(0, -2))) {
+				return(cell);
+			}
+			return(cell - Cell(0, 1));
+		}
+		if (otype >= OVERLAY_LOWBRIDGE_10 && otype <= OVERLAY_LOWBRIDGE_18
+			|| otype >= OVERLAY_LOWBRIDGE_23 && otype <= OVERLAY_LOWBRIDGE_26
+			|| otype == OVERLAY_LOWBRIDGE_28) {
+			if (!Is_Low_Bridge(cell + Cell(-1, 0))) {
+				return(cell + Cell(1, 0));
+			}
+			if (!Is_Low_Bridge(cell + Cell(-2, 0))) {
+				return(cell);
+			}
+			return(cell - Cell(1, 0));
+		}
+		return(cell);
+	}
+
+	CellClass * bridge_deck = cellptr->Get_Bridge_Deck_CellClass();
+	if (bridge_deck != NULL) {
+		return(bridge_deck->CellID);
+	}
+	return(cell);
+}
+
+
+/// <summary>
+/// Applies blast damage to the bridge section at a cell and breaks one bridge state when
+/// the section reaches BridgeStrength.
+/// </summary>
+/// <param name="cell">The cell of the bridge, or of a cell beneath it, that was hit.</param>
+/// <param name="damage">The health damage after bridge armor.</param>
+/// <param name="destroyed">Set to whether the damaged bridge span was destroyed.</param>
+/// <returns>bool; Did a bridge state break?</returns>
+bool MapClass::Damage_Bridge_With_Health(Cell const & cell, int damage, bool & destroyed)
+{
+	destroyed = false;
+	if (damage <= 0) {
+		return(false);
+	}
+
+	Cell section = Get_Bridge_Section_Cell(cell);
+	int section_slot = Cell_Slot(section);
+	if (section_slot < 0 || Array[section_slot] == NULL) {
+		return(false);
+	}
+
+	CellClass * sectionptr = &Map[section];
+	int const max_health = std::max(1, Rule->BridgeStrength);
+	int const current = std::clamp(sectionptr->BridgeDamage, 0, max_health);
+
+	if (damage < max_health - current) {
+		sectionptr->BridgeDamage = current + damage;
+		return(false);
+	}
+
+	sectionptr->BridgeDamage = 0;
+	destroyed = Damage_Bridge(cell);
+	return(true);
+}
+
+
+/// <summary>
+/// Tests whether a cell is part of a bridge for the bridge health search.
+/// Low bridge overlay cells and high or train bridge deck, under-deck and wreck cells all
+/// count, including bridge tiles whose deck is collapsed.
+/// </summary>
+bool MapClass::Is_Bridge_Health_Cell(Cell const & cell) const
+{
+	int slot = Cell_Slot(cell);
+	if (slot < 0 || Array[slot] == NULL) {
+		return(false);
+	}
+
+	if (Is_Low_Bridge(cell)) {
+		return(true);
+	}
+
+	CellClass * cptr = &Map[cell];
+	if (cptr->IsBridgeDeck || cptr->IsUnderBridge || cptr->WasUnderBridge) {
+		return(true);
+	}
+
+	IsometricTileType const ittype = cptr->ITType;
+	if (IsometricTileTypeClass::BridgeSet != ISOTILE_INVALID
+		&& ittype >= IsometricTileTypeClass::BridgeSet
+		&& ittype < IsometricTileTypeClass::BridgeSet + BRIDGE_COUNT) {
+		return(true);
+	}
+	if (IsometricTileTypeClass::TrainBridgeSet != ISOTILE_INVALID
+		&& ittype >= IsometricTileTypeClass::TrainBridgeSet
+		&& ittype < IsometricTileTypeClass::TrainBridgeSet + TRAIN_BRIDGE_COUNT) {
+		return(true);
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Walks the bridge connected to the cells around a repair point, optionally restoring every
+/// section's damage counter.
+/// The walk starts from every bridge cell in the seven-by-seven block centered on the cell and
+/// steps to the eight neighboring cells while they are bridge cells, so low, high and train
+/// bridges connect through their touching deck or wreck cells. It visits at most
+/// BRIDGE_HEALTH_REPAIR_LIMIT cells.
+/// </summary>
+/// <param name="cell">The cell the repair was ordered at.</param>
+/// <param name="reset">Whether to clear each section's damage counter.</param>
+/// <returns>bool; Did the connected bridge have any accumulated damage?</returns>
+bool MapClass::Visit_Bridge_Health(Cell const & cell, bool reset)
+{
+	std::vector<Cell> queue;
+	std::vector<unsigned char> visited(MAP_CELL_TOTAL, 0);
+	bool found_damage = false;
+
+	for (int y = -3; y <= 3; y++) {
+		for (int x = -3; x <= 3; x++) {
+			Cell seed(cell.X + x, cell.Y + y);
+			int slot = Cell_Slot(seed);
+			if (slot < 0 || Array[slot] == NULL || visited[slot]) {
+				continue;
+			}
+			if (Is_Bridge_Health_Cell(seed)) {
+				visited[slot] = 1;
+				queue.push_back(seed);
+			}
+		}
+	}
+
+	static Cell const neighbors[] = {
+		Cell(0, -1), Cell(1, 0), Cell(0, 1), Cell(-1, 0),
+		Cell(1, -1), Cell(1, 1), Cell(-1, 1), Cell(-1, -1)
+	};
+
+	for (std::size_t index = 0; index < queue.size(); index++) {
+		Cell current = queue[index];
+		Cell section = Get_Bridge_Section_Cell(current);
+		int section_slot = Cell_Slot(section);
+		if (section_slot >= 0 && Array[section_slot] != NULL) {
+			CellClass * sectionptr = &Map[section];
+			if (sectionptr->BridgeDamage > 0) {
+				found_damage = true;
+				if (reset) {
+					sectionptr->BridgeDamage = 0;
+				}
+			}
+		}
+
+		for (Cell const & offset : neighbors) {
+			if ((int)queue.size() >= BRIDGE_HEALTH_REPAIR_LIMIT) {
+				break;
+			}
+			Cell next = current + offset;
+			int slot = Cell_Slot(next);
+			if (slot < 0 || Array[slot] == NULL || visited[slot]) {
+				continue;
+			}
+			if (Is_Bridge_Health_Cell(next)) {
+				visited[slot] = 1;
+				queue.push_back(next);
+			}
+		}
+	}
+
+	return(found_damage);
+}
+
+
+/// <summary>
+/// Restores the damage counters of the bridge connected to a repair point.
+/// </summary>
+/// <param name="cell">The cell the repair was ordered at.</param>
+void MapClass::Repair_Bridge_Health(Cell const & cell)
+{
+	Visit_Bridge_Health(cell, true);
+}
+
+
+/// <summary>
 /// Damages whatever kind of bridge sits at this cell.
 /// This routine works out which of the low, high and train bridge handlers applies, lets it do
 /// the work, and then collapses the cells that handler queued up. Use this rather than the
@@ -11878,6 +12085,14 @@ bool MapClass::Damage_Bridge(Cell const & cell)
 	bool result = false;
 	PendingBridgeCells.Clear();
 	CellClass *cptr = &Map[cell];
+
+	if (Rule->UseBridgeHealth) {
+		Cell section = Get_Bridge_Section_Cell(cell);
+		int section_slot = Cell_Slot(section);
+		if (section_slot >= 0 && Array[section_slot] != NULL) {
+			Map[section].BridgeDamage = 0;
+		}
+	}
 
 	if (cptr->Overlay >= OVERLAY_LOWBRIDGE_01 && cptr->Overlay <= OVERLAY_LOWBRIDGE_26) {
 		result = Damage_Low_Bridge(cell);
@@ -11938,6 +12153,10 @@ bool MapClass::Damage_Bridge(Cell const & cell)
 /// <returns>bool; Is there a repairable bridge within reach of this cell?</returns>
 bool MapClass::Can_Repair_Bridge(Cell const & cell)
 {
+	if (Rule->UseBridgeHealth && Visit_Bridge_Health(cell, false)) {
+		return(true);
+	}
+
 	static short _x[] = {
 		1, 1, 0, 2, 2, 2, 0, 0,
 		0, 0, 0, 2, 2, 2, 2, 2

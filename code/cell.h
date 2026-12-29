@@ -260,6 +260,12 @@ class CellClass : public AbstractClass
 		unsigned char OverlayData;
 
 		/*
+		 * Accumulated blast damage on this bridge section. It reaches BridgeStrength
+		 * and one bridge state gives way; zero on sections that have taken none.
+		 */
+		int BridgeDamage;
+
+		/*
 		 * This is the value byte that goes with the smudge type. A smudge larger than a
 		 * single cell uses it to record which piece of the stain this cell holds.
 		 */

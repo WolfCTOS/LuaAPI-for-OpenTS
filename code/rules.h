@@ -2044,6 +2044,18 @@ class RulesClass
 		int BridgeStrength;
 
 		/*
+		 * Whether bridge hits accumulate damage per bridge section until one
+		 * bridge state gives way, instead of rolling against BridgeStrength.
+		 */
+		bool UseBridgeHealth;
+
+		/*
+		 * The armor applied to bridge hits when health tracking is on, or
+		 * ARMOR_INVALID when every warhead deals its full raw damage.
+		 */
+		ArmorType BridgeArmor;
+
+		/*
 		**	This is the overall build speed bias. Multiply this value by the normal build
 		**	delay to get the effective build delay.
 		*/

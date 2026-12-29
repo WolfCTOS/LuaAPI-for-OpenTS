@@ -282,6 +282,7 @@ CellClass::CellClass(void) :
 	ITType(TILE_NONE),
 	Overlay(OVERLAY_NONE),
 	OverlayData(0),
+	BridgeDamage(0),
 	Smudge(SMUDGE_NONE),
 	SmudgeData(0),
 	Owner(HOUSE_NONE),
@@ -4497,6 +4498,7 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Ramp);
 	stream.Serialize(Elevation);
 	stream.Serialize(OverlayData);
+	stream.Serialize(BridgeDamage);
 	stream.Serialize(SmudgeData);
 	stream.Serialize(ShadowFrame);
 	stream.Serialize(FogFrame);
@@ -4592,6 +4594,7 @@ void CellClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)Height);
 	crc((int)Ramp);
 	crc((int)OverlayData);
+	crc(BridgeDamage);
 	crc((int)SmudgeData);
 	crc((int)AdjacentObjectCount);
 	crc((int)Flag.Composite);

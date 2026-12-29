@@ -3517,6 +3517,24 @@ Bouncy:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+BridgeArmor:
+  key: BridgeArmor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: ArmorType
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: BridgeArmor
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 BridgeBottomLeft1:
   key: BridgeBottomLeft1
   scopes:
@@ -26039,6 +26057,24 @@ UseBlueTiberium:
       source: code/mapgen.cpp
       guard: null
     level: MapSeedClass
+UseBridgeHealth:
+  key: UseBridgeHealth
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: UseBridgeHealth
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 UseChargeDrain:
   key: UseChargeDrain
   scopes:

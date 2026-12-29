@@ -798,6 +798,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						} else {
 							Map.Repair_Bridge(PositionCell);
 						}
+						Map.Repair_Bridge_Health(PositionCell);
 						for (int i = Infantry.Count() - 1; i >= 0; i--) {
 							Infantry[i]->Detach(tech, false);
 						}

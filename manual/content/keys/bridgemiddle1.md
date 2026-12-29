@@ -31,4 +31,4 @@ A hit can damage a road or rail span only under **All of:**
 - the struck cell shows one of the first four middle pieces of either direction, counted from this key or from [`BridgeMiddle2`](/keys/bridgemiddle2/), or lies under the span's deck;
 - if the struck cell lies under a deck, the blast goes off near deck height, not on the ground below.
 
-A collapsed section with no deck over it takes no further bridge damage. [`BridgeStrength`](/keys/bridgestrength/) decides how likely each hit is to count.
+A collapsed section with no deck over it takes no further bridge damage. With [`UseBridgeHealth=no`](/keys/usebridgehealth/) or omitted, [`BridgeStrength`](/keys/bridgestrength/) decides how likely each hit is to count. With `UseBridgeHealth=yes`, each eligible hit adds to the section's damage counter and one bridge state gives way when the counter reaches `BridgeStrength`.

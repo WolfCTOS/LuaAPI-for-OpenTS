@@ -24,6 +24,7 @@ keys:
   - SurvivorRate
   - Technician
   - Thief
+  - UseBridgeHealth
   - VehicleThief
 related:
   - type: system
@@ -163,6 +164,8 @@ An engineer that reaches an allied structure restores it to full strength at no 
 An engineer that reaches a `BridgeRepairHut=yes` structure repairs a bridge, whoever owns the hut. The hut is never restored and never changes hands. EVA announces the repair when the engineer belongs to a player-controlled house.
 
 The engineer's position decides the kind of repair. A rail bridge tile anywhere in the five-by-five block of cells centered on the engineer selects the rail bridge repair. Otherwise the road bridge repair runs. Every infantry then stops targeting the hut, and infantry heading into its cell scatter.
+
+With [`UseBridgeHealth=yes`](/keys/usebridgehealth/), the engineer also clears the damage counters of the connected bridge. The search starts from every bridge cell within three cells of the engineer and follows all eight neighboring cells while they belong to a bridge, so low, high road and rail bridges connect through touching deck, under-deck and wreck cells. It visits at most 512 cells. A bridge with accumulated damage that still stands offers the repair cursor, so an engineer can restore it before a state breaks.
 
 ### Capturing a non-allied structure
 

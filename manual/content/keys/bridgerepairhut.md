@@ -9,7 +9,7 @@ when_omitted:
 
 An engineer that walks into a hut [repairs the bridge beside it](/systems/capture/#repairing-a-bridge) and is used up. That replaces the engineer's usual effects: the hut is never restored and never changes hands. Neither the hut's owner nor its strength changes the outcome.
 
-A player's engineer gets the repair cursor over a hut while a bridge within two cells of it can be repaired, and the refusal cursor otherwise. Over a hut whose bridge is intact, the engineer gets only the refusal cursor. Over a visible hut this cursor needs [`Repairable=yes`](/keys/repairable/), which is the default. Over a hut seen only as a fogged record, the cursor appears whatever `Repairable` says.
+A player's engineer gets the repair cursor over a hut while a bridge within two cells of it can be repaired, and the refusal cursor otherwise. Over a hut whose bridge is intact and has no accumulated bridge health damage, the engineer gets only the refusal cursor. With [`UseBridgeHealth=yes`](/keys/usebridgehealth/), a bridge near the hut that has taken damage offers the repair cursor even while it still stands. Over a visible hut this cursor needs [`Repairable=yes`](/keys/repairable/), which is the default. Over a hut seen only as a fogged record, the cursor appears whatever `Repairable` says.
 
 Infantry and vehicles treat a non-allied hut's cell as impassable. They never plan a route through it by destroying the hut, as armed ones would through another enemy structure.
 

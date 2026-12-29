@@ -160,14 +160,21 @@ class MapClass: public GScreenClass
 		/*
 		 * Bridge damage, destruction and repair
 		 */
+		static constexpr int BRIDGE_HEALTH_REPAIR_LIMIT = 512;
 		bool Damage_Bridge(Cell const & cell);
 		bool Damage_Low_Bridge(Cell const & cell);
+		Cell Get_Bridge_Section_Cell(Cell const & cell) const;
+		bool Damage_Bridge_With_Health(Cell const & cell, int damage, bool & destroyed);
+		void Repair_Bridge_Health(Cell const & cell);
+		bool Can_Repair_Bridge(Cell const & cell);
 		void Repair_Train_Bridge(Cell const & cell);
 		void Repair_Bridge(Cell const & cell);
-		bool Can_Repair_Bridge(Cell const & cell);
 
 	private:
 		static void Calculate_Sight_Radius_If_Needed(int sight_range);
+
+		bool Is_Bridge_Health_Cell(Cell const & cell) const;
+		bool Visit_Bridge_Health(Cell const & cell, bool reset);
 
 		/*
 		 * Bridge tile state helpers

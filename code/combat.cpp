@@ -243,6 +243,24 @@ inline static int Explosion_Distance(Coord const & coord1, Coord const & coord2)
 }
 
 
+// Converts raw blast strength into bridge health damage, applying BridgeArmor when one is set.
+static int Bridge_Damage_Strength(int strength, WarheadTypeClass const * warhead)
+{
+	if (strength <= 0) {
+		return(0);
+	}
+	if (Rule->BridgeArmor == ARMOR_INVALID) {
+		return(strength);
+	}
+
+	double const modifier = warhead->Modifier_Against(Rule->BridgeArmor);
+	if (modifier <= 0.0) {
+		return(0);
+	}
+	return(std::max(1, (int)(strength * modifier)));
+}
+
+
 /***********************************************************************************************
  * Explosion_Damage -- Inflict an explosion damage affect.                                     *
  *                                                                                             *
@@ -483,7 +501,17 @@ void Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 			ittype1 == IsometricTileTypeClass::BridgeMiddle2 + 0 || ittype1 == IsometricTileTypeClass::BridgeMiddle2 + 1 ||
 			ittype1 == IsometricTileTypeClass::BridgeMiddle2 + 2 || ittype1 == IsometricTileTypeClass::BridgeMiddle2 + 3) {
 			if (!cellptr->IsUnderBridge || coord.Z <= BRIDGE_LEPTON_HEIGHT + LEVEL_LEPTON_H * (cellptr->Height + 1) && coord.Z > BRIDGE_LEPTON_HEIGHT + LEVEL_LEPTON_H * (cellptr->Height - 2)) {
-				if (warhead->IsWallDestroyer && (warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength)) {
+				if (Rule->UseBridgeHealth) {
+					bool bridge_destroyed = false;
+					if (Map.Damage_Bridge_With_Health(cell, Bridge_Damage_Strength(strength, warhead), bridge_destroyed)) {
+						if (bridge_destroyed) {
+							TechnoClass::Remove_Target(cellptr);
+						}
+						Point2D point;
+						TacticalMap->Coord_To_Pixel(coord, point);
+						TacticalMap->Register_Dirty_Area(Rect(point.X - 128, point.Y - 128, 256, 256), false);
+					}
+				} else if (warhead->IsWallDestroyer && (warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength)) {
 					bool bridge_damaged = false;
 					int tries=4;
 					do {
@@ -512,7 +540,17 @@ void Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 			ittype2 == IsometricTileTypeClass::BridgeMiddle2 + 0 || ittype2 == IsometricTileTypeClass::BridgeMiddle2 + 1 ||
 			ittype2 == IsometricTileTypeClass::BridgeMiddle2 + 2 || ittype2 == IsometricTileTypeClass::BridgeMiddle2 + 3) {
 			if (!cellptr->IsUnderBridge || coord.Z <= BRIDGE_LEPTON_HEIGHT + LEVEL_LEPTON_H * (cellptr->Height + 1) && coord.Z > BRIDGE_LEPTON_HEIGHT + LEVEL_LEPTON_H * (cellptr->Height - 2)) {
-				if (warhead->IsWallDestroyer && (warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength)) {
+				if (Rule->UseBridgeHealth) {
+					bool bridge_destroyed = false;
+					if (Map.Damage_Bridge_With_Health(cell, Bridge_Damage_Strength(strength, warhead), bridge_destroyed)) {
+						if (bridge_destroyed) {
+							TechnoClass::Remove_Target(cellptr);
+						}
+						Point2D point;
+						TacticalMap->Coord_To_Pixel(coord, point);
+						TacticalMap->Register_Dirty_Area(Rect(point.X - 96, point.Y - 96, 192, 192), false);
+					}
+				} else if (warhead->IsWallDestroyer && (warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength)) {
 					bool bridge_damaged = false;
 					int tries=4;
 					do {
@@ -534,7 +572,14 @@ void Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 		}
 
 		if (cellptr->Overlay >= OVERLAY_LOWBRIDGE_01 && cellptr->Overlay <= OVERLAY_LOWBRIDGE_26) {
-			if (warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength) {
+			if (Rule->UseBridgeHealth) {
+				bool bridge_destroyed = false;
+				if (Map.Damage_Bridge_With_Health(cell, Bridge_Damage_Strength(strength, warhead), bridge_destroyed)) {
+					if (bridge_destroyed) {
+						TechnoClass::Remove_Target(cellptr);
+					}
+				}
+			} else if (warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength) {
 				bool destroyed = Map.Damage_Low_Bridge(cell);
 				Map.Damage_Low_Bridge(cell);
 				if (destroyed) {
