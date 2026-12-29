@@ -53,6 +53,7 @@
 #include "_mixfile.h"
 #include "_palette.h"
 #include "_rules.h"
+#include "animtype.h"
 #include "bsurface.h"
 #include "convert.h"
 #include "face.h"
@@ -144,7 +145,11 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	WalkFrames(12),
 	FiringFrames(0),
 	HeapID(UNIT_NONE),
-	AltImageFile()
+	AltImageFile(),
+	WakeAnim(NULL),
+	WakeAnimRate(10),
+	IdleWakeAnim(NULL),
+	HideWakeWhenCloaked(false)
 {
 	Create_ID();
 	Rotation = 32;
@@ -405,6 +410,13 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		IsUseTurretShadow = ArtINI.Get_Bool(Graphic_Name(), "UseTurretShadow", IsUseTurretShadow);
 		WalkFrames = ArtINI.Get_Int(Graphic_Name(), "WalkFrames", WalkFrames);
 		FiringFrames = ArtINI.Get_Int(Graphic_Name(), "FiringFrames", FiringFrames);
+		WakeAnim = TGet_Class(ArtINI, Graphic_Name(), "WakeAnim", WakeAnim);
+		WakeAnimRate = ArtINI.Get_Int(Graphic_Name(), "WakeAnimRate", WakeAnimRate);
+		if (WakeAnimRate <= 0) {
+			WakeAnimRate = 10;
+		}
+		IdleWakeAnim = TGet_Class(ArtINI, Graphic_Name(), "IdleWakeAnim", IdleWakeAnim);
+		HideWakeWhenCloaked = ArtINI.Get_Bool(Graphic_Name(), "HideWakeWhenCloaked", HideWakeWhenCloaked);
 		IsPassive = ini.Get_Bool(Name(), "Passive", IsPassive);
 		MovementRestrictedTo = ini.Get_LandType(Name(), "MovementRestrictedTo", MovementRestrictedTo);
 		IsSmallVisceroid = ini.Get_Bool(Name(), "SmallVisceroid", IsSmallVisceroid);
@@ -579,6 +591,10 @@ void UnitTypeClass::Compute_CRC(CRCEngine & crc) const
 	}
 	crc(MaxDeathCounter);
 	crc(FiringFrames);
+	if (WakeAnim != NULL) crc(WakeAnim->Fetch_ID());
+	crc(WakeAnimRate);
+	if (IdleWakeAnim != NULL) crc(IdleWakeAnim->Fetch_ID());
+	crc(HideWakeWhenCloaked);
 }
 
 
@@ -656,6 +672,29 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WalkFrames);
 	stream.Serialize(FiringFrames);
 	stream.Serialize(AltImageFile);
+	stream.Serialize(WakeAnim);
+	stream.Serialize(WakeAnimRate);
+	stream.Serialize(IdleWakeAnim);
+	stream.Serialize(HideWakeWhenCloaked);
+}
+
+
+/// <summary>
+/// Removes any reference this unit type holds to the object specified.
+/// The wake animation pointers are cleared when their animations go away, so that no
+/// unit type is left pointing at a deleted animation.
+/// </summary>
+/// <param name="target">The object that is going away.</param>
+/// <param name="all">Should even the passive references be severed?</param>
+void UnitTypeClass::Detach(AbstractClass const * target, bool all)
+{
+	BASECLASS::Detach(target, all);
+	if (target == WakeAnim) {
+		WakeAnim = NULL;
+	}
+	if (target == IdleWakeAnim) {
+		IdleWakeAnim = NULL;
+	}
 }
 
 

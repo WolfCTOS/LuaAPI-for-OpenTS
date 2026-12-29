@@ -36,6 +36,7 @@
 
 #include <cstdint>
 
+class AnimClass;
 class Surface;
 
 /****************************************************************************
@@ -132,6 +133,12 @@ class UnitClass : public FootClass
 		 * lingers at one point of strength until it passes the MaxDeathCounter and explodes.
 		 */
 		int DeathCounter;
+
+		/*
+		 * This is the idle wake animation attached to this unit while it rests on water,
+		 * or NULL when it has none.
+		 */
+		AnimClass * IdleWake;
 
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
@@ -275,6 +282,8 @@ class UnitClass : public FootClass
 
 		MissionType Idle_Guard_Mission(void) const;
 		int Queue_Wait_Distance(BuildingClass * dock) const;
+		void Stop_Idle_Wake(void);
+		void Update_Idle_Wake(void);
 
 		/*
 		 * This is the list of animation stages to use when a visceroid attacks, indexed by

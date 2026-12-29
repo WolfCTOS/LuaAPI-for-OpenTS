@@ -168,6 +168,7 @@
 #include "tube.hh"
 
 #include <algorithm>
+#include <climits>
 #include <vector>
 
 char const * const UnitClass::INI_NAME = "Units";
@@ -214,6 +215,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 	FiringSyncDelay(-1),
 	VisceroidFacing(FACING_NONE),
 	DeathCounter(-1),
+	IdleWake(NULL),
 	FollowingMe(NULL),
 	QueuedDock(NULL),
 	IsFollowing(false),
@@ -447,6 +449,53 @@ void UnitClass::Tunnel_AI(void)
 }
 
 
+/// <summary>
+/// Removes the unit's idle wake animation, if it has one.
+/// </summary>
+void UnitClass::Stop_Idle_Wake(void)
+{
+	if (IdleWake != NULL) {
+		AnimClass * wake = IdleWake;
+		IdleWake = NULL;
+		wake->Delete_Me();
+	}
+}
+
+
+/// <summary>
+/// Keeps the unit's idle wake attached and visible while it rests on open water.
+/// The wake follows the unit and is hidden while the unit is moving or fully cloaked
+/// by HideWakeWhenCloaked. It is removed when the unit leaves the water, is limboed, or dies.
+/// </summary>
+void UnitClass::Update_Idle_Wake(void)
+{
+	bool on_water = false;
+
+	if (IsActive && !IsInLimbo && !IsSinking && !IsFalling && DeathCounter == -1
+		&& Class != NULL && Class->IdleWakeAnim != NULL && Locomotion != NULL) {
+		on_water = !IsOnBridge && !Class->IsUnderwater && Get_Cell_Ptr()->Land_Type() == LAND_WATER;
+	}
+
+	if (!on_water) {
+		Stop_Idle_Wake();
+		return;
+	}
+
+	if (IdleWake != NULL && IdleWake->Class != Class->IdleWakeAnim) {
+		Stop_Idle_Wake();
+	}
+
+	if (IdleWake == NULL) {
+		IdleWake = new AnimClass(Class->IdleWakeAnim, PositionCoord, 0, 1);
+		// Keep the idle wake looping regardless of the animation type's LoopCount.
+		IdleWake->Stage.Loops = UCHAR_MAX;
+		IdleWake->Attach_To(this);
+	}
+
+	IdleWake->Draw.IsInvisible = Locomotion->Is_Moving_Now() || (Class->HideWakeWhenCloaked && Cloak == CLOAKED);
+}
+
+
 /***********************************************************************************************
  * UnitClass::AI -- AI processing for the unit.                                                *
  *                                                                                             *
@@ -465,6 +514,7 @@ void UnitClass::Tunnel_AI(void)
 void UnitClass::AI(void)
 {
 	if (DeathCounter != -1) {
+		Stop_Idle_Wake();
 		if (DeathCounter++ >= Class->MaxDeathCounter) {
 			Explode();
 			Mark(MARK_UP);
@@ -478,6 +528,7 @@ void UnitClass::AI(void)
 	}
 
 	if (CurrentTube >= TUBE_FIRST) {
+		Stop_Idle_Wake();
 		Tunnel_AI();
 		Update_Radar_Position();
 		return;
@@ -503,6 +554,7 @@ void UnitClass::AI(void)
 		Commence();
 	}
 	BASECLASS::AI();
+	Update_Idle_Wake();
 
 	if (IsSinking && IsSinkingFromDeath) {
 		PositionCoord = PositionCoord - Coord(0, 0, 5);
@@ -6082,6 +6134,7 @@ void UnitClass::Scatter(Coord const & threat, bool forced, bool nokidding)
  *=============================================================================================*/
 bool UnitClass::Limbo(void)
 {
+	Stop_Idle_Wake();
 	if (BASECLASS::Limbo()) {
 		if (Flagged != HOUSE_NONE) {
 			Houses[Flagged]->Flag_Attach(Get_Cell());
@@ -6244,6 +6297,7 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VisceroidFacing);
 	stream.Serialize(Charge);
 	stream.Serialize(DeathCounter);
+	stream.Serialize(IdleWake);
 }
 
 
@@ -6286,6 +6340,9 @@ void UnitClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)VisceroidFacing);
 	crc((int)Charge);
 	crc(DeathCounter);
+	if (IdleWake != NULL) {
+		crc(IdleWake->Fetch_ID());
+	}
 }
 
 
@@ -6304,6 +6361,9 @@ void UnitClass::Detach(AbstractClass const * target, bool all)
 	}
 	if (QueuedDock == target) {
 		QueuedDock = NULL;
+	}
+	if (IdleWake == target) {
+		IdleWake = NULL;
 	}
 	if (Class == target) {
 		Class = NULL;

@@ -600,10 +600,15 @@ bool DriveLocomotionClass::Process(void)
 		}
 	}
 
-	if (Is_Moving_Now() && (Frame % 10) == 0) {
+	UnitClass * unit = (UnitClass *)LinkedTo;
+	int wake_rate = unit->Class->WakeAnimRate > 0 ? unit->Class->WakeAnimRate : 10;
+	if (Is_Moving_Now() && (Frame % wake_rate) == 0) {
 		if (!LinkedTo->IsOnBridge && !LinkedTo->TClass->IsUnderwater && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
-			if (Rule->Wake != NULL) {
-				new AnimClass(Rule->Wake, LinkedTo->PositionCoord);
+			if (!(unit->Class->HideWakeWhenCloaked && unit->Cloak == CLOAKED)) {
+				AnimTypeClass const * wake = unit->Class->WakeAnim != NULL ? unit->Class->WakeAnim : Rule->Wake;
+				if (wake != NULL) {
+					new AnimClass(wake, LinkedTo->PositionCoord);
+				}
 			}
 		}
 	}

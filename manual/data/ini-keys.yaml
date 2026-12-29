@@ -10915,6 +10915,23 @@ HelipadRatio:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+HideWakeWhenCloaked:
+  key: HideWakeWhenCloaked
+  scopes:
+  - applies_to: *id015
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitTypeClass
+      member: HideWakeWhenCloaked
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 High:
   key: High
   scopes:
@@ -11601,6 +11618,23 @@ IdleActionFrequency:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+IdleWakeAnim:
+  key: IdleWakeAnim
+  scopes:
+  - applies_to: *id015
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: UnitTypeClass
+      member: IdleWakeAnim
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 IgnoreGlobalAITriggers:
   key: IgnoreGlobalAITriggers
   scopes:
@@ -27147,6 +27181,40 @@ Wake:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+WakeAnim:
+  key: WakeAnim
+  scopes:
+  - applies_to: *id015
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: UnitTypeClass
+      member: WakeAnim
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
+WakeAnimRate:
+  key: WakeAnimRate
+  scopes:
+  - applies_to: *id015
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '10'
+      declared_in: UnitTypeClass
+      member: WakeAnimRate
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 WalkFrames:
   key: WalkFrames
   scopes:

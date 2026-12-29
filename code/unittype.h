@@ -321,6 +321,30 @@ class UnitTypeClass : public TechnoTypeClass
 		TStringID<24> AltImageFile;
 
 		/*
+		 * This is the animation a moving vehicle lays on water, or NULL to use the global
+		 * Wake animation. It is read from the WakeAnim key of the vehicle's art section.
+		 */
+		AnimTypeClass const * WakeAnim;
+
+		/*
+		 * This is the number of game frames between moving wake animations. A value below
+		 * one is replaced by ten when the art section is read.
+		 */
+		int WakeAnimRate;
+
+		/*
+		 * This is the animation attached to a stationary vehicle on water, or NULL if it
+		 * has no idle wake. It is read from the IdleWakeAnim key of the vehicle's art section.
+		 */
+		AnimTypeClass const * IdleWakeAnim;
+
+		/*
+		 * If this is true, a vehicle that is fully cloaked creates no moving wake and hides
+		 * its idle wake.
+		 */
+		bool HideWakeWhenCloaked;
+
+		/*
 		**	This is the explicit unit type class constructor.
 		*/
 		UnitTypeClass(char const * ininame = NULL);
@@ -330,6 +354,7 @@ class UnitTypeClass : public TechnoTypeClass
 
 		virtual void Serialize(SaveStreamClass & stream) override;
 		virtual void Post_Load(void) override;
+		virtual void Detach(AbstractClass const * target, bool all = true) override;
 
 		virtual RTTIType Fetch_RTTI(void) const override;
 		virtual void Compute_CRC(CRCEngine & crc) const override;
