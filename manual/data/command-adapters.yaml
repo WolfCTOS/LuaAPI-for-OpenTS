@@ -196,6 +196,15 @@ fixed_controls:
     availability: *all
     sites:
       - { file: code/display.cpp, function: DisplayClass::Mouse_Left_Release, expression: KN_LSHIFT }
+  - id: fixed:ignore-band-selection-filter
+    title: Ignore box selection filter
+    description: Selects every eligible object in a drag-selection box, including types with FilterFromBandBoxSelection=yes.
+    audience: player
+    bindings: [Alt]
+    context: Releasing a tactical-map drag-selection box
+    availability: *all
+    sites:
+      - { file: code/tactical.cpp, function: Tactical::Select_These, expression: KN_LALT }
   - id: fixed:dropship-accept
     title: Accept dropship loadout
     description: Accepts the current dropship loadout and closes the pre-mission screen.

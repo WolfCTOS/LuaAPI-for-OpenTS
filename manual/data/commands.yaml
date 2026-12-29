@@ -2121,6 +2121,19 @@ fixed_controls:
   _provenance:
     source: code/display.cpp
     guard: null
+- id: fixed:ignore-band-selection-filter
+  route_id: fixed-ignore-band-selection-filter
+  kind: fixed
+  title: Ignore box selection filter
+  description: Selects every eligible object in a drag-selection box, including types with FilterFromBandBoxSelection=yes.
+  audience: player
+  availability: *id001
+  bindings:
+  - Alt
+  context: Releasing a tactical-map drag-selection box
+  _provenance:
+    source: code/tactical.cpp
+    guard: null
 - id: fixed:dropship-accept
   route_id: fixed-dropship-accept
   kind: fixed

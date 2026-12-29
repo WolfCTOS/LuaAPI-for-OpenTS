@@ -501,6 +501,12 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsTargetLaser;
 
 		/*
+		 * If a band box should leave this type out when the box also catches types without this
+		 * flag, then this flag will be true.
+		 */
+		bool IsFilterFromBandBoxSelection;
+
+		/*
 		 * If the veins can neither hurt nor devour this object, then this flag will be true.
 		 * The ABILITY_VEIN_PROOF veteran ability grants the same protection to an object whose
 		 * type lacks the flag.

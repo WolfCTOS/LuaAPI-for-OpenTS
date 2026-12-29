@@ -3658,21 +3658,27 @@ bool TechnoClass::Select(void)
 	}
 
 	if (BASECLASS::Select()) {
-
-		/*
-		**	Speak a confirmation of selection.
-		*/
-		if (House->Is_Player_Commanded() && AllowVoice) {
-			// A shared control commander hears the unit, but only its owner springs the trigger,
-			// through an event so that every machine and a replay spring it on the same frame.
-			if (Tag != NULL && House->Is_Player_Control()) {
-				OutList.push_back(EventClass(House->HeapID, EventClass::SELECTED, TargetClass(this)));
-			}
-			Response_Select();
-		}
+		Announce_Select();
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Plays this object's selection response and queues the Selected by player tag event when the
+/// player commands the object and voice is allowed.
+/// </summary>
+void TechnoClass::Announce_Select(void)
+{
+	if (House->Is_Player_Commanded() && AllowVoice) {
+		// A shared control commander hears the unit, but only its owner springs the trigger,
+		// through an event so that every machine and a replay spring it on the same frame.
+		if (Tag != NULL && House->Is_Player_Control()) {
+			OutList.push_back(EventClass(House->HeapID, EventClass::SELECTED, TargetClass(this)));
+		}
+		Response_Select();
+	}
 }
 
 

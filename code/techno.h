@@ -586,6 +586,7 @@ class TechnoClass :	public RadioClass,
 		*/
 		virtual void Clicked_As_Target(int count = 7) override;
 		virtual bool Select(void) override;
+		void Announce_Select(void);
 		virtual void Response_Select(void);
 		virtual void Response_Move(void);
 		virtual void Response_Attack(void);

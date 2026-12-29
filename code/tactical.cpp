@@ -18,6 +18,7 @@
 #include "_alpha.h"
 #include "_convert.h"
 #include "_font.h"
+#include "_keyboar.h"
 #include "_map.h"
 #include "_rect.h"
 #include "_rtti.h"
@@ -42,12 +43,14 @@
 #include "fog.h"
 #include "font.h"
 #include "globals.h"
+#include "goptions.h"
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
 #include "inline.h"
 #include "ionblast.h"
 #include "isotype.h"
+#include "keyboard.h"
 #include "laser.h"
 #include "layer.h"
 #include "mixfile.h"
@@ -60,6 +63,8 @@
 #include "session.h"
 #include "stimer.h"
 #include "sun.h"
+#include "target.h"
+#include "techtype.h"
 #include "terrain.h"
 #include "terrtype.h"
 #include "vector.h"
@@ -3063,7 +3068,7 @@ void Tactical::Select_Rubber_Band(void (*select_callback)(ObjectClass * object))
 			std::swap(start.Y, end.Y);
 		}
 
-		Select_These(Rect(start, end.X - start.X + 1, end.Y - start.Y + 1), select_callback);
+		Select_These(Rect(start, end.X - start.X + 1, end.Y - start.Y + 1), select_callback, true);
 		RubberBandStart = Point2D(0, 0);
 	}
 }
@@ -3263,6 +3268,50 @@ void Tactical::Detach(AbstractClass const * target, bool all)
 }
 
 
+static bool Is_Filtered_From_Band_Box(ObjectClass const * object)
+{
+	if (object == NULL) {
+		return(false);
+	}
+	TechnoTypeClass const * type = object->TClass;
+	return(type != NULL && type->IsFilterFromBandBoxSelection);
+}
+
+
+static bool Is_Selectable_By_Band(ObjectClass const * object)
+{
+	if (object == NULL || !object->IsActive) {
+		return(false);
+	}
+
+	HouseClass * house = object->Owner_HouseClass();
+	if (house == NULL || !house->Is_Player_Commanded()) {
+		return(false);
+	}
+
+	if (!object->Class_Of()->IsSelectable) {
+		return(false);
+	}
+
+	if (object->RTTI == RTTI_BUILDING) {
+		BuildingClass const * building = (BuildingClass const *)object;
+		if (building->Class->UndeploysInto == NULL || building->Class->IsConstructionYard || building->Class->IsMobileWar) {
+			return(false);
+		}
+	}
+
+	if (object->IsInLimbo) {
+		return(false);
+	}
+
+	TechnoClass const * techno = Dynamic_Cast<TechnoClass const *>(object);
+	if (!Debug_Map && object->Can_Player_Move() && techno != NULL && techno->IsALoaner) {
+		return(false);
+	}
+	return(true);
+}
+
+
 /***********************************************************************************************
  * DisplayClass::Select_These -- All selectable objects in region are selected.                *
  *                                                                                             *
@@ -3282,11 +3331,40 @@ void Tactical::Detach(AbstractClass const * target, bool all)
  *   04/25/1995 JLB : Limited to non-building type.                                            *
  *   03/06/1996 JLB : Allows selection of aircraft with bounding box.                          *
  *=============================================================================================*/
-void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object))
+void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object), bool filter_band_box)
 {
 	AllowVoice = true;
 
 	if (rect.Is_Valid()) {
+		bool allow_filtered = true;
+		if (filter_band_box && Options.FilterBandBoxSelection && !Keyboard->Down(KN_LALT)) {
+			if (CurrentObject.Count() > 0) {
+				allow_filtered = false;
+				for (int index = 0; index < CurrentObject.Count(); index++) {
+					if (Is_Filtered_From_Band_Box(CurrentObject[index])) {
+						allow_filtered = true;
+						break;
+					}
+				}
+			} else {
+				for (int index = 0; index < (int)SelectableObjects.size(); index++) {
+					Selectable const & sel = SelectableObjects[index];
+					if (!Is_Selectable_By_Band(sel.Object)) {
+						continue;
+					}
+					Point2D pos = sel.Position - Point2D(TacPixelX, TacPixelY);
+					if (rect.Is_Point_Within(pos) && !Is_Filtered_From_Band_Box(sel.Object)) {
+						allow_filtered = false;
+						break;
+					}
+				}
+			}
+		}
+
+		std::vector<TargetClass> selected;
+		if (filter_band_box) {
+			AllowVoice = false;
+		}
 
 		/*
 		 * Sweep through all selectable objects and select the ones within the
@@ -3310,6 +3388,12 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
 				continue;
 			}
 
+			if (filter_band_box && !allow_filtered && Is_Filtered_From_Band_Box(obj)) {
+				continue;
+			}
+
+			bool const was_selected = obj->IsSelected;
+
 			if (select_callback == NULL) {
 
 				bool force = false;
@@ -3331,6 +3415,21 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
 				}
 			} else {
 				select_callback(sel.Object);
+			}
+
+			if (filter_band_box && !was_selected && obj->IsSelected) {
+				selected.emplace_back(obj);
+			}
+		}
+
+		if (filter_band_box) {
+			AllowVoice = true;
+			for (TargetClass const & target : selected) {
+				TechnoClass * techno = target.As_Techno();
+				if (techno != NULL && techno->IsActive && techno->IsSelected) {
+					techno->Announce_Select();
+					break;
+				}
 			}
 		}
 	}

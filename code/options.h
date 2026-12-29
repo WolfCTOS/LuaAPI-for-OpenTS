@@ -127,6 +127,12 @@ class OptionsClass {
 		bool ToolTips;
 
 		/*
+		 * If a band box leaves out types with FilterFromBandBoxSelection=yes when it also
+		 * catches unflagged types, then this flag will be true.
+		 */
+		bool FilterBandBoxSelection;
+
+		/*
 		 * If true, the force-move key sets a rally point and the plain click moves the structure.
 		 */
 		bool AltToRally;

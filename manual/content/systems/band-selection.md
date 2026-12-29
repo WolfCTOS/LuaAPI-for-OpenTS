@@ -6,6 +6,8 @@ keys:
   - Selectable
   - UndeploysInto
   - IsMobileWar
+  - FilterFromBandBoxSelection
+  - FilterBandBoxSelection
 ---
 
 ## Starting a band
@@ -38,4 +40,8 @@ The box then selects each object whose drawing position lies inside it and that 
 
 A deployed artillery piece or tick tank is therefore selected by a box drawn over it. A construction yard, a deployed mobile war factory and every structure that does not undeploy are not.
 
-Only the first object the box selects plays its selection response. The [Selected by player](/mapping/events/tevent-selected/) trigger event also springs for that first object only.
+## Filtered types
+
+A type with [`FilterFromBandBoxSelection=yes`](/keys/filterfrombandboxselection/) is left out of a box that also catches eligible types without the flag. A box that catches only flagged types selects them. When Shift adds a box to the current selection, flagged types are added only if the selection already contains a flagged type. The filter is on by default and can be turned off with [`FilterBandBoxSelection=no`](/keys/filterbandboxselection/) in `[Options]` of `SUN.INI`. Holding Alt skips the filter for that box. Neither setting changes the ownership, [`Selectable=yes`](/keys/selectable/), structure, limbo or loaner checks above.
+
+Only the first newly selected object that passed the filter plays its selection response. The [Selected by player](/mapping/events/tevent-selected/) trigger event also springs for that first newly selected object only. With a Shift band, an object that was already selected is not acknowledged. If no new object passes the filter, no selection response plays.

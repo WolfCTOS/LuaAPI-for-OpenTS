@@ -167,7 +167,7 @@ class Tactical : public IPersistent
 		/*
 		 * Object selection and the rubber band.
 		 */
-		void Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object) = NULL);
+		void Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object) = NULL, bool filter_band_box = false);
 		ObjectClass * Get_Selectable_Object(Point2D const & point);
 
 		bool Contains_Selectable_Buildings(Rect rect);

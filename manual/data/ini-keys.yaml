@@ -9028,6 +9028,41 @@ FillSilos:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+FilterBandBoxSelection:
+  key: FilterBandBoxSelection
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: FilterBandBoxSelection
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+FilterFromBandBoxSelection:
+  key: FilterFromBandBoxSelection
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: IsFilterFromBandBoxSelection
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 FinalDamageState:
   key: FinalDamageState
   scopes:

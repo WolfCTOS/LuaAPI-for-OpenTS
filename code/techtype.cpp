@@ -181,6 +181,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsTrainable(true),
 	IsDamageSparks(true),
 	IsTargetLaser(false),
+	IsFilterFromBandBoxSelection(false),
 	IsImmuneToVeins(false),
 	TargetZoneScan(TZST_SAME),
 	IsTiberiumHeal(false),
@@ -701,6 +702,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		TargetZoneScan = ini.Get_TargetZoneScanType(Name(), "TargetZoneScan", TargetZoneScan);
 		IsAllowedToStartInMultiplayer = ini.Get_Bool(Name(), "AllowedToStartInMultiplayer", IsAllowedToStartInMultiplayer);
 		IsTargetLaser = ini.Get_Bool(Name(), "TargetLaser", IsTargetLaser);
+		IsFilterFromBandBoxSelection = ini.Get_Bool(Name(), "FilterFromBandBoxSelection", IsFilterFromBandBoxSelection);
 		IsHunterSeeker = ini.Get_Bool(Name(), "HunterSeeker", IsHunterSeeker);
 		IsCrusher = ini.Get_Bool(Name(), "Crusher", IsCrusher);
 		IsAutoCrush = ini.Get_Bool(Name(), "AutoCrush", IsAutoCrush);
@@ -1092,6 +1094,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsTrainable);
 	stream.Serialize(IsDamageSparks);
 	stream.Serialize(IsTargetLaser);
+	stream.Serialize(IsFilterFromBandBoxSelection);
 	stream.Serialize(IsImmuneToVeins);
 	stream.Serialize(IsImmuneToEMP);
 	stream.Serialize(ProductionCategory);
@@ -1245,6 +1248,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(IsTrainable);
 	crc(IsDamageSparks);
 	crc(IsTargetLaser);
+	crc(IsFilterFromBandBoxSelection);
 	crc(IsImmuneToVeins);
 	crc(Is_Immune_To_EMP());
 	crc(Production_Queue().Category);
