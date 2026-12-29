@@ -68,6 +68,7 @@
 #include "vector.h"
 
 #include <cstdio>
+#include <cstring>
 
 
 /**************************** Globals **************************************/
@@ -949,6 +950,20 @@ char * MessageListClass::Get_Edit_Buf(void)
 	return(EditBuf + EditInitPos);
 
 }	// end of Get_Edit_Buf
+
+
+/// <summary>Replaces the editable text after the prompt and moves the cursor to its end.</summary>
+void MessageListClass::Set_Edit_Text(char const * text)
+{
+	if (!IsEdit || text == NULL) {
+		return;
+	}
+	UTF8::Copy(EditBuf + EditInitPos, sizeof(EditBuf) - EditInitPos, text);
+	EditCurPos = static_cast<int>(std::strlen(EditBuf));
+	if (EditLabel != NULL) {
+		EditLabel->Set_Focus();
+	}
+}
 
 
 /***************************************************************************

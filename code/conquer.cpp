@@ -78,6 +78,7 @@
 #include "_wsproto.h"
 #include "airctype.h"
 #include "autosave.h"
+#include "beacon.h"
 #include "builtype.h"
 #include "chat.h"
 #include "data.h"
@@ -444,6 +445,7 @@ void Main_Game(int argc, char * argv[])
 		}
 #endif
 		GameLoopActive = false;
+		Beacon_End_Match();
 
 		// A scenario still open here ended undecided with no cause recorded, such as after a
 		// failed multiplayer load, and is recorded as left.
@@ -521,6 +523,8 @@ void Call_Back(void)
 	if (Session.Is_Network_Game()) {
 		IPX_Call_Back();
 	}
+
+	Beacon_Service();
 }
 
 
@@ -691,6 +695,15 @@ void IPX_Call_Back(void)
 						case NET_LOAD_GAME:
 							SaveManager.Multiplayer_Load_Receive(Session.GPacket.LoadGame.Slot);
 							break;
+
+						case NET_BEACON: {
+							int const sender_id = sender->Player.ID;
+							HouseClass * beacon_sender = (sender_id >= 0 && sender_id < Houses.Count()) ? Houses[sender_id] : NULL;
+							if (beacon_sender != NULL) {
+								Beacon_Receive(Session.GPacket, beacon_sender);
+							}
+							break;
+						}
 
 						case NET_PROGRESS_REPORT:
 							DebugString("Received progress message - %d%% from %s\n", Session.GPacket.Progress.Percent, sender->Name);

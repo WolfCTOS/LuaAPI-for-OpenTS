@@ -132,6 +132,8 @@
 
 #include "house.h"
 
+#include "beacon.h"
+
 #include "_logic.h"
 #include "_map.h"
 #include "_rtti.h"
@@ -3428,6 +3430,7 @@ void HouseClass::MPlayer_Defeated(void)
 	**	Set the defeat flag for this house
 	*/
 	IsDefeated = true;
+	Beacon_Remove_Owner(this);
 
 	for (int index = 0; index < Houses.Count(); index++) {
 		End_Control_Grants(Houses[index]);

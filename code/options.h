@@ -150,6 +150,18 @@ class OptionsClass {
 		int AutoSaveInterval;
 
 		/*
+		 * Mission beacons. Network beacons are off unless Beacons is set; skirmish beacons
+		 * need their own SkirmishBeacons opt-in, and campaigns never use them.
+		 */
+		bool Beacons;
+		bool SkirmishBeacons;
+		int BeaconOwnerLimit;
+		int BeaconMatchLimit;
+		int BeaconLabelMaxBytes;
+		int BeaconChangesPerSecond;
+		int BeaconBurst;
+
+		/*
 		 * These are the dimensions of the game screen, expressed in pixels. The tactical
 		 * view, the sidebar and the tabs are all laid out against them.
 		 */

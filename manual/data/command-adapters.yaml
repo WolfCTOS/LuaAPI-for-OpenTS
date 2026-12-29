@@ -286,6 +286,8 @@ fixed_exclusions:
     reason: Escape is represented by the forced Options command binding.
   - site: { file: code/mainloop.cpp, function: Keyboard_Process, expression: KN_RLSE_BIT, guard: _DEBUG }
     reason: Filters key-release events before Debug_Key; it is not a control.
+  - site: { file: code/mainloop.cpp, function: Message_Input, expression: KN_RETURN }
+    reason: Completes an empty beacon label in the shared message edit field; the edit itself is a registered command.
 
   - sites:
       - { file: code/conquer.cpp, function: KN_To_Facing, expression: KN_LEFT }

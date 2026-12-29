@@ -13,6 +13,7 @@
 #include "netpacket.h"
 #include "netreader.h"
 #include "netglobal.h"
+#include "netbeacon.h"
 #include "autosave.h"
 
 #include "doctest/doctest.h"
@@ -1040,4 +1041,39 @@ TEST_CASE("global rejections are counted per error and reported on each power of
 	CHECK(fourth.ShouldLog);
 	CHECK(counters.Count(NetGlobal::DecodeError::INVALID_LENGTH) == 4u);
 	CHECK_MESSAGE(counters.Record(NetGlobal::DecodeError::NONE).Count == 0u, "successful packets do not enter the counters");
+}
+
+
+TEST_CASE("a beacon global packet must decode and name its sender as owner")
+{
+	auto encode = [](GlobalPacketType & packet, NetBeacon::Operation const & op) {
+		packet = Global_Packet(NET_BEACON);
+		packet.Beacon.Length = static_cast<unsigned short>(
+			NetBeacon::Encode(op, std::span<std::byte>(packet.Beacon.Data, sizeof(packet.Beacon.Data))));
+	};
+
+	NetBeacon::Operation op;
+	op.Kind = NetBeacon::OpKind::PLACE;
+	op.Owner = 2;
+	op.Mission = 7;
+	op.OpSeq = 1;
+	op.MarkerID = 1;
+	op.CellX = 4;
+	op.CellY = 5;
+	op.Label = "go";
+
+	NetGlobal::ValidationContext member = Member_Context();
+	GlobalPacketType packet;
+	encode(packet, op);
+	Check_Global_Error(packet, member, NetGlobal::DecodeError::NONE);
+
+	NetGlobal::ValidationContext outsider;
+	Check_Global_Error(packet, outsider, NetGlobal::DecodeError::SENDER_NOT_MEMBER);
+
+	op.Owner = 3;
+	encode(packet, op);
+	Check_Global_Error(packet, member, NetGlobal::DecodeError::FORGED_BEACON_OWNER);
+
+	packet = Global_Packet(NET_BEACON);
+	Check_Global_Error(packet, member, NetGlobal::DecodeError::INVALID_BEACON_LENGTH);
 }

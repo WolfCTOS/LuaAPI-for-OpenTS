@@ -108,6 +108,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "data.h"
+#include "beacon.h"
 #include "dbgprint.h"
 #include "globals.h"
 #include "houstype.h"
@@ -237,6 +238,10 @@ void Destroy_Connection(int id, int error)
 	char txt[80];
 
 	housep = Houses[(HousesType)id];
+
+	if (housep != NULL) {
+		Beacon_Remove_Owner(housep);
+	}
 
 	//------------------------------------------------------------------------
 	// Do nothing if the house isn't human.

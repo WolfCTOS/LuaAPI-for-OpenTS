@@ -1172,6 +1172,14 @@
 #define TXT_INCREASE_GAME_SPEED_DESC    1724
 #define TXT_DECREASE_GAME_SPEED			1725
 #define TXT_DECREASE_GAME_SPEED_DESC	1726
+#define TXT_PLACE_BEACON                  1727
+#define TXT_PLACE_BEACON_DESC             1728
+#define TXT_EDIT_BEACON                   1729
+#define TXT_EDIT_BEACON_DESC              1730
+#define TXT_DELETE_BEACON                 1731
+#define TXT_DELETE_BEACON_DESC            1732
+#define TXT_BEACON_PROMPT                 1733
+#define TXT_BEACON_REFUSED                1734
 
 // Next default values for new objects
 //

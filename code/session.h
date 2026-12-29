@@ -38,6 +38,7 @@
 #include "house.h" /// needed for HOUSE_NAME_MAX
 #include "ipxaddr.h"
 #include "msglist.h"
+#include "netbeacon.h"
 #include "nettiming.h"
 #include "special.h"
 #include "sun.h" /// needed for MAX_PLAYERS
@@ -167,6 +168,7 @@ enum NetCommandType {
 	NET_DESYNC_HEARTBEAT,		// Sent every second while the out-of-sync dialog halts the game.
 	NET_DESYNC_CONTINUE,		// The master's decision to play on without the players out of sync.
 	NET_LOAD_GAME,				// The master names the multiplayer save every machine loads.
+	NET_BEACON,				// A mission beacon operation, snapshot chunk, status or repair request.
 };
 
 //---------------------------------------------------------------------------
@@ -367,6 +369,15 @@ struct GlobalPacketType {
 		struct {
 			unsigned short Slot;
 		} LoadGame;
+
+		/*
+		 * This carries one encoded beacon operation. Length is the number of valid bytes
+		 * in Data; see code/netbeacon.h for the layout.
+		 */
+		struct {
+			unsigned short Length;
+			std::byte Data[NetBeacon::MAX_WIRE_SIZE];
+		} Beacon;
 	};
 };
 #pragma pack()

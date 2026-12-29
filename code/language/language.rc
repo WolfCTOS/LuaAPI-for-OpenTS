@@ -1091,6 +1091,14 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_PLACE_BEACON        "Place Beacon"
+    TXT_PLACE_BEACON_DESC   "Places a beacon on the clicked map cell and asks for its label."
+    TXT_EDIT_BEACON         "Edit Beacon"
+    TXT_EDIT_BEACON_DESC    "Edits the label of one of your beacons on the clicked cell."
+    TXT_DELETE_BEACON       "Delete Beacon"
+    TXT_DELETE_BEACON_DESC  "Deletes one of your beacons on the clicked cell."
+    TXT_BEACON_PROMPT       "Beacon: "
+    TXT_BEACON_REFUSED      "The beacon was not changed."
 END
 
 #endif    // English (U.S.) resources

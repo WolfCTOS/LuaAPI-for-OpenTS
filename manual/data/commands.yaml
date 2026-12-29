@@ -1834,6 +1834,51 @@ registered_commands:
     class: DeleteWaypointCommandClass
     guard: null
   forced_binding: Delete
+- id: PlaceBeacon
+  route_id: placebeacon
+  kind: registered
+  title: Place Beacon
+  description: Places a beacon on the clicked map cell and asks for its label.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: PlaceBeaconCommandClass
+    guard: null
+- id: EditBeacon
+  route_id: editbeacon
+  kind: registered
+  title: Edit Beacon
+  description: Edits the label of one of your beacons on the clicked cell.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: EditBeaconCommandClass
+    guard: null
+- id: DeleteBeacon
+  route_id: deletebeacon
+  kind: registered
+  title: Delete Beacon
+  description: Deletes one of your beacons on the clicked cell.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DeleteBeaconCommandClass
+    guard: null
 fixed_controls:
 - id: fixed:options-menu
   route_id: fixed-options-menu

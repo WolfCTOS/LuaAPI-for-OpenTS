@@ -69,6 +69,8 @@
 #include "radar.h"
 
 #include "_convert.h"
+
+#include "beacon.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_mixfile.h"
@@ -2091,6 +2093,8 @@ void RadarClass::Render_Radar(void)
 		RadarEventClass::Draw_Events();
 
 		if (is_tactical) {
+			Draw_Beacons();
+
 			if (FullRedraw) {
 				LastDrawRect = RadarRect;
 				Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
@@ -2120,6 +2124,50 @@ void RadarClass::Render_Radar(void)
 
 	if (!is_tactical) {
 		LastDrawRect = prev_rect;
+	}
+}
+
+
+/// <summary>
+/// Draws visible mission beacons on the radar and restores the pixels a removed marker left.
+/// Only cells already mapped for the local player are drawn, and the current audience is
+/// checked again before any marker is shown.
+/// </summary>
+void RadarClass::Draw_Beacons(void)
+{
+	static std::vector<Point2D> LastPixels;
+
+	if (RadarSurface == NULL) {
+		LastPixels.clear();
+		return;
+	}
+
+	for (Point2D const & pixel : LastPixels) {
+		if (RadarSurface->Get_Rect().Is_Point_Within(pixel)) {
+			Plot_Radar_Pixel(pixel);
+		}
+	}
+	LastPixels.clear();
+
+	std::vector<BeaconView> markers;
+	Beacon_Collect_Visible(markers);
+	for (BeaconView const & marker : markers) {
+		if (marker.House == NULL) {
+			continue;
+		}
+		int const color = DSurface::Build_Hicolor_Pixel(marker.House->RemapColorRGB);
+		Point2D const base = Cell_To_Radar_Pixel(Cell(marker.CellX, marker.CellY)).Top_Left() - RadarRect.Top_Left();
+		for (int dy = 0; dy < 2; dy++) {
+			for (int dx = 0; dx < 2; dx++) {
+				Point2D const pixel(base.X + dx, base.Y + dy);
+				if (!RadarSurface->Get_Rect().Is_Point_Within(pixel)) {
+					continue;
+				}
+				RadarSurface->Put_Pixel(pixel, color);
+				LastDrawRect = Union(LastDrawRect, Rect(pixel, 1, 1) + RadarRect.Top_Left());
+				LastPixels.push_back(pixel);
+			}
+		}
 	}
 }
 

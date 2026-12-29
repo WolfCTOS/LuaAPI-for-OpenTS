@@ -93,6 +93,7 @@
 #include "convert.h"
 #include "crc.h"
 #include "ctrlgroup.h"
+#include "beacon.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "deploymentconfig.h"
@@ -1110,6 +1111,7 @@ void Clear_Scenario(void)
 	Delete_All_Objects();
 	Reset_Selection_Filters();
 	Chat_Reset_Filters();
+	Beacon_Clear();
 	for (index = 0; index < IsometricTileTypes.Count(); index++) {
 		AbstractTypes.Add(IsometricTileTypes[index]);
 	}

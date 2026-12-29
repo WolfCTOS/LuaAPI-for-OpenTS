@@ -87,6 +87,8 @@
 
 #include "display.h"
 
+#include "beacon.h"
+
 #include "_alpha.h"
 #include "_astar.h"
 #include "_convert.h"
@@ -2167,6 +2169,10 @@ void Bandbox_Selection_Callback(ObjectClass *object);
  *=============================================================================================*/
 void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, ObjectClass * object, ActionType action, bool wsmall)
 {
+	if (Beacon_Handle_Click(cell)) {
+		return;
+	}
+
 	if (object != NULL && ScenarioActive && GameActive && !Debug_Map && object->Visual_Character() == VISUAL_HIDDEN) {
 		object = NULL;
 	}
@@ -2391,6 +2397,9 @@ void Bandbox_Selection_Callback(ObjectClass *object)
  *=============================================================================================*/
 void DisplayClass::Mouse_Left_Press(Point2D const & point)
 {
+	if (Beacon_Is_Mode_Armed()) {
+		return;
+	}
 	if (!IsRepairMode && !IsPowerMode && !IsSellMode && IsTargettingMode == SUPER_NONE && !PendingObject) {
 		IsTentative = true;
 		BandX = point.X;

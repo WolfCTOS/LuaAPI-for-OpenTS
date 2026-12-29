@@ -3155,6 +3155,114 @@ Bases:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+BeaconBurst:
+  key: BeaconBurst
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '8'
+      declared_in: OptionsClass
+      member: BeaconBurst
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+BeaconChangesPerSecond:
+  key: BeaconChangesPerSecond
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '4'
+      declared_in: OptionsClass
+      member: BeaconChangesPerSecond
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+BeaconLabelMaxBytes:
+  key: BeaconLabelMaxBytes
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '127'
+      declared_in: OptionsClass
+      member: BeaconLabelMaxBytes
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+BeaconMatchLimit:
+  key: BeaconMatchLimit
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '128'
+      declared_in: OptionsClass
+      member: BeaconMatchLimit
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+BeaconOwnerLimit:
+  key: BeaconOwnerLimit
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '16'
+      declared_in: OptionsClass
+      member: BeaconOwnerLimit
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+Beacons:
+  key: Beacons
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: Beacons
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 BehavesLike:
   key: BehavesLike
   scopes:
@@ -21326,6 +21434,24 @@ SkipScore:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+SkirmishBeacons:
+  key: SkirmishBeacons
+  scopes:
+  - applies_to:
+    - client settings
+    file: sun.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: SkirmishBeacons
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 SlopeSetPieces:
   key: SlopeSetPieces
   scopes:

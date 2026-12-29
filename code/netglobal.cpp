@@ -12,6 +12,7 @@
 #include "netglobal.h"
 
 #include "mpload.h"
+#include "netbeacon.h"
 
 #include <cstring>
 #include <limits>
@@ -110,6 +111,7 @@ namespace NetGlobal
 			case NET_DESYNC_HEARTBEAT:
 			case NET_DESYNC_CONTINUE:
 			case NET_LOAD_GAME:
+			case NET_BEACON:
 				return(true);
 
 			default:
@@ -185,6 +187,22 @@ namespace NetGlobal
 				}
 				break;
 
+			case NET_BEACON: {
+				if (packet.Beacon.Length == 0 || packet.Beacon.Length > NetBeacon::MAX_WIRE_SIZE) {
+					return(DecodeError::INVALID_BEACON_LENGTH);
+				}
+				NetBeacon::Operation operation;
+				NetBeacon::DecodeError const error = NetBeacon::Decode(
+					std::span<std::byte const>(packet.Beacon.Data, packet.Beacon.Length), NetBeacon::Limits{}, operation);
+				if (error != NetBeacon::DecodeError::NONE) {
+					return(DecodeError::INVALID_BEACON);
+				}
+				if (operation.Owner != context.SenderPlayerID) {
+					return(DecodeError::FORGED_BEACON_OWNER);
+				}
+				break;
+			}
+
 			default:
 				break;
 		}
@@ -237,6 +255,9 @@ namespace NetGlobal
 			case DecodeError::AMBIGUOUS_SENDER: return("ambiguous session-member endpoint");
 			case DecodeError::SENDER_NOT_MASTER: return("sender is not the master");
 			case DecodeError::INVALID_SAVE_SLOT: return("invalid saved game slot");
+			case DecodeError::INVALID_BEACON_LENGTH: return("invalid beacon packet length");
+			case DecodeError::INVALID_BEACON: return("invalid beacon operation");
+			case DecodeError::FORGED_BEACON_OWNER: return("forged beacon owner");
 			case DecodeError::COUNT: break;
 		}
 

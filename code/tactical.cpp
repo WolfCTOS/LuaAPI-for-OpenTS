@@ -15,6 +15,8 @@
 
 #include "tactical.h"
 
+#include "beacon.h"
+
 #include "_alpha.h"
 #include "_convert.h"
 #include "_font.h"
@@ -1305,6 +1307,7 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 		Draw_Waypoints(true);
 		Draw_Rally_Points(true);
 		Draw_Placement(true);
+		Beacon_Draw_Tactical();
 
 		for (i = 0; i < CurrentObject.Count(); i++) {
 			ObjectClass * object = CurrentObject[i];

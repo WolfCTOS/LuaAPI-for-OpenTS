@@ -100,3 +100,7 @@ Keep event 80, [Building does not exist](/mapping/events/tevent-building-does-no
 | No `Limit` in `[Defaults]` | Add `Limit=5` to `[Defaults]` to keep Vinifera's default of five copies at once; OpenTS defaults to 3. See [`Limit`](/keys/limit/). |
 | Keys in `[Defaults]` other than `Limit`, `Range`, `Priority`, `Volume` and `MinVolume` | Vinifera ignores them, and OpenTS applies them to every sound that does not set them. Remove those you do not want applied; see [`[Defaults]`](/formats/sound-ini/#defaults). |
 | A sound sample or music file present as both `.FLAC` and `.WAV` or `.OGG`, such as `GUN5.FLAC` and `GUN5.WAV` | Keep one. Vinifera uses the `.FLAC` file, and OpenTS the `.WAV` or `.OGG` file; see [How a sample is found](/formats/aud/#how-a-sample-is-found). |
+
+## Beacons
+
+Vinifera's beacon settings are not read. OpenTS turns beacons on with [`Beacons=yes`](/keys/beacons/) for network games or [`SkirmishBeacons=yes`](/keys/skirmishbeacons/) for skirmish in `sun.ini`, and binds the beacon commands in `KEYBOARD.INI`. See [Mission beacons](/systems/beacons/) for the audiences, limits and lifetime.

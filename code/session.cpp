@@ -48,6 +48,7 @@
 
 #include "session.h"
 
+#include "beacon.h"
 #include "_deploymentconfig.h"
 #include "_keyboar.h"
 #include "_map.h"
@@ -133,6 +134,11 @@ char const * SessionClass::GlobalPacketNames[] = {
 	"NET_REQ_PREVIEW",
 	"NET_PROPOSE_KICK",
 	"NET_MOVIE_SKIP",
+	"NET_HOST_ANNOUNCE",
+	"NET_DESYNC_HEARTBEAT",
+	"NET_DESYNC_CONTINUE",
+	"NET_LOAD_GAME",
+	"NET_BEACON",
 };
 
 #endif
@@ -620,6 +626,7 @@ void SessionClass::Report_Departure(HouseClass const * reporter, HouseClass * de
 
 			DebugString("Removing player %d at frame %d\n", target->HeapID, ::Frame);
 			RemovedPlayers.Set(target);
+			Beacon_Remove_Owner(target);
 			DepartureReports[House_Slot(target)].Clear();
 			SaveManager.Disable_Multiplayer_Saving();
 			Remove_Network_Timing_Player(target->HeapID, frame >= 0 ? static_cast<unsigned int>(frame) : 0u);

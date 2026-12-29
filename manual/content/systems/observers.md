@@ -56,6 +56,8 @@ An observer is given the whole map, and so is a defeated player in a match witho
 
 An observer owns nothing, and a defeated player's forces are destroyed at defeat. Clicking an object therefore only selects it for viewing and gives no order.
 
+When [mission beacons](/systems/beacons/) are on, a full-map viewer sees every active owner's markers read-only, including a defeated player without coach mode.
+
 ## What an observer hears
 
 EVA speaks most lines only to the house they concern: money, silos, power, a lost unit or structure, a harvester or base under attack, a superweapon, the sidebar, and the house's own defeat or victory. An observer owns nothing and is never given a verdict, so it hears none of these lines.
@@ -80,6 +82,7 @@ With coach mode, defeat leaves the player's view and chat as they were:
 - The radar goes down with the player's radar structure, unless the map gives everyone radar. An [ion storm](/systems/ion-storms/#radar) still takes it down.
 - Hidden enemy objects and enemy decorations stay hidden.
 - Team and private messages stay open, so the player can keep talking to their allies.
+- When [mission beacons](/systems/beacons/) are on, the coach sees allied owners' markers read-only, but no markers of owners outside that audience.
 
 With or without coach mode, a defeated player keeps their row on the score screen, in the radar pane's name list and in the [match statistics file](/formats/stats-dmp/).
 

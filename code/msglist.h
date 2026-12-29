@@ -144,6 +144,7 @@ class MessageListClass {
 		TextLabelClass * Add_Edit(int color, TextPrintType style,
 			char *to, char cursor = 0, int width = 640);
 		void Remove_Edit (void);
+		void Set_Edit_Text (char const * text);
 		char * Get_Edit_Buf (void);
 		char * Get_Overflow_Buf (void) {return(OverflowBuf);}
 		void Clear_Overflow_Buf (void) {OverflowBuf[0] = 0;}

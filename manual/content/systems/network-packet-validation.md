@@ -99,6 +99,7 @@ The following messages must come from a player in the match:
 - the out-of-sync dialog's heartbeat
 - the decision to continue
 - requests to load a saved game
+- beacon operations, snapshots, status announcements and repair requests
 
 A message of any other kind is dropped.
 
@@ -116,6 +117,7 @@ Some of these messages have further rules:
 - The decision to continue out of sync is accepted only from the master.
 - A request to load a saved game is accepted only from the master. It carries the number of a [numbered save](/formats/save-games/#numbered-multiplayer-saves) from `0` to `999`, so it can name only a numbered save file in the saved-games folder.
 - A host announcement is adopted while no host has been announced, or when it comes from the player already announced as host.
+- A beacon packet must decode as a known operation, name the sender as its owner, and fit the beacon label limit. The receiving house must also be in the marker's audience; [mission beacons](/systems/beacons/) describes the audiences, limits and convergence rules.
 
 ## What the checks do not prevent
 

@@ -27,6 +27,7 @@
 #include "_ui.h"
 #include "_xmouse.h"
 #include "audio/audioengine.h"
+#include "beacon.h"
 #include "bench.h"
 #include "chat.h"
 #include "command.h"
@@ -194,6 +195,7 @@ static void Finish_Decided_Game(void)
 {
 	UI_Diplomacy_Close();
 	Unlock_Scenario_Input();
+	Beacon_End_Match();
 
 	if (Session.Type == GAME_INTERNET && !GameStatisticsPacketSent) {
 		if (WestwoodOnline_Tournament) {
@@ -485,6 +487,12 @@ void Keyboard_Process(KeyNumType & input)
 	KeyNumType plain = KeyNumType(input & ~(WWKEY_SHIFT_BIT|WWKEY_ALT_BIT|WWKEY_CTRL_BIT|WWKEY_VK_BIT));
 	KeyNumType key = KeyNumType(input /*& ~WWKEY_VK_BIT*/);
 
+	if (Beacon_Is_Mode_Armed() && plain == KN_ESC) {
+		Beacon_Cancel_Modes();
+		input = KN_NONE;
+		return;
+	}
+
 	const CommandClass * cmd = HotkeyCommands[key];
 
 	if (cmd != NULL) {
@@ -648,7 +656,27 @@ void Message_Input(KeyNumType &input)
 	**	Process message-system input; send the message out if RETURN is hit.
 	*/
 	copy_input = input;
+	bool const beacon_edit = Beacon_Is_Editing_Label();
+	bool const empty_return = beacon_edit && (copy_input & 0xff) == (KN_RETURN & 0xff)
+		&& Session.Messages.Is_Edit() && Session.Messages.Get_Edit_Buf()[0] == '\0';
 	rc = Session.Messages.Input(input);
+
+	if (beacon_edit) {
+		if (empty_return) {
+			Session.Messages.Remove_Edit();
+			Beacon_Confirm_Label("");
+			Map.Flag_To_Redraw(GS_REDRAW_ALL);
+		} else if (rc == 3) {
+			Beacon_Confirm_Label(Session.Messages.Get_Edit_Buf());
+			Map.Flag_To_Redraw(GS_REDRAW_ALL);
+		} else if (rc == 2) {
+			Beacon_Cancel_Label();
+			Map.Flag_To_Redraw(GS_REDRAW_ALL);
+		} else if (rc == 1) {
+			Map.Flag_To_Redraw();
+		}
+		return;
+	}
 
 	/*
 	**	If a single character has been added to an edit buffer, update the display.

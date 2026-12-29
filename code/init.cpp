@@ -98,6 +98,7 @@
 #include "campaign.h"
 #include "ccfile.h"
 #include "cell.h"
+#include "beacon.h"
 #include "chat.h"
 #include "command.h"
 #include "conquer.h"
@@ -5251,6 +5252,72 @@ class ChatToAlliesCommandClass : public CommandClass
 };
 
 
+class PlaceBeaconCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const override {
+			return("PlaceBeacon");
+		}
+		virtual char const * Get_Display_Name(void) const override {
+			return(Fetch_String(TXT_PLACE_BEACON));
+		}
+		virtual char const * Get_Category(void) const override {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const override {
+			return(Fetch_String(TXT_PLACE_BEACON_DESC));
+		}
+
+		virtual void Execute(void) const override {
+			Beacon_Begin_Place();
+		}
+};
+
+
+class EditBeaconCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const override {
+			return("EditBeacon");
+		}
+		virtual char const * Get_Display_Name(void) const override {
+			return(Fetch_String(TXT_EDIT_BEACON));
+		}
+		virtual char const * Get_Category(void) const override {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const override {
+			return(Fetch_String(TXT_EDIT_BEACON_DESC));
+		}
+
+		virtual void Execute(void) const override {
+			Beacon_Begin_Edit();
+		}
+};
+
+
+class DeleteBeaconCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const override {
+			return("DeleteBeacon");
+		}
+		virtual char const * Get_Display_Name(void) const override {
+			return(Fetch_String(TXT_DELETE_BEACON));
+		}
+		virtual char const * Get_Category(void) const override {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const override {
+			return(Fetch_String(TXT_DELETE_BEACON_DESC));
+		}
+
+		virtual void Execute(void) const override {
+			Beacon_Begin_Delete();
+		}
+};
+
+
 class DeleteWaypointCommandClass : public CommandClass
 {
 	public:
@@ -5489,6 +5556,10 @@ static void Init_Commands(void)
 
 	const CommandClass * delwpcmd = new DeleteWaypointCommandClass;
 	AllCommands.Add(delwpcmd);
+
+	AllCommands.Add(new PlaceBeaconCommandClass);
+	AllCommands.Add(new EditBeaconCommandClass);
+	AllCommands.Add(new DeleteBeaconCommandClass);
 
 	Init_Hotkeys();
 

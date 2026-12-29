@@ -130,6 +130,13 @@ OptionsClass::OptionsClass(void) :
 	SimulateWhileUnfocused(false),
 	TextBackgroundColor(12),
 	AutoSaveInterval(10800),
+	Beacons(false),
+	SkirmishBeacons(false),
+	BeaconOwnerLimit(16),
+	BeaconMatchLimit(128),
+	BeaconLabelMaxBytes(127),
+	BeaconChangesPerSecond(4),
+	BeaconBurst(8),
 	ScreenWidth(-1),
 	ScreenHeight(-1),
 	ScrollMethod(0),
@@ -420,6 +427,20 @@ void OptionsClass::Load_Settings(void)
 	AutoSaveInterval = ConfigINI.Get_Int("Options", "AutoSaveInterval", AutoSaveInterval);
 	DebugString("AutoSaveInterval = %d\n", AutoSaveInterval);
 
+	Beacons = ConfigINI.Get_Bool("Options", "Beacons", Beacons);
+	DebugString("Beacons is %s\n", Beacons == true ? "ON" : "OFF");
+
+	SkirmishBeacons = ConfigINI.Get_Bool("Options", "SkirmishBeacons", SkirmishBeacons);
+	DebugString("SkirmishBeacons is %s\n", SkirmishBeacons == true ? "ON" : "OFF");
+
+	BeaconOwnerLimit = ConfigINI.Get_Int("Options", "BeaconOwnerLimit", BeaconOwnerLimit);
+	BeaconMatchLimit = ConfigINI.Get_Int("Options", "BeaconMatchLimit", BeaconMatchLimit);
+	BeaconLabelMaxBytes = ConfigINI.Get_Int("Options", "BeaconLabelMaxBytes", BeaconLabelMaxBytes);
+	BeaconChangesPerSecond = ConfigINI.Get_Int("Options", "BeaconChangesPerSecond", BeaconChangesPerSecond);
+	BeaconBurst = ConfigINI.Get_Int("Options", "BeaconBurst", BeaconBurst);
+	DebugString("Beacon limits: owner %d, match %d, label %d bytes, %d/sec burst %d\n",
+		BeaconOwnerLimit, BeaconMatchLimit, BeaconLabelMaxBytes, BeaconChangesPerSecond, BeaconBurst);
+
 	ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", ScreenWidth);
 	ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", ScreenHeight);
 	DebugString("Resolution = %d X %d\n", ScreenWidth, ScreenHeight);
@@ -495,6 +516,13 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);
 	ConfigINI.Put_Int("Options", "AutoSaveInterval", AutoSaveInterval);
+	ConfigINI.Put_Bool("Options", "Beacons", Beacons);
+	ConfigINI.Put_Bool("Options", "SkirmishBeacons", SkirmishBeacons);
+	ConfigINI.Put_Int("Options", "BeaconOwnerLimit", BeaconOwnerLimit);
+	ConfigINI.Put_Int("Options", "BeaconMatchLimit", BeaconMatchLimit);
+	ConfigINI.Put_Int("Options", "BeaconLabelMaxBytes", BeaconLabelMaxBytes);
+	ConfigINI.Put_Int("Options", "BeaconChangesPerSecond", BeaconChangesPerSecond);
+	ConfigINI.Put_Int("Options", "BeaconBurst", BeaconBurst);
 	ConfigINI.Put_Int("Video", "ScreenWidth", ScreenWidth);
 	ConfigINI.Put_Int("Video", "ScreenHeight", ScreenHeight);
 	ConfigINI.Put_Bool("Video", "StretchMovies", StretchMovies);

@@ -8,6 +8,7 @@ opents_add_test(NetContract
         _event.cpp
         mpload.cpp
         netadmit.cpp
+        netbeacon.cpp
         netglobal.cpp
         netpacket.cpp
         netreader.cpp

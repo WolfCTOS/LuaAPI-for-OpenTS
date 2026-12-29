@@ -166,6 +166,7 @@ class RadarClass: public DisplayClass
 		void Redraw_Radar(bool complete);
 
 		void Render_Radar(void);
+		void Draw_Beacons(void);
 		void Play_Movie(void);
 		void Show_Movie_Frame(VQHandle const * handle);
 		void Complete_Radar_Refresh(void);
