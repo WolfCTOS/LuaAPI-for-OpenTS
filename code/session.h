@@ -32,6 +32,7 @@
 
 #pragma once
 
+#include "artfingerprint.h"
 #include "ccfile.h"
 #include "connect.h"
 #include "event.h"
@@ -167,6 +168,7 @@ enum NetCommandType {
 	NET_DESYNC_HEARTBEAT,		// Sent every second while the out-of-sync dialog halts the game.
 	NET_DESYNC_CONTINUE,		// The master's decision to play on without the players out of sync.
 	NET_LOAD_GAME,				// The master names the multiplayer save every machine loads.
+	NET_ART_CHECK,				// A peer's shroud and fog art fingerprint, before the game starts.
 };
 
 //---------------------------------------------------------------------------
@@ -296,6 +298,7 @@ struct GlobalPacketType {
 			int AICheatCheck;					/// Unique ID of "ai.ini" file.
 			int ArtCheatCheck;					/// Unique ID of "art.ini" file.
 			unsigned int BuildNumber;			///
+			ShroudArt::Fingerprint ArtCheck;		// Effective shroud and fog art fingerprint.
 		} PlayerInfo;
 		struct {
 			unsigned int FileLength;			// Length of scenario file to expect from host.
@@ -367,6 +370,14 @@ struct GlobalPacketType {
 		struct {
 			unsigned short Slot;
 		} LoadGame;
+
+		/*
+		 * This carries the sender's effective shroud and fog art fingerprint.
+		 * It accompanies NET_ART_CHECK.
+		 */
+		struct {
+			ShroudArt::Fingerprint Value;
+		} ArtCheck;
 	};
 };
 #pragma pack()
@@ -491,6 +502,7 @@ class SessionClass
 		// Utility functions
 		//.....................................................................
 		int Create_Connections(void);
+		bool Verify_Shroud_Art(std::string & fault);
 		bool Am_I_Master(void);
 		int Master_Player_ID(void) const;
 		void Announce_Master(void);

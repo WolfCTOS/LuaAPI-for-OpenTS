@@ -60,4 +60,6 @@ enum RejectType {
 	REJECT_BY_OWNER,                // game owner clicked "reject"
 	REJECT_DISBANDED,               // game was disbanded
 	REJECT_MISMATCH,                // "rules.ini" file mismatch.
+	REJECT_SHROUD_MISMATCH,         // shroud or fog art differs
+	REJECT_SHROUD_UNSUPPORTED,      // peer cannot check its shroud and fog art
 };

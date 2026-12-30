@@ -228,6 +228,14 @@ Looks and most reveals lift the shroud and the fog together. The [Reveal map](/m
 
 Nothing is fogged for an observer or for a defeated player outside coach mode, and the fog is not drawn for them.
 
+## Shroud and fog artwork
+
+The tactical view draws the shroud from `SHROUD.SHP` and the fog from `FOG.SHP`. Each file is loaded once, on the first draw or the first network check, and kept for the rest of the process. The lookup uses the normal file search order, so a loose file takes precedence over an archive member. A missing or malformed file draws nothing; a malformed file has a header, record table, or shape data that does not fit its length.
+
+Every machine in a network game compares its effective `SHROUD.SHP` and `FOG.SHP` with every other machine before the scenario starts or a saved game resumes. The comparison covers presence, exact length, and bytes, so differing pixels, length, or structure refuse the game. It applies to LAN games, games started through `SPAWN.INI` or a launch request, and network save loads, observers included. A peer whose game does not support the check is refused too. A mismatch stops the start with a message naming the shroud or fog art difference.
+
+The check proves only that the peers use the same artwork. Peers running the same transparent masks pass it, and it neither checks what the artwork hides nor protects against modified executables. The check is not part of the simulation checksum. Campaign and skirmish games do not run it, and per-house vision, targeting, and observer and coach permissions are unchanged.
+
 ## Losing ground again
 
 Two regrowth passes cover ground again, one for the shroud and one for the fog. Each covers ground for every house except the house of an observer and a house defeated outside coach mode, which keep [the whole map](/systems/observers/#the-whole-map).

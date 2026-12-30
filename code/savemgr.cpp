@@ -539,6 +539,12 @@ bool SaveManagerClass::Perform_Multiplayer_Load(char const * file_name)
 {
 	DebugString("Loading %s in place of the running match\n", file_name);
 
+	std::string art_fault;
+	if (!Session.Verify_Shroud_Art(art_fault)) {
+		DebugString("Shroud art check failed before the multiplayer load: %s\n", art_fault.c_str());
+		return(false);
+	}
+
 	// Nothing sent or received for the running match may reach the loaded one.
 	if (PacketTransport != NULL) {
 		PacketTransport->Discard_In_Buffers();

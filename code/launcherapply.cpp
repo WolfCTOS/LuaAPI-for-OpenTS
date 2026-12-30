@@ -451,6 +451,9 @@ bool Launch::Apply_Load(Launch::Message::Load const & request, bool & gameloaded
 		if (!Launch::Wire_Network(machine, fault)) {
 			return(false);
 		}
+		if (!Session.Verify_Shroud_Art(fault)) {
+			return(false);
+		}
 		Session.LoadGame = true;
 	}
 

@@ -1107,8 +1107,16 @@ restart:
 							Draw_Menu_Background();
 
 							if (Net2Init_Network() && Net2Remote_Connect()) {
-								process = false;
-								Theme.Stop(true);
+								std::string art_fault;
+								if (Session.Verify_Shroud_Art(art_fault)) {
+									process = false;
+									Theme.Stop(true);
+								} else {
+									WWMessageBox().Process(art_fault.c_str(), TXT_OK);
+									Session.Type = GAME_NORMAL;
+									selection = SEL_NONE;
+									Ipx.Shutdown();
+								}
 							} else {
 								// user hit cancel, or init failed
 								Session.Type = GAME_NORMAL;

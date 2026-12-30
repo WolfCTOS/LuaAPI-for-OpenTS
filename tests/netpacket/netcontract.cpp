@@ -973,6 +973,27 @@ TEST_CASE("the global packet keeps its wire size and fits through a CnCNet V3 tu
 }
 
 
+TEST_CASE("the shroud and fog art fingerprint fits a global packet without changing its wire size")
+{
+	CHECK(sizeof(ShroudArt::Fingerprint) == 68u);
+	CHECK(sizeof(GlobalPacketType) == 999u);
+
+	ShroudArt::Fingerprint local = {};
+	local.Version = ShroudArt::CHECK_VERSION;
+	local.Shroud[0] = 0x11;
+	local.Fog[0] = 0x22;
+
+	GlobalPacketType packet = Global_Packet(NET_ART_CHECK);
+	packet.ArtCheck.Value = local;
+	CHECK(packet.Command == NET_ART_CHECK);
+	CHECK(packet.ArtCheck.Value == local);
+
+	GlobalPacketType join = Global_Packet(NET_QUERY_JOIN);
+	join.PlayerInfo.ArtCheck = local;
+	CHECK(join.PlayerInfo.ArtCheck == local);
+}
+
+
 TEST_CASE("a chat packet has room for a 16-byte salt after the scope")
 {
 	using MessageType = decltype(GlobalPacketType::Message);

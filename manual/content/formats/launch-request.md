@@ -180,6 +180,7 @@ Besides a file it cannot read, the game refuses:
 - a `replay` or `verify` request, and a `play` request that sets `fixture`;
 - a capture request that sets `description_path` with `map_path` or `out_path`, or that lacks one of `map_path` and `out_path` without `description_path`;
 - a play request that breaks a rule on this page, such as a country or color the rules do not have;
+- a play request or a load request for a game against other machines whose effective `SHROUD.SHP` or `FOG.SHP` differs between the machines, or a machine that does not answer the check;
 - a load request that breaks a rule on this page, or whose save is missing, unreadable, made by another version of the game, or from a game the menu arranged over the local network.
 
 A refused request starts nothing. With a result file, the game reports the refusal there and shows no message. Without one, it shows the reason in a message box, except when a capture switch was also given: that run shows no dialog and writes the reason to the debug log and to the console it was started from.

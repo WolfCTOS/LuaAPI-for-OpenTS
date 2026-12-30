@@ -1091,6 +1091,8 @@ BEGIN
     TXT_INCREASE_GAME_SPEED_DESC "Increase game speed by one step."
     TXT_DECREASE_GAME_SPEED	"Decrease Game Speed"
     TXT_DECREASE_GAME_SPEED_DESC "Decrease game speed by one step."
+    TXT_SHROUD_MISMATCH     "The shroud and fog art differs between players."
+    TXT_SHROUD_UNSUPPORTED  "A player's game does not support the shroud and fog art check."
 END
 
 #endif    // English (U.S.) resources

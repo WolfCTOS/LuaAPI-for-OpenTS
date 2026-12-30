@@ -72,6 +72,7 @@
 #include "savestream.h"
 #include "scenario.h"
 #include "scheme.h"
+#include "shroudart.h"
 #include "spawnhouse.h"
 #include "special.h"
 #include "stats.h"
@@ -81,6 +82,7 @@
 #include <chrono>
 #include <ctime> // for station ID computation
 #include <dos.h> // for station ID computation
+#include <span>
 #include <thread>
 #include <winsock.h> // for ntohl
 
@@ -133,6 +135,11 @@ char const * SessionClass::GlobalPacketNames[] = {
 	"NET_REQ_PREVIEW",
 	"NET_PROPOSE_KICK",
 	"NET_MOVIE_SKIP",
+	"NET_HOST_ANNOUNCE",
+	"NET_DESYNC_HEARTBEAT",
+	"NET_DESYNC_CONTINUE",
+	"NET_LOAD_GAME",
+	"NET_ART_CHECK",
 };
 
 #endif
@@ -404,6 +411,140 @@ int SessionClass::Create_Connections(void)
 	return(1);
 
 }	// end of Create_Connections
+
+
+namespace
+{
+	constexpr int ART_CHECK_TIMEOUT = 10 * TIMER_SECOND;
+	constexpr int ART_CHECK_DRAIN_TIMEOUT = 5 * TIMER_SECOND;
+
+
+	// Resolves a global-channel sender to its index in Session.Players, skipping the local seat.
+	int Art_Check_Peer_Index(IPXAddressClass const & address)
+	{
+		std::array<NetGlobal::Endpoint, MAX_PLAYERS> endpoints = {};
+		std::array<int, MAX_PLAYERS> player_indices = {};
+		std::size_t count = 0;
+		for (int index = 1; index < Session.Players.Count() && count < endpoints.size(); index++) {
+			NodeNameType const * player = Session.Players[index];
+			if (player == NULL) {
+				continue;
+			}
+			endpoints[count] = NetGlobal::Endpoint{player->Address.Get_IP(), player->Address.Get_Port()};
+			player_indices[count] = index;
+			count++;
+		}
+
+		NetGlobal::Endpoint const sender{address.Get_IP(), address.Get_Port()};
+		NetGlobal::EndpointResolution const resolution = NetGlobal::Resolve_Sender(
+			sender, std::span<NetGlobal::Endpoint const>(endpoints.data(), count));
+		if (resolution.Error != NetGlobal::DecodeError::NONE || resolution.RosterIndex < 0) {
+			return(-1);
+		}
+		return(player_indices[resolution.RosterIndex]);
+	}
+}
+
+
+/// <summary>
+/// Exchanges this machine's effective shroud and fog art fingerprint with every other
+/// machine in the session and waits until all have agreed. Returns false with fault set when
+/// a peer's art differs, a peer does not support the check, or a peer does not answer.
+/// </summary>
+bool SessionClass::Verify_Shroud_Art(std::string & fault)
+{
+	fault.clear();
+	if (Players.Count() <= 1) {
+		return(true);
+	}
+
+	ShroudArt::Fingerprint const local = ShroudArt::Local_Fingerprint();
+	GlobalPacketType packet;
+	NetGlobal::Initialize_Packet(packet, NET_ART_CHECK);
+	std::snprintf(packet.Name, sizeof(packet.Name), "%s", Handle);
+	packet.ArtCheck.Value = local;
+
+	std::array<bool, MAX_PLAYERS> received = {};
+	int missing = 0;
+	for (int index = 1; index < Players.Count() && index < MAX_PLAYERS; index++) {
+		if (Players[index] == NULL) {
+			continue;
+		}
+		missing++;
+		Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Players[index]->Address);
+	}
+	if (missing == 0) {
+		return(true);
+	}
+
+	GlobalPacketType incoming;
+	int incoming_length = 0;
+	IPXAddressClass sender;
+	unsigned short product_id = 0;
+	CDTimerClass<SystemTimerClass> timeout = ART_CHECK_TIMEOUT;
+	while (missing > 0 && timeout) {
+		Windows_Message_Handler();
+		Ipx.Service();
+
+		while (Ipx.Get_Global_Message(&incoming, sizeof(incoming), &incoming_length, &sender, &product_id)) {
+			if (product_id != IPXGlobalConnClass::OPENTS) {
+				continue;
+			}
+			if (incoming_length != static_cast<int>(sizeof(GlobalPacketType)) || incoming.Command != NET_ART_CHECK) {
+				continue;
+			}
+
+			int const peer = Art_Check_Peer_Index(sender);
+			if (peer < 0 || received[peer]) {
+				continue;
+			}
+
+			ShroudArt::Fingerprint const & remote = incoming.ArtCheck.Value;
+			if (!remote.Is_Supported()) {
+				fault = "A player's game does not support the shroud and fog art check.";
+				DebugString("Shroud art check: %s sent unsupported version %u\n", Players[peer]->Name, remote.Version);
+				return(false);
+			}
+			if (!remote.Matches(local)) {
+				fault = "The shroud and fog art differs between players.";
+				char const * differing = "FOG.SHP";
+				if (remote.Shroud != local.Shroud) {
+					differing = remote.Fog != local.Fog ? "SHROUD.SHP and FOG.SHP" : "SHROUD.SHP";
+				}
+				DebugString("Shroud art check: %s has a different %s\n", Players[peer]->Name, differing);
+				return(false);
+			}
+
+			received[peer] = true;
+			missing--;
+			if (missing == 0) {
+				break;
+			}
+		}
+
+		if (missing > 0) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+	}
+
+	if (missing > 0) {
+		fault = "A player did not answer the shroud and fog art check.";
+		for (int index = 1; index < Players.Count() && index < MAX_PLAYERS; index++) {
+			if (Players[index] != NULL && !received[index]) {
+				DebugString("Shroud art check: no answer from %s\n", Players[index]->Name);
+			}
+		}
+		return(false);
+	}
+
+	CDTimerClass<SystemTimerClass> drain = ART_CHECK_DRAIN_TIMEOUT;
+	while (Ipx.Global_Num_Send() > 0 && drain) {
+		Windows_Message_Handler();
+		Ipx.Service();
+		std::this_thread::sleep_for(std::chrono::milliseconds(1));
+	}
+	return(true);
+}
 
 
 /***************************************************************************

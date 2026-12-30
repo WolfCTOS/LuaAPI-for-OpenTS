@@ -276,6 +276,8 @@ The keys under [What a player is shown](#what-a-player-is-shown) and [The match 
 
 Before play begins, the machines compare the games they loaded, and the match stops with the message `Scenarios don't match.` if they differ. [Out-of-sync recovery](/systems/out-of-sync-recovery/#games-that-differ-at-the-start) lists what is compared.
 
+Before a game against other machines starts or resumes, the machines also compare their effective `SHROUD.SHP` and `FOG.SHP`. A peer whose art differs, or whose game does not support the check, is refused. [Shroud, fog and the radar map](/systems/map-visibility/#shroud-and-fog-artwork) owns the check.
+
 The `Session identity:` line in an [out-of-sync report](/using/out-of-sync-reports/) is a checksum of the game the file describes. It differs between machines whose files disagree on anything in the list above except `Scenario`, `AutoSaveGame` and the `[Tunnel]` section, or on `QuickMatch` or `DifficultyBasedAINames`. `Host`, the `Ip` and `Port` entries, the waits, and the other keys under [What a player is shown](#what-a-player-is-shown) and [The match results file](#the-match-results-file) do not change it. A resumed saved game has no session identity; its report gives the scenario, seed and number of players on that line instead.
 
 Without a tunnel, each `[OtherN]` section also gives `Ip`, the address that machine answers on, and `Port`, the port it listens on. `[Settings] Port` is the port this machine listens on, `1234` by default. Write each address as a dotted IPv4 address such as `203.0.113.7`; a host name is refused.

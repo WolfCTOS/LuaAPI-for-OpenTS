@@ -40,6 +40,7 @@
 #include "scenario.h"
 #include "sdl/sdlwindow.h"
 #include "sendfile.h"
+#include "shroudart.h"
 #include "stimer.h"
 #include "timer.h"
 #include "ui/screens/msgbox/uimsgbox.h"
@@ -1056,6 +1057,7 @@ static int Request_To_Join(int join_index)
 	Session.GPacket.PlayerInfo.ArtCheatCheck = ArtID;
 	Session.GPacket.PlayerInfo.AICheatCheck = AIID;
 	Session.GPacket.PlayerInfo.BuildNumber = Build_Number();
+	Session.GPacket.PlayerInfo.ArtCheck = ShroudArt::Local_Fingerprint();
 
 	DebugString("RulesID = %lX\n", RulesID);
 	DebugString("ArtID = %lX\n", ArtID);
@@ -1359,6 +1361,36 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 }	/* end of Process_Global_Packet */
 
 
+/// <summary>
+/// Reports a rejected join and returns to the game list.
+/// </summary>
+static void Show_Join_Rejection(RejectType why)
+{
+	PMessagePrintf(ColorSystem, Fetch_String(TXT_REQUEST_DENIED));
+	Sound_Effect(Rule->SystemError);
+
+	char const * item = NULL;
+	switch (why) {
+		case REJECT_DUPLICATE_NAME: item = Fetch_String(TXT_NAME_MUSTBE_UNIQUE); break;
+		case REJECT_GAME_FULL: item = Fetch_String(TXT_GAME_FULL); break;
+		case REJECT_VERSION_TOO_OLD: item = Fetch_String(TXT_YOURGAME_OUTDATED); break;
+		case REJECT_VERSION_TOO_NEW: item = Fetch_String(TXT_DESTGAME_OUTDATED); break;
+		case REJECT_MISMATCH: item = Fetch_String(TXT_MISMATCH); break;
+		case REJECT_DISBANDED: item = Fetch_String(TXT_GAME_CANCELLED); break;
+		case REJECT_SHROUD_MISMATCH: item = Fetch_String(TXT_SHROUD_MISMATCH); break;
+		case REJECT_SHROUD_UNSUPPORTED: item = Fetch_String(TXT_SHROUD_UNSUPPORTED); break;
+		default: break;
+	}
+	if (item != NULL) {
+		UI_Network_Message_Box(item, UI_NETWORK_MESSAGE_OK, Net2Callback);
+	}
+	if (Net2LobbyPhase != NET2_LOBBY_GAME_LIST) {
+		_netresponse = UI_NET_CANCEL;
+	}
+	Send_Join_Queries(0, 0, 1, 0);
+}
+
+
 /***********************************************************************************************
  * Get_Join_Responses -- sends queries for the Join Dialog                                     *
  *                                                                                             *
@@ -1622,6 +1654,34 @@ static void Get_Join_Responses(void)
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_CONFIRM_JOIN) {
 			if ( JoinState != JOIN_CONFIRMED) {
+				RejectType art_rejection = REJECT_DUPLICATE_NAME;
+				if (!Session.GPacket.PlayerInfo.ArtCheck.Is_Supported()) {
+					art_rejection = REJECT_SHROUD_UNSUPPORTED;
+				} else if (!Session.GPacket.PlayerInfo.ArtCheck.Matches(ShroudArt::Local_Fingerprint())) {
+					art_rejection = REJECT_SHROUD_MISMATCH;
+				}
+
+				if (art_rejection != REJECT_DUPLICATE_NAME) {
+					DebugString("Leaving the game: %s\n", Fetch_String(art_rejection == REJECT_SHROUD_UNSUPPORTED
+						? TXT_SHROUD_UNSUPPORTED : TXT_SHROUD_MISMATCH));
+
+					GlobalPacketType packet = {};
+					packet.Command = NET_SIGN_OFF;
+					strcpy(packet.Name, Session.Handle);
+					Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.GAddress);
+					while (Ipx.Global_Num_Send() > 0 && Ipx.Service() != 0) {
+						Call_Back();
+					}
+
+					Clear_Vector(&Session.Players);
+					Session.GameName[0] = '\0';
+					CurGame = 0;
+					Net2IsGameListActive = true;
+					JoinState = JOIN_REJECTED;
+					Show_Join_Rejection(art_rejection);
+					continue;
+				}
+
 				JoinState = JOIN_CONFIRMED;
 				strcpy (Session.GameName, Session.GPacket.Name);
 				Session.House = Session.GPacket.PlayerInfo.House;
@@ -1705,35 +1765,7 @@ static void Get_Join_Responses(void)
 			// chat announcement.
 			//..................................................................
 			if (JoinState == JOIN_REJECTED) {
-				PMessagePrintf(ColorSystem, Fetch_String(TXT_REQUEST_DENIED));
-				Sound_Effect(Rule->SystemError);
-
-				char *item = NULL;
-				if (why==REJECT_DUPLICATE_NAME) {
-					item = (char *)Fetch_String(TXT_NAME_MUSTBE_UNIQUE);
-				}
-				else if (why==REJECT_GAME_FULL) {
-					item = (char *)Fetch_String(TXT_GAME_FULL);
-				}
-				else if (why==REJECT_VERSION_TOO_OLD) {
-					item = (char *)Fetch_String(TXT_YOURGAME_OUTDATED);
-				}
-				else if (why==REJECT_VERSION_TOO_NEW) {
-					item = (char *)Fetch_String(TXT_DESTGAME_OUTDATED);
-				}
-				else if (why==REJECT_MISMATCH) {
-					item = (char *)Fetch_String(TXT_MISMATCH);
-				}
-				else if (why==REJECT_DISBANDED) {
-					item = (char *)Fetch_String(TXT_GAME_CANCELLED);
-				}
-				if (item) {
-					UI_Network_Message_Box(item, UI_NETWORK_MESSAGE_OK, Net2Callback);
-				}
-				if (Net2LobbyPhase != NET2_LOBBY_GAME_LIST) {
-					_netresponse = UI_NET_CANCEL;
-				}
-				Send_Join_Queries (0, 0, 1, 0);
+				Show_Join_Rejection(why);
 			}
 			continue;
 		}
@@ -2147,6 +2179,25 @@ static void Get_Join_Responses(void)
 				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType), 1, &Session.GAddress);
 				continue;
 			}
+			/*
+			**	Don't allow joining if the shroud and fog art differs or the peer cannot check it.
+			*/
+			if (!resend) {
+				if (!Session.GPacket.PlayerInfo.ArtCheck.Is_Supported()) {
+					memset (&packet, 0, sizeof(GlobalPacketType));
+					packet.Command = NET_REJECT_JOIN;
+					packet.Reject.Why = (int)REJECT_SHROUD_UNSUPPORTED;
+					Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType), 1, &Session.GAddress);
+					continue;
+				}
+				if (!Session.GPacket.PlayerInfo.ArtCheck.Matches(ShroudArt::Local_Fingerprint())) {
+					memset (&packet, 0, sizeof(GlobalPacketType));
+					packet.Command = NET_REJECT_JOIN;
+					packet.Reject.Why = (int)REJECT_SHROUD_MISMATCH;
+					Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType), 1, &Session.GAddress);
+					continue;
+				}
+			}
 
 			//.....................................................................
 			// If this packet is NOT a resend, accept the player.  Grant him the
@@ -2227,6 +2278,7 @@ static void Get_Join_Responses(void)
 				strcpy(packet.Name,Session.Handle);
 				packet.PlayerInfo.House = who->Player.House;
 				packet.PlayerInfo.Color = who->Player.Color;
+				packet.PlayerInfo.ArtCheck = ShroudArt::Local_Fingerprint();
 
 				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
 					1, &Session.GAddress);

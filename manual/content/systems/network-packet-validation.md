@@ -117,6 +117,10 @@ Some of these messages have further rules:
 - A request to load a saved game is accepted only from the master. It carries the number of a [numbered save](/formats/save-games/#numbered-multiplayer-saves) from `0` to `999`, so it can name only a numbered save file in the saved-games folder.
 - A host announcement is adopted while no host has been announced, or when it comes from the player already announced as host.
 
+## Shroud and fog art
+
+Before a network game starts or a saved game resumes, each machine sends its effective shroud and fog art fingerprint as a `NET_ART_CHECK` message. A peer that sends a different fingerprint or an unsupported check version is refused. [Shroud, fog and the radar map](/systems/map-visibility/#shroud-and-fog-artwork) owns the check, its coverage, and its limits.
+
 ## What the checks do not prevent
 
 Checksums and address matching detect damaged packets and tell players apart. They do not prove who a player is.

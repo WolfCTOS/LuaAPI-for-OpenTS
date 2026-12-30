@@ -375,6 +375,11 @@ bool Launch::Prepare(bool & gameloaded)
 		return(Refuse_In_Game(Launch::ResultCode::RESULT_CODE_FAILED, fault));
 	}
 
+	std::string art_fault;
+	if (Session.Type == GAME_INTERNET && !Session.Verify_Shroud_Art(art_fault)) {
+		return(Refuse_In_Game(Launch::ResultCode::RESULT_CODE_REFUSED, art_fault));
+	}
+
 	return(true);
 }
 
